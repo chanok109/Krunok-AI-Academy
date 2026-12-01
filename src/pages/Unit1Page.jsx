@@ -606,7 +606,7 @@ function Unit1Page() {
                 {
                   id: "step-3",
                   stepNum: 4,
-                  tone: "purple",
+                  tone: "blue",
                   icon: "target",
                   kicker: "วัดผลสัมฤทธิ์",
                   title: "แบบทดสอบหลังเรียน หน่วยที่ 1 (10 ข้อ)",

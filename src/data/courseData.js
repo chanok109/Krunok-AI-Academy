@@ -64,8 +64,7 @@ export const UNITS = [
       { id: "u2-a1", title: "LAB 2.1 Pixel Explorer" },
       { id: "u2-a2", title: "LAB 2.2 RGB Color Detective" },
       { id: "u2-a3", title: "LAB 2.3 Image Transformation" },
-      { id: "u2-a4", title: "LAB 2.4 Image Processing Challenge" },
-      { id: "u2-a5", title: "LAB 2.5 Object Detection Explorer" }
+      { id: "u2-a4", title: "LAB 2.4 Image Processing Challenge" }
     ],
     practice: [],
     quiz: { id: "u2-quiz", questions: 15 },

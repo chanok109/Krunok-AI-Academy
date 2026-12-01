@@ -13,7 +13,7 @@ import { U2_QUIZ, U2_REFS } from '../data/unit2Data.js';
 import { isStaff } from '../data/courseData.js';
 
 // หัวข้อหลัง PIXEL QUEST ยังไม่พร้อม: นักเรียนเข้าไม่ได้ ครูยังเปิดดูได้
-const U2_LOCKED_STEPS = new Set(['u2-step-5', 'u2-step-6', 'u2-step-7', 'u2-step-8', 'u2-step-9', 'u2-step-10']);
+const U2_LOCKED_STEPS = new Set(['u2-step-5', 'u2-step-act24', 'u2-step-9', 'u2-step-10']);
 
 const U2_OBJECTIVES = [
   "อธิบายหลักการมองเห็นของคอมพิวเตอร์และโครงสร้างข้อมูลภาพดิจิทัล (พิกเซล, BGR, Grayscale) ได้",
@@ -31,10 +31,11 @@ const U2_ITEM_PROGRESS_MAP = {
   'u2-item-4': [{ kind: 'activities', id: 'u2-a2' }],
   'u2-item-5': [{ kind: 'lessons', id: 'u2-l3' }],
   'u2-item-act22': [{ kind: 'activities', id: 'u2-a3' }],
-  'u2-item-6': [{ kind: 'lessons', id: 'u2-l4' }],
-  'u2-item-7': [{ kind: 'activities', id: 'u2-a4' }],
-  'u2-item-8': [{ kind: 'lessons', id: 'u2-l5' }],
-  'u2-item-9': [{ kind: 'activities', id: 'u2-a5' }]
+  'u2-item-6': [
+    { kind: 'lessons', id: 'u2-l4' },
+    { kind: 'lessons', id: 'u2-l5' },
+    { kind: 'activities', id: 'u2-a4' }
+  ]
 };
 
 function VisionStage({ mood = "happy" }) {
@@ -498,7 +499,7 @@ export default function Unit2Page() {
     {
       id: 'u2-step-2',
       stepNum: 2,
-      tone: 'teal',
+      tone: 'emerald',
       kicker: 'ใบความรู้ 2.1',
       title: 'แนวคิดคอมพิวเตอร์วิทัศน์',
       desc: 'คอมพิวเตอร์ "มองเห็น" ภาพเป็นตารางตัวเลข แต่ละพิกเซลเก็บค่าสี B G R',
@@ -608,7 +609,7 @@ export default function Unit2Page() {
     {
       id: 'u2-step-3',
       stepNum: 3,
-      tone: 'amber',
+      tone: 'orange',
       kicker: 'ลงมือทำ',
       title: 'กิจกรรมที่ 2.1 นักสำรวจภาพ',
       desc: 'ค้นหาคอมพิวเตอร์วิทัศน์ในชีวิตจริง แล้วเขียนโปรแกรมสำรวจตัวเลขในภาพที่ถ่ายเอง ใช้ความรู้จากขั้นที่ 2',
@@ -661,7 +662,7 @@ export default function Unit2Page() {
     {
       id: 'u2-step-4',
       stepNum: 5,
-      tone: 'teal',
+      tone: 'emerald',
       kicker: 'ใบความรู้ 2.2',
       title: 'พื้นฐานการประมวลผลภาพ',
       desc: 'เปลี่ยนตัวเลขในตารางพิกเซลเพื่อสร้างภาพใหม่ เข้าถึงพิกเซล ตัดภาพ ปรับขนาด และพลิกภาพด้วย OpenCV',
@@ -716,7 +717,7 @@ export default function Unit2Page() {
     {
       id: 'u2-step-act22',
       stepNum: 6,
-      tone: 'amber',
+      tone: 'orange',
       kicker: 'ลงมือทำ',
       title: 'กิจกรรมที่ 2.2 นักแปลงภาพ',
       desc: 'วางแผนเตรียมภาพให้ AI แล้วเขียนโปรแกรมระบายสี ตัดภาพ ย่อเป็น 224 × 224 และพลิกภาพของตนเอง ใช้ความรู้จากใบความรู้ 2.2',
@@ -769,7 +770,7 @@ export default function Unit2Page() {
     {
       id: 'u2-step-sheet23',
       stepNum: 8,
-      tone: 'purple',
+      tone: 'emerald',
       kicker: 'ใบความรู้ 2.3',
       title: 'ปริภูมิสี และการวาดรูปทรง',
       desc: 'แปลงภาพเป็นภาพเทาและ HSV ด้วย cv2.cvtColor() แล้ววาดเส้น กรอบ วงกลม และข้อความลงบนภาพ เพื่อแสดงผลลัพธ์ที่ AI ตรวจพบ',
@@ -839,7 +840,7 @@ export default function Unit2Page() {
     {
       id: 'u2-step-act23',
       stepNum: 9,
-      tone: 'amber',
+      tone: 'orange',
       kicker: 'ลงมือทำ',
       title: 'กิจกรรมที่ 2.3 นักติดป้ายภาพ',
       desc: 'แปลงภาพของตนเองเป็นภาพเทาและ HSV แล้ววาดกรอบ ข้อความ และรูปทรงลงบนภาพ ใช้ความรู้จากใบความรู้ 2.3',
@@ -865,196 +866,72 @@ export default function Unit2Page() {
     {
       id: 'u2-step-5',
       stepNum: 10,
-      tone: 'blue',
+      tone: 'emerald',
       kicker: 'ใบความรู้ 2.4',
-      title: 'อ่านภาพจากกล้องและวิดีโอ',
-      desc: 'เข้าใจเฟรมและ FPS เปิดกล้องหรืออ่านไฟล์วิดีโอ ประมวลผลทีละเฟรมด้วยลูป และบันทึกวิดีโอออกเป็นไฟล์',
+      title: 'การอ่านภาพจากกล้องและไฟล์วิดีโอ',
+      desc: 'เข้าใจเฟรมและ FPS โครงสร้างโปรแกรม 3 ขั้นตอน อ่านคุณสมบัติของวิดีโอ อ่านไฟล์วิดีโอ บันทึกภาพนิ่งและวิดีโอ และแปลงวิดีโอเป็นภาพสีเทา',
+      // 'u2-item-6' keeps the lesson/activity progress mapping
       items: [
         {
           id: 'u2-item-6',
-          title: 'เปิดกล้อง อ่านเฟรมด้วยลูป และบันทึกวิดีโอ',
-          codePills: ['cv2.VideoCapture()', 'cap.read()', 'cap.release()', 'cv2.VideoWriter()'],
-          actions: (
-            <>
-              <button
-                type="button"
-                className="curr-btn-ghost teal"
-                onClick={() =>
-                  openViewer(
-                    'read',
-                    'unit2/index.html?only=t24#t24',
-                    '2.4 อ่านภาพจากกล้องและวิดีโอ',
-                    'unit2/index.html#a24-1',
-                    'u2-item-6'
-                  )
-                }
-              >
-                <Icon name="openBook" size={14} /> อ่าน
-              </button>
-              <button
-                type="button"
-                className="curr-btn-solid teal"
-                onClick={() =>
-                  openViewer(
-                    'slide',
-                    'unit2/index.html#a24-1',
-                    '2.4 อ่านภาพจากกล้องและวิดีโอ',
-                    null,
-                    'u2-item-6'
-                  )
-                }
-              >
-                <Icon name="slidePlay" size={14} /> สไลด์
-              </button>
-            </>
-          )
+          anchor: 't24',
+          title: '2.4 การอ่านภาพจากกล้องและไฟล์วิดีโอ',
+          codePills: ['cv2.VideoCapture()', 'cap.read()', 'cv2.VideoWriter()']
         }
-      ]
+      ].map(it => ({
+        ...it,
+        actions: (
+          <>
+            <button
+              type="button"
+              className="curr-btn-ghost teal"
+              onClick={() =>
+                openViewer('read', `unit2/index.html?only=t24#${it.anchor}`, it.title, `unit2/index.html#a24-${it.anchor}`, it.id)
+              }
+            >
+              <Icon name="openBook" size={14} /> อ่าน
+            </button>
+            <button
+              type="button"
+              className="curr-btn-solid teal"
+              onClick={() => openViewer('slide', `unit2/index.html#a24-${it.anchor}`, it.title, null, it.id)}
+            >
+              <Icon name="slidePlay" size={14} /> สไลด์
+            </button>
+          </>
+        )
+      }))
     },
     {
-      id: 'u2-step-6',
+      id: 'u2-step-act24',
       stepNum: 11,
-      tone: 'rose',
-      kicker: 'ใบความรู้ 2.5',
-      title: 'การตรวจจับสีด้วยปริภูมิสี HSV',
-      desc: 'เข้าใจค่า Hue · Saturation · Value แปลงสีจาก BGR เป็น HSV สร้างหน้ากาก (Mask) และแยกวัตถุตามสีแบบเรียลไทม์',
+      tone: 'orange',
+      kicker: 'ลงมือทำ',
+      title: 'กิจกรรมที่ 2.4 การอ่านภาพจากกล้องและไฟล์วิดีโอ',
+      desc: 'ทดลองเขียนโปรแกรมตามตัวอย่างที่ 1–6 ในใบความรู้ 2.4 ตั้งแต่เปิดกล้อง อ่านไฟล์วิดีโอ บันทึกภาพและวิดีโอ จนถึงแปลงวิดีโอเป็นภาพสีเทา แล้วสร้างโปรแกรมกล้องถ่ายรูปของตนเอง',
       items: [
         {
-          id: 'u2-item-7',
-          title: 'แปลงสี HSV สร้างหน้ากาก และแยกวัตถุตามสี',
-          codePills: ['cv2.cvtColor()', 'cv2.inRange()', 'cv2.bitwise_and()'],
+          id: 'u2-item-act24',
+          title: 'ใบงานกิจกรรมที่ 2.4',
+          subtext: 'งานเดี่ยว · 50 นาที · 2 ตอน · 20 คะแนน',
           actions: (
-            <>
-              <button
-                type="button"
-                className="curr-btn-ghost teal"
-                onClick={() =>
-                  openViewer(
-                    'read',
-                    'unit2/index.html?only=t25#t25',
-                    '2.5 การตรวจจับสีด้วยปริภูมิสี HSV',
-                    'unit2/index.html#a25-1',
-                    'u2-item-7'
-                  )
-                }
-              >
-                <Icon name="openBook" size={14} /> อ่าน
-              </button>
-              <button
-                type="button"
-                className="curr-btn-solid teal"
-                onClick={() =>
-                  openViewer(
-                    'slide',
-                    'unit2/index.html#a25-1',
-                    '2.5 การตรวจจับสีด้วยปริภูมิสี HSV',
-                    null,
-                    'u2-item-7'
-                  )
-                }
-              >
-                <Icon name="slidePlay" size={14} /> สไลด์
-              </button>
-            </>
-          )
-        }
-      ]
-    },
-    {
-      id: 'u2-step-7',
-      stepNum: 12,
-      tone: 'teal',
-      kicker: 'ใบความรู้ 2.6',
-      title: 'การตรวจจับใบหน้าด้วย Haar Cascade',
-      desc: 'เรียนรู้ลักษณะเด่น Haar โหลดโมเดล ตรวจจับใบหน้า วาดกรอบนับจำนวน ต่อยอด YuNet และจริยธรรมการใช้ภาพบุคคล (PDPA)',
-      items: [
-        {
-          id: 'u2-item-8',
-          title: 'ตรวจจับใบหน้าด้วย Haar Cascade, YuNet และจริยธรรมภาพบุคคล',
-          codePills: ['cv2.CascadeClassifier()', 'detectMultiScale()', 'PDPA'],
-          actions: (
-            <>
-              <button
-                type="button"
-                className="curr-btn-ghost teal"
-                onClick={() =>
-                  openViewer(
-                    'read',
-                    'unit2/index.html?only=t26#t26',
-                    '2.6 การตรวจจับใบหน้าด้วย Haar Cascade',
-                    'unit2/index.html#a26-1',
-                    'u2-item-8'
-                  )
-                }
-              >
-                <Icon name="openBook" size={14} /> อ่าน
-              </button>
-              <button
-                type="button"
-                className="curr-btn-solid teal"
-                onClick={() =>
-                  openViewer(
-                    'slide',
-                    'unit2/index.html#a26-1',
-                    '2.6 การตรวจจับใบหน้าด้วย Haar Cascade',
-                    null,
-                    'u2-item-8'
-                  )
-                }
-              >
-                <Icon name="slidePlay" size={14} /> สไลด์
-              </button>
-            </>
-          )
-        }
-      ]
-    },
-    {
-      id: 'u2-step-8',
-      stepNum: 13,
-      tone: 'amber',
-      kicker: 'ลงมือทำ & ทบทวน',
-      title: 'ชุดโค้ดตัวอย่างและสรุปทบทวนหน่วยที่ 2',
-      desc: 'ดาวน์โหลดไฟล์โค้ดตัวอย่าง Python บทที่ 2.4–2.6 พร้อมไฟล์ภาพและวิดีโอตัวอย่างสำหรับรันจริงใน VS Code และทบทวนคำศัพท์สำคัญ',
-      items: [
-        {
-          id: 'u2-item-9',
-          title: 'ชุดโค้ดตัวอย่าง Python บทที่ 2.4–2.6 และสรุปคำศัพท์',
-          codePills: ['code-2.3-2.5.zip', 'fruits.png', 'balls.mp4', 'faces.png'],
-          actions: (
-            <>
-              <button
-                type="button"
-                className="curr-btn-ghost teal"
-                onClick={() =>
-                  openViewer(
-                    'read',
-                    'unit2/index.html#sum',
-                    'สรุปและคำศัพท์สำคัญ หน่วยที่ 2',
-                    null,
-                    'u2-item-9'
-                  )
-                }
-              >
-                <Icon name="openBook" size={14} /> สรุปบทเรียน
-              </button>
-              <a
-                href="code/code-2.3-2.5.zip"
-                download
-                className="curr-btn-solid amber"
-                onClick={() => markChecked('u2-item-9')}
-              >
-                <Icon name="download" size={14} /> ดาวน์โหลดโค้ด
-              </a>
-            </>
+            <a
+              href="unit2/activity-2-4.html"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="curr-btn-solid amber"
+              onClick={() => markChecked('u2-item-act24')}
+            >
+              <Icon name="external" size={14} /> เปิดกิจกรรม
+            </a>
           )
         }
       ]
     },
     {
       id: 'u2-step-9',
-      stepNum: 14,
-      tone: 'indigo',
+      stepNum: 12,
+      tone: 'blue',
       kicker: 'วัดผลสัมฤทธิ์',
       title: 'แบบทดสอบหลังเรียน หน่วยที่ 2 (15 ข้อ)',
       desc: 'วัดความรู้ความเข้าใจพื้นฐานคอมพิวเตอร์วิทัศน์และ OpenCV แบบปรนัย 4 ตัวเลือก 15 ข้อ เกณฑ์ผ่าน 70% พร้อมเฉลยละเอียด',
@@ -1077,7 +954,7 @@ export default function Unit2Page() {
     },
     {
       id: 'u2-step-10',
-      stepNum: 15,
+      stepNum: 13,
       tone: 'purple',
       kicker: 'ค้นคว้าต่อ',
       title: 'แหล่งเรียนรู้เพิ่มเติม',
