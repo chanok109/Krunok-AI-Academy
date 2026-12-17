@@ -4727,7 +4727,7 @@ cv2.imwrite("flowers_detect.png", img)      # บันทึกภาพที�
    </div>
   </div>
 
-  <h3 class="sub-h"><span class="tile-i"><svg class="ic" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M10 12.5 8 15l2 2.5" /> <path d="m14 12.5 2 2.5-2 2.5" /> <path d="M14 2v4a2 2 0 0 0 2 2h4" /> <path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7z" /> </svg></span>โค้ด 13_color_camera.py (1/4)</h3>
+  <h3 class="sub-h"><span class="tile-i"><svg class="ic" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M10 12.5 8 15l2 2.5" /> <path d="m14 12.5 2 2.5-2 2.5" /> <path d="M14 2v4a2 2 0 0 0 2 2h4" /> <path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7z" /> </svg></span>โค้ด 13_color_camera.py (1/5)</h3>
   <div class="code coden"><div class="cap"><span>13_color_camera.py</span><button type="button" class="act cpy" data-src="srcCC"><svg class="ic" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <rect width="14" height="14" x="8" y="8" rx="2" ry="2" /> <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" /> </svg><span>คัดลอกโค้ด</span></button></div><pre><span class="cc"><span class="cm"># 13_color_camera.py: ตรวจจับสีแดงจากกล้อง แล้วตีกรอบแบบเรียลไทม์</span>
 
 <span class="cm"># ส่วนที่ 1: เปิดกล้อง</span>
@@ -4741,9 +4741,10 @@ cap = cv2.<span class="fn">VideoCapture</span>(<span class="nu">0</span>)       
 lower1, upper1 = np.<span class="fn">array</span>([<span class="nu">0</span>, <span class="nu">120</span>, <span class="nu">70</span>]), np.<span class="fn">array</span>([<span class="nu">10</span>, <span class="nu">255</span>, <span class="nu">255</span>])     <span class="cm"># ต้นวงล้อ</span>
 lower2, upper2 = np.<span class="fn">array</span>([<span class="nu">170</span>, <span class="nu">120</span>, <span class="nu">70</span>]), np.<span class="fn">array</span>([<span class="nu">179</span>, <span class="nu">255</span>, <span class="nu">255</span>])  <span class="cm"># ท้ายวงล้อ</span></span><span class="nt"><b><i>2</i>กำหนดช่วงสีแดง</b>ใช้ 2 ช่วง เพราะสีแดงอยู่ 2 ปลายวงล้อ ปรับตัวเลขตามแสงในห้องได้</span></pre></div>
 
-  <h3 class="sub-h"><span class="tile-i"><svg class="ic" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M10 12.5 8 15l2 2.5" /> <path d="m14 12.5 2 2.5-2 2.5" /> <path d="M14 2v4a2 2 0 0 0 2 2h4" /> <path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7z" /> </svg></span>โค้ด 13_color_camera.py (2/4)</h3>
+  <h3 class="sub-h"><span class="tile-i"><svg class="ic" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M10 12.5 8 15l2 2.5" /> <path d="m14 12.5 2 2.5-2 2.5" /> <path d="M14 2v4a2 2 0 0 0 2 2h4" /> <path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7z" /> </svg></span>โค้ด 13_color_camera.py (2/5)</h3>
   <div class="code coden"><div class="cap"><span>13_color_camera.py</span><button type="button" class="act cpy" data-src="srcCC"><svg class="ic" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <rect width="14" height="14" x="8" y="8" rx="2" ry="2" /> <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" /> </svg><span>คัดลอกโค้ด</span></button></div><pre><span class="cc"><span class="cm"># ส่วนที่ 3: อ่านเฟรมและสร้างหน้ากาก</span>
 found_frames = <span class="nu">0</span>                       <span class="cm"># ตัวนับเฟรมที่พบสีแดง</span>
+photo_count = <span class="nu">0</span>                        <span class="cm"># ตัวนับภาพที่บันทึก</span>
 <span class="kw">while</span> <span class="kw">True</span>:                            <span class="cm"># ทำซ้ำทุกเฟรม</span>
     ok, frame = cap.<span class="fn">read</span>()             <span class="cm"># อ่านภาพ 1 เฟรม</span>
     <span class="kw">if</span> <span class="kw">not</span> ok:                         <span class="cm"># อ่านไม่ได้ หรือวิดีโอจบ</span>
@@ -4753,7 +4754,7 @@ found_frames = <span class="nu">0</span>                       <span class="cm">
                           cv2.<span class="fn">inRange</span>(hsv, lower2, upper2))  <span class="cm"># รวม 2 ช่วง</span>
     result = cv2.<span class="fn">bitwise_and</span>(frame, frame, mask=mask)    <span class="cm"># เหลือเฉพาะสีแดง</span></span><span class="nt"><b><i>3</i>อ่านเฟรมและสร้างหน้ากาก</b>while True ทำซ้ำทุกเฟรม: อ่านภาพ แปลงเป็น HSV สร้างหน้ากาก แล้วแยกสีแดงออกมา</span></pre></div>
 
-  <h3 class="sub-h"><span class="tile-i"><svg class="ic" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M10 12.5 8 15l2 2.5" /> <path d="m14 12.5 2 2.5-2 2.5" /> <path d="M14 2v4a2 2 0 0 0 2 2h4" /> <path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7z" /> </svg></span>โค้ด 13_color_camera.py (3/4)</h3>
+  <h3 class="sub-h"><span class="tile-i"><svg class="ic" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M10 12.5 8 15l2 2.5" /> <path d="m14 12.5 2 2.5-2 2.5" /> <path d="M14 2v4a2 2 0 0 0 2 2h4" /> <path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7z" /> </svg></span>โค้ด 13_color_camera.py (3/5)</h3>
   <div class="code coden"><div class="cap"><span>13_color_camera.py</span><button type="button" class="act cpy" data-src="srcCC"><svg class="ic" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <rect width="14" height="14" x="8" y="8" rx="2" ry="2" /> <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" /> </svg><span>คัดลอกโค้ด</span></button></div><pre><span class="cc">    <span class="cm"># ส่วนที่ 4: แยกเป็นก้อน แล้วตีกรอบเฉพาะก้อนใหญ่</span>
     contours, _ = cv2.<span class="fn">findContours</span>(mask, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
     found = False                      <span class="cm"># เริ่มเฟรมใหม่ ยังไม่พบวัตถุ</span>
@@ -4768,16 +4769,25 @@ found_frames = <span class="nu">0</span>                       <span class="cm">
     <span class="kw">if</span> found:                          <span class="cm"># เฟรมนี้มีก้อนใหญ่</span>
         found_frames = found_frames + <span class="nu">1</span></span><span class="nt"><b><i>4</i>ตีกรอบเฉพาะก้อนใหญ่</b>กล้องจริงมักมีจุดแดงเล็ก ๆ รอบข้าง จึงแยกทีละก้อน แล้วตีกรอบเฉพาะก้อนที่เกิน 500 พิกเซล</span></pre></div>
 
-  <h3 class="sub-h"><span class="tile-i"><svg class="ic" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M10 12.5 8 15l2 2.5" /> <path d="m14 12.5 2 2.5-2 2.5" /> <path d="M14 2v4a2 2 0 0 0 2 2h4" /> <path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7z" /> </svg></span>โค้ด 13_color_camera.py (4/4)</h3>
+  <h3 class="sub-h"><span class="tile-i"><svg class="ic" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M10 12.5 8 15l2 2.5" /> <path d="m14 12.5 2 2.5-2 2.5" /> <path d="M14 2v4a2 2 0 0 0 2 2h4" /> <path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7z" /> </svg></span>โค้ด 13_color_camera.py (4/5)</h3>
   <div class="code coden"><div class="cap"><span>13_color_camera.py</span><button type="button" class="act cpy" data-src="srcCC"><svg class="ic" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <rect width="14" height="14" x="8" y="8" rx="2" ry="2" /> <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" /> </svg><span>คัดลอกโค้ด</span></button></div><pre><span class="cc">    <span class="cm"># ส่วนที่ 5: แสดงภาพ</span>
     cv2.<span class="fn">imshow</span>(<span class="str">"Mask"</span>, mask)           <span class="cm"># หน้ากากขาวดำ</span>
     cv2.<span class="fn">imshow</span>(<span class="str">"Result"</span>, result)       <span class="cm"># เหลือเฉพาะสีแดง</span>
-    cv2.<span class="fn">imshow</span>(<span class="str">"Camera"</span>, frame)        <span class="cm"># ภาพพร้อมกรอบ เปิดท้ายสุดจึงอยู่บนสุด</span>
-    <span class="kw">if</span> cv2.<span class="fn">waitKey</span>(<span class="nu">1</span>) &amp; <span class="nu">0xFF</span> == <span class="fn">ord</span>(<span class="str">"q"</span>):  <span class="cm"># กด q เพื่อออก</span>
-        <span class="kw">break</span></span><span class="nt"><b><i>5</i>แสดงภาพ</b>เปิด 3 หน้าต่าง Camera เปิดท้ายสุดจึงอยู่บนสุด กด q เพื่อออกจากลูป</span><span class="cc"><span class="cm"># ส่วนที่ 6: ปิดกล้องและสรุปผล</span>
+    cv2.<span class="fn">imshow</span>(<span class="str">"Camera"</span>, frame)        <span class="cm"># ภาพพร้อมกรอบ เปิดท้ายสุดจึงอยู่บนสุด</span></span><span class="nt"><b><i>5</i>แสดงภาพ</b>เปิด 3 หน้าต่าง Camera เปิดท้ายสุดจึงอยู่บนสุด</span></pre></div>
+
+  <h3 class="sub-h"><span class="tile-i"><svg class="ic" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M10 12.5 8 15l2 2.5" /> <path d="m14 12.5 2 2.5-2 2.5" /> <path d="M14 2v4a2 2 0 0 0 2 2h4" /> <path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7z" /> </svg></span>โค้ด 13_color_camera.py (5/5)</h3>
+  <div class="code coden"><div class="cap"><span>13_color_camera.py</span><button type="button" class="act cpy" data-src="srcCC"><svg class="ic" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <rect width="14" height="14" x="8" y="8" rx="2" ry="2" /> <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" /> </svg><span>คัดลอกโค้ด</span></button></div><pre><span class="cc">    <span class="cm"># ส่วนที่ 6: กด s บันทึกภาพ กด q ออก</span>
+    key = cv2.<span class="fn">waitKey</span>(<span class="nu">1</span>) &amp; <span class="nu">0xFF</span>        <span class="cm"># รับปุ่มที่กด</span>
+    <span class="kw">if</span> key == <span class="fn">ord</span>(<span class="str">"s"</span>) and found:      <span class="cm"># กด s ตอนที่มีกรอบ</span>
+        photo_count = photo_count + <span class="nu">1</span>  <span class="cm"># ชื่อไฟล์จึงไม่ซ้ำกัน</span>
+        name = <span class="str">"camera_"</span> + <span class="fn">str</span>(photo_count) + <span class="str">".jpg"</span>
+        cv2.<span class="fn">imwrite</span>(name, frame)       <span class="cm"># บันทึกภาพ Camera พร้อมกรอบ</span>
+        <span class="fn">print</span>(<span class="str">"บันทึกภาพแล้ว"</span>, name)
+    <span class="kw">if</span> key == <span class="fn">ord</span>(<span class="str">"q"</span>):                <span class="cm"># กด q เพื่อออก</span>
+        <span class="kw">break</span></span><span class="nt"><b><i>6</i>บันทึกภาพที่ตีกรอบ</b>กด s ตอนที่มีกรอบ ได้ไฟล์ camera_1.jpg, camera_2.jpg ต่อไปเรื่อย ๆ กด q เพื่อออกจากลูป</span><span class="cc"><span class="cm"># ส่วนที่ 7: ปิดกล้องและสรุปผล</span>
 cap.<span class="fn">release</span>()                          <span class="cm"># คืนกล้อง</span>
 cv2.<span class="fn">destroyAllWindows</span>()                <span class="cm"># ปิดทุกหน้าต่าง</span>
-<span class="fn">print</span>(<span class="str">"พบสีแดงใน"</span>, found_frames, <span class="str">"เฟรม"</span>)</span><span class="nt"><b><i>6</i>ปิดกล้องและสรุปผล</b>คืนกล้อง ปิดหน้าต่าง แล้วพิมพ์ว่าพบสีแดงกี่เฟรม</span></pre></div>
+<span class="fn">print</span>(<span class="str">"พบสีแดงใน"</span>, found_frames, <span class="str">"เฟรม"</span>)</span><span class="nt"><b><i>7</i>ปิดกล้องและสรุปผล</b>คืนกล้อง ปิดหน้าต่าง แล้วพิมพ์ว่าพบสีแดงกี่เฟรม</span></pre></div>
 
   <h3 class="sub-h"><span class="tile-i"><svg class="ic" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M10 12.5 8 15l2 2.5" /> <path d="m14 12.5 2 2.5-2 2.5" /> <path d="M14 2v4a2 2 0 0 0 2 2h4" /> <path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7z" /> </svg></span>ลงมือเขียนโค้ดจริง</h3>
   <ol class="how">
@@ -4799,6 +4809,7 @@ lower2, upper2 = np.array([170, 120, 70]), np.array([179, 255, 255])  # ท้�
 
 # ส่วนที่ 3: อ่านเฟรมและสร้างหน้ากาก
 found_frames = 0                       # ตัวนับเฟรมที่พบสีแดง
+photo_count = 0                        # ตัวนับภาพที่บันทึก
 while True:                            # ทำซ้ำทุกเฟรม
     ok, frame = cap.read()             # อ่านภาพ 1 เฟรม
     if not ok:                         # อ่านไม่ได้ หรือวิดีโอจบ
@@ -4826,14 +4837,22 @@ while True:                            # ทำซ้ำทุกเฟรม
     cv2.imshow("Mask", mask)           # หน้ากากขาวดำ
     cv2.imshow("Result", result)       # เหลือเฉพาะสีแดง
     cv2.imshow("Camera", frame)        # ภาพพร้อมกรอบ เปิดท้ายสุดจึงอยู่บนสุด
-    if cv2.waitKey(1) &amp; 0xFF == ord("q"):  # กด q เพื่อออก
+
+    # ส่วนที่ 6: กด s บันทึกภาพ กด q ออก
+    key = cv2.waitKey(1) &amp; 0xFF        # รับปุ่มที่กด
+    if key == ord("s") and found:      # กด s ตอนที่มีกรอบ
+        photo_count = photo_count + 1  # ชื่อไฟล์จึงไม่ซ้ำกัน
+        name = "camera_" + str(photo_count) + ".jpg"
+        cv2.imwrite(name, frame)       # บันทึกภาพ Camera พร้อมกรอบ
+        print("บันทึกภาพแล้ว", name)
+    if key == ord("q"):                # กด q เพื่อออก
         break
 
-# ส่วนที่ 6: ปิดกล้องและสรุปผล
+# ส่วนที่ 7: ปิดกล้องและสรุปผล
 cap.release()                          # คืนกล้อง
 cv2.destroyAllWindows()                # ปิดทุกหน้าต่าง
 print("พบสีแดงใน", found_frames, "เฟรม")</pre></li>
-   <li><b>รันและทดลอง</b><span>ถือวัตถุสีแดงหน้ากล้อง ดูกรอบสีเขียว กดปุ่ม <code>q</code> เพื่อปิด ถ้าไม่มีกล้อง เปลี่ยน <code>0</code> เป็น <code>"balls.mp4"</code></span></li>
+   <li><b>รันและทดลอง</b><span>ถือวัตถุสีแดงหน้ากล้อง เมื่อมีกรอบสีเขียวให้กด <code>s</code> บันทึกภาพ กด <code>q</code> เพื่อปิด ถ้าไม่มีกล้อง เปลี่ยน <code>0</code> เป็น <code>"balls.mp4"</code> และ <code>waitKey(1)</code> เป็น <code>waitKey(30)</code> วิดีโอจะช้าลงจนกดทัน</span></li>
   </ol>
   <div class="out12">
    <p class="prose res-h"><svg class="ic" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <polyline points="4 17 10 11 4 5" /> <line x1="12" x2="20" y1="19" y2="19" /> </svg>ผลลัพธ์เมื่อทดลองกับ balls.mp4</p>
@@ -5941,8 +5960,8 @@ $$('button.task').forEach(b=>b.addEventListener('click',()=>{$$('button.task').f
   if(H(base)<=avail){lo=base;if(H(hi)<=avail)lo=hi}else{hi=base}
   if(lo<hi)for(let t=0;t<8;t++){const m=(lo+hi)/2;if(H(m)<=avail)lo=m;else hi=m}
   H(lo);for(let t=0,z=lo;t<24&&st.scrollHeight>st.clientHeight+1;t++)H(z*=.97);
-  /* file names do not wrap: shrink until they stay inside their step card */
-  const wide=()=>[...w.querySelectorAll('.how li,.how .act.cpy')].some(e=>e.scrollWidth>e.clientWidth+1);
+  /* file names and code do not wrap: shrink until they stay inside their box */
+  const wide=()=>[...w.querySelectorAll('.how li,.how .act.cpy,.coden .cc')].some(e=>e.scrollWidth>e.clientWidth+1);
   for(let t=0,z=parseFloat(w.style.zoom);t<14&&wide();t++)H(z*=.96);w.classList.add('sl-fit')}
  function mark(nodes){clear();nodes.forEach(nd=>{nd.classList.add('sl-on');let p=nd.parentElement;while(p&&p!==B){p.classList.add('sl-p');p=p.parentElement}})}
  function stage(){return main.querySelector(':scope>section.sl-p')}
