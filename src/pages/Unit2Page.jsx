@@ -929,8 +929,72 @@ export default function Unit2Page() {
       ]
     },
     {
-      id: 'u2-step-9',
+      id: 'u2-step-t25',
       stepNum: 12,
+      tone: 'emerald',
+      kicker: 'ใบความรู้ 2.5',
+      title: 'การตรวจจับสีด้วยปริภูมิสี HSV',
+      desc: 'เข้าใจ H S V และเหตุที่ทนต่อแสงเงา แปลงภาพเป็น HSV สร้างหน้ากากสีด้วย inRange แยกวัตถุด้วย bitwise_and และตรวจจับสีจากกล้องแบบเรียลไทม์',
+      items: [
+        {
+          id: 'u2-item-7',
+          anchor: 't25',
+          title: '2.5 การตรวจจับสีด้วยปริภูมิสี HSV',
+          codePills: ['cv2.COLOR_BGR2HSV', 'cv2.inRange()', 'cv2.bitwise_and()']
+        }
+      ].map(it => ({
+        ...it,
+        actions: (
+          <>
+            <button
+              type="button"
+              className="curr-btn-ghost teal"
+              onClick={() =>
+                openViewer('read', `unit2/index.html?only=t25#${it.anchor}`, it.title, `unit2/index.html#a25-${it.anchor}`, it.id)
+              }
+            >
+              <Icon name="openBook" size={14} /> อ่าน
+            </button>
+            <button
+              type="button"
+              className="curr-btn-solid teal"
+              onClick={() => openViewer('slide', `unit2/index.html#a25-${it.anchor}`, it.title, null, it.id)}
+            >
+              <Icon name="slidePlay" size={14} /> สไลด์
+            </button>
+          </>
+        )
+      }))
+    },
+    {
+      id: 'u2-step-act25',
+      stepNum: 13,
+      tone: 'orange',
+      kicker: 'ลงมือทำ',
+      title: 'กิจกรรมที่ 2.5 การตรวจจับสีด้วยปริภูมิสี HSV',
+      desc: 'ทดลองแปลงภาพเป็น HSV สร้างหน้ากากสี แยกวัตถุ และตรวจจับสีจากวิดีโอตามใบความรู้ 2.5 แล้วสร้างโปรแกรมตรวจจับสีของวัตถุที่เลือกเอง',
+      items: [
+        {
+          id: 'u2-item-act25',
+          title: 'ใบงานกิจกรรมที่ 2.5',
+          subtext: 'งานเดี่ยว · 50 นาที · 2 ตอน · 20 คะแนน',
+          actions: (
+            <a
+              href="unit2/activity-2-5.html"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="curr-btn-solid amber"
+              onClick={() => markChecked('u2-item-act25')}
+            >
+              <Icon name="external" size={14} /> เปิดกิจกรรม
+            </a>
+          )
+        }
+      ]
+    },
+    {
+      id: 'u2-step-9',
+      stepNum: 14,
       tone: 'blue',
       kicker: 'วัดผลสัมฤทธิ์',
       title: 'แบบทดสอบหลังเรียน หน่วยที่ 2 (15 ข้อ)',
@@ -954,7 +1018,7 @@ export default function Unit2Page() {
     },
     {
       id: 'u2-step-10',
-      stepNum: 13,
+      stepNum: 15,
       tone: 'purple',
       kicker: 'ค้นคว้าต่อ',
       title: 'แหล่งเรียนรู้เพิ่มเติม',
