@@ -152,6 +152,36 @@ footer{border-top:1px solid var(--line);margin-top:28px;padding-top:14px;font-si
 .tone{background:color-mix(in srgb,var(--c) 4%,#fff)}
 .bar i{border-radius:3px}
 @media (max-width:699px){.top{padding:16px 16px 22px;margin-bottom:14px}.stage>.lead{margin-left:0}}
+/* สีประจำช่วง */
+#plan,.toc [href="#plan"]{--k:#2454A4;--kt:#E6EEFA;--kl:#C3D4EF}
+#p2,.toc [href="#p2"],.toc .sub{--k:#6A3DB0;--kt:#F0EAFA;--kl:#D8C9F0}
+#p3,.toc [href="#p3"]{--k:#0B6F80;--kt:#E0F3F5;--kl:#B4DDE3}
+#send,.toc [href="#send"]{--k:#A8246A;--kt:#FBE8F1;--kl:#EFC3D8}
+.stage{--blue:var(--k);--tint:var(--kt);--line:var(--kl)}
+.btn.main{background:#2454A4;border-color:#2454A4}.btn.main:hover{background:#1B4183}
+.stage>h2{background:var(--k);color:#fff;border-radius:12px 12px 0 0;padding:12px 18px 0}
+.stage>h2 i{background:#fff;color:var(--k)}
+.stage>.lead{background:var(--k);color:#fff;border-radius:0 0 12px 12px;margin:0 0 14px;padding:2px 18px 13px 64px}
+.sheet>h3{background:var(--kt);border-bottom:1px solid var(--kl);border-radius:9px 9px 0 0;margin:-18px -18px 16px;padding:12px 18px}
+.no{background:var(--k);color:#fff}
+.note{background:var(--kt)}
+#plan .sheet,#p2 .sheet:has(>.row){padding:0;overflow:hidden}
+#p2 .sheet:has(>.row)>h3{margin:0}
+#plan .row,#p2 .row{margin:0;padding:0}
+#plan .row>h4,#p2 .row>h4{margin:0;padding:10px 18px;background:color-mix(in srgb,var(--kt) 55%,#fff)}
+#plan .row>div,#p2 .row>div{padding:12px 18px 18px;min-width:0}
+.toc .st[aria-current=true]{color:var(--k);border-color:var(--k);background:var(--kt)}
+@media (min-width:700px){
+ .sheet>h3{margin:-20px -22px 18px;padding:13px 22px}
+ #plan .row,#p2 .row{grid-template-columns:158px minmax(0,1fr);gap:0}
+ #plan .row>h4,#p2 .row>h4{padding:18px 12px 18px 18px;border-right:1px solid var(--kl)}
+ #plan .row>div,#p2 .row>div{padding:17px 22px 20px}
+}
+@media (min-width:1080px){
+ .toc .st i{background:var(--kt);color:var(--k)}.toc .st[aria-current=true] i{background:var(--k)}
+ .toc .sub a:hover{background:var(--kt);color:var(--k)}
+}
+@media (max-width:699px){.stage>.lead{padding-left:18px;padding-top:4px}}
 </style>
 </head>
 <body>
