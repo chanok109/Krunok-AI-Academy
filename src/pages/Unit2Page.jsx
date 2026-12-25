@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
+import { sheetUrl } from '../services/sheetUrl.js';
 import { UnitHeroBg, UnitObjectives } from '../components/UnitHero.jsx';
 import { createPortal } from 'react-dom';
 import { useApp } from '../context/AppContext.jsx';
@@ -1320,7 +1321,7 @@ export default function Unit2Page() {
             )}
             <iframe
               key={activePortal.src}
-              src={activePortal.src}
+              src={sheetUrl(activePortal.src)}
               title={activePortal.title}
               className="u2-portal-iframe"
               allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen; camera"

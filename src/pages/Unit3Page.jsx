@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { sheetUrl } from '../services/sheetUrl.js';
 import { useApp } from '../context/AppContext.jsx';
 import { Icon, AIraBot, Button, Badge, DemoBadge, ProgressRing } from '../components/UIPrimitives.jsx';
 import { Callout, Feedback, Modal, CodeBlock } from '../components/UIHelpers.jsx';
@@ -3128,7 +3129,7 @@ function Unit3Page() {
             )}
             <iframe
               key={activePortal.src}
-              src={activePortal.src}
+              src={sheetUrl(activePortal.src)}
               title={activePortal.title}
               className="u2-portal-iframe"
               allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen; camera"
