@@ -53,20 +53,24 @@ export const UNITS = [
     titleEn: "Computer Vision Fundamentals",
     title: "พื้นฐานคอมพิวเตอร์วิทัศน์",
     desc: "เข้าใจว่าคอมพิวเตอร์มองเห็นภาพได้อย่างไร ตั้งแต่พิกเซล OpenCV การประมวลผลภาพ ไปจนถึงการตรวจจับวัตถุด้วยโมเดลจริง",
+    // ตรงกับขั้นในหน้าหน่วยที่ 2 (U2_STEP_PROGRESS ใน Unit2Page): เสร็จเมื่อติ๊กครบทุกข้อของขั้นนั้น
     lessons: [
-      { id: "u2-l1", title: "Introduction to Computer Vision" },
-      { id: "u2-l2", title: "Digital Image Fundamentals" },
-      { id: "u2-l3", title: "Python & OpenCV Basics" },
-      { id: "u2-l4", title: "Image Processing" },
-      { id: "u2-l5", title: "Face & Object Detection" }
+      { id: "u2-s1", title: "ใบความรู้ 2.1 แนวคิดคอมพิวเตอร์วิทัศน์" },
+      { id: "u2-s2", title: "ใบความรู้ 2.2 พื้นฐานการประมวลผลภาพ" },
+      { id: "u2-s3", title: "ใบความรู้ 2.3 ปริภูมิสี และการวาดรูปทรง" },
+      { id: "u2-s4", title: "ใบความรู้ 2.4 การอ่านภาพจากกล้องและไฟล์วิดีโอ" },
+      { id: "u2-s5", title: "ใบความรู้ 2.5 การตรวจจับสีด้วยปริภูมิสี HSV" }
     ],
     activities: [
-      { id: "u2-a1", title: "LAB 2.1 Pixel Explorer" },
-      { id: "u2-a2", title: "LAB 2.2 RGB Color Detective" },
-      { id: "u2-a3", title: "LAB 2.3 Image Transformation" },
-      { id: "u2-a4", title: "LAB 2.4 Image Processing Challenge" }
+      { id: "u2-w1", title: "กิจกรรมที่ 2.1 นักสำรวจภาพ" },
+      { id: "u2-w2", title: "กิจกรรมที่ 2.2 นักแปลงภาพ" },
+      { id: "u2-w3", title: "กิจกรรมที่ 2.3 นักติดป้ายภาพ" },
+      { id: "u2-w4", title: "กิจกรรมที่ 2.4 การอ่านภาพจากกล้องและไฟล์วิดีโอ" },
+      { id: "u2-w5", title: "กิจกรรมที่ 2.5 การตรวจจับสีด้วยปริภูมิสี HSV" }
     ],
-    practice: [],
+    practice: [
+      { id: "u2-p1", title: "ติดตั้ง VS Code, Python และ OpenCV" }
+    ],
     quiz: { id: "u2-quiz", questions: 15 },
     slidesUrl: "unit2/index.html",
     setupUrl: "unit2/setup.html",

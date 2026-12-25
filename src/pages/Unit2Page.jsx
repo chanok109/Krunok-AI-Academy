@@ -23,19 +23,22 @@ const U2_OBJECTIVES = [
 
 const U2_CHECK_STORAGE_KEY = 'krunok_u2_timeline_checks_v1';
 
-const U2_ITEM_PROGRESS_MAP = {
-  'u2-item-1': [{ kind: 'activities', id: 'u2-a1' }],
-  'u2-item-2': [{ kind: 'lessons', id: 'u2-l1' }],
-  'u2-item-3': [{ kind: 'lessons', id: 'u2-l2' }],
-  'u2-item-4': [{ kind: 'activities', id: 'u2-a2' }],
-  'u2-item-5': [{ kind: 'lessons', id: 'u2-l3' }],
-  'u2-item-act22': [{ kind: 'activities', id: 'u2-a3' }],
-  'u2-item-6': [
-    { kind: 'lessons', id: 'u2-l4' },
-    { kind: 'lessons', id: 'u2-l5' },
-    { kind: 'activities', id: 'u2-a4' }
-  ]
+// ขั้นในหน้าหน่วยที่ 2 -> รายการความก้าวหน้าของรายวิชา (courseData) เสร็จเมื่อติ๊กครบทุกข้อของขั้นนั้น
+// (มินิเกมนับคะแนนแยก แบบทดสอบนับจากผลสอบ) ใช้รหัสใหม่ u2-s/w/p เพราะรหัสเดิม u2-l/a ผูกกับขั้นผิด
+const U2_STEP_PROGRESS = {
+  'u2-step-1': { kind: 'practice', id: 'u2-p1' },
+  'u2-step-2': { kind: 'lessons', id: 'u2-s1' },
+  'u2-step-3': { kind: 'activities', id: 'u2-w1' },
+  'u2-step-4': { kind: 'lessons', id: 'u2-s2' },
+  'u2-step-act22': { kind: 'activities', id: 'u2-w2' },
+  'u2-step-sheet23': { kind: 'lessons', id: 'u2-s3' },
+  'u2-step-act23': { kind: 'activities', id: 'u2-w3' },
+  'u2-step-5': { kind: 'lessons', id: 'u2-s4' },
+  'u2-step-act24': { kind: 'activities', id: 'u2-w4' },
+  'u2-step-t25': { kind: 'lessons', id: 'u2-s5' },
+  'u2-step-act25': { kind: 'activities', id: 'u2-w5' }
 };
+const KIND_LIST = { lessons: 'completedLessons', activities: 'completedActivities', practice: 'completedPractice' };
 
 function VisionStage({ mood = "happy" }) {
   return (
@@ -358,19 +361,6 @@ export default function Unit2Page() {
     }
   }, [su.quizPassed, checkedItems]);
 
-  // Keep ticks and course progress in step: record ticks made before progress saving worked,
-  // and restore ticks from synced progress on a new device (localStorage starts empty there)
-  useEffect(() => {
-    if (!markItem) return;
-    const isDone = m =>
-      (m.kind === 'lessons' ? up.completedLessons : up.completedActivities)?.includes(m.id);
-    const restore = {};
-    Object.entries(U2_ITEM_PROGRESS_MAP).forEach(([itemId, maps]) => {
-      if (checkedItems[itemId]) maps.forEach(m => !isDone(m) && markItem('unit2', m.kind, m.id, true));
-      else if (maps.every(isDone)) restore[itemId] = true;
-    });
-    if (Object.keys(restore).length) setCheckedItems(prev => ({ ...prev, ...restore }));
-  }, [up, checkedItems, markItem]);
 
   // Listen for fullscreen changes & postMessage exit from /unit2/index.html
   useEffect(() => {
@@ -401,24 +391,15 @@ export default function Unit2Page() {
     };
   }, [activePortal]);
 
-  const syncProgressForItem = useCallback(
-    (itemId, done) => {
-      const mapped = U2_ITEM_PROGRESS_MAP[itemId];
-      if (!mapped || !markItem) return;
-      mapped.forEach(m => markItem('unit2', m.kind, m.id, done));
-    },
-    [markItem]
-  );
 
   const toggleCheck = useCallback(
     itemId => {
       setCheckedItems(prev => {
         const nextVal = !prev[itemId];
-        syncProgressForItem(itemId, nextVal);
         return { ...prev, [itemId]: nextVal };
       });
     },
-    [syncProgressForItem]
+    []
   );
 
   const markChecked = useCallback(
@@ -427,15 +408,13 @@ export default function Unit2Page() {
         if (prev[itemId]) return prev;
         return { ...prev, [itemId]: true };
       });
-      syncProgressForItem(itemId, true);
     },
-    [syncProgressForItem]
+    []
   );
 
   const handleResetChecks = useCallback(() => {
     setCheckedItems({});
-    Object.keys(U2_ITEM_PROGRESS_MAP).forEach(itemId => syncProgressForItem(itemId, false));
-  }, [syncProgressForItem]);
+  }, []);
 
   const toggleBrowserFs = useCallback(() => {
     if (document.fullscreenElement) {
@@ -1043,6 +1022,30 @@ export default function Unit2Page() {
       ]
     }
   ];
+
+  // ติ๊กครบทั้งขั้น -> บันทึกความก้าวหน้า; ติ๊กออก -> ถอนออก
+  // ครั้งแรกที่เปิดหน้า: ขั้นที่ความก้าวหน้า (จากเครื่องอื่น) บอกว่าเสร็จแล้ว แต่เครื่องนี้ยังไม่ติ๊ก ให้ติ๊กคืนทั้งขั้น
+  const restoredRef = useRef(false);
+  useEffect(() => {
+    if (!markItem) return;
+    const isDone = m => (up[KIND_LIST[m.kind]] || []).includes(m.id);
+    let ticks = checkedItems;
+    if (!restoredRef.current) {
+      restoredRef.current = true;
+      const restore = {};
+      timelineSteps.forEach(st => {
+        const m = U2_STEP_PROGRESS[st.id];
+        if (m && isDone(m) && !st.items.every(it => checkedItems[it.id])) st.items.forEach(it => { restore[it.id] = true; });
+      });
+      if (Object.keys(restore).length) { setCheckedItems(prev => ({ ...prev, ...restore })); return; }
+    }
+    timelineSteps.forEach(st => {
+      const m = U2_STEP_PROGRESS[st.id];
+      if (!m) return;
+      const all = st.items.every(it => ticks[it.id]);
+      if (all !== isDone(m)) markItem('unit2', m.kind, m.id, all);
+    });
+  }, [up, checkedItems, markItem]);
 
   const allValidItemIds = new Set(timelineSteps.flatMap(s => s.items.map(it => it.id)));
   const totalItems = timelineSteps.reduce((acc, s) => acc + s.items.length, 0);

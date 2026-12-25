@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { ASSISTANT_SCRIPT, COURSE, NAV_ORDER, QUIZ_PASS_PERCENT, ROUTES, UNITS, unitLocked } from '../data/courseData.js';
+import { ASSISTANT_SCRIPT, COURSE, NAV_ORDER, QUIZ_PASS_PERCENT, ROUTES, UNITS, unitLocked, isStaff } from '../data/courseData.js';
 import { useApp } from '../context/AppContext.jsx';
 import { useRoute } from '../context/RouteContext.jsx';
 import { Icon, AIraBot, GlassCard, Button, DemoBadge, ProgressRing, ErrorBoundary } from './UIPrimitives.jsx';
@@ -199,7 +199,21 @@ function Sidebar({ collapsed, onToggle }) {
     size: 16
   })), !collapsed && React.createElement("span", {
     className: "lbl"
-  }, "เหรียญตราและความก้าวหน้า", React.createElement("small", null, "สรุปผลการเรียน"))), React.createElement("div", {
+  }, "เหรียญตราและความก้าวหน้า", React.createElement("small", null, "สรุปผลการเรียน"))), isStaff(student) && React.createElement(React.Fragment, null, !collapsed && React.createElement("div", {
+    className: "side-label"
+  }, "สำหรับครู"), React.createElement("button", {
+    className: "side-link",
+    "aria-current": route === "teacher" ? "page" : undefined,
+    onClick: () => navigate("teacher"),
+    title: "แดชบอร์ดครูผู้สอน"
+  }, React.createElement("span", {
+    className: "side-num"
+  }, React.createElement(Icon, {
+    name: "chart",
+    size: 16
+  })), !collapsed && React.createElement("span", {
+    className: "lbl"
+  }, "แดชบอร์ดครูผู้สอน", React.createElement("small", null, "ติดตามนักเรียนและคะแนน")))), React.createElement("div", {
     className: "side-foot"
   }, !collapsed && (!confirmReset ? React.createElement("button", {
     type: "button",
@@ -253,6 +267,7 @@ function MobileNav() {
     route,
     navigate
   } = useRoute();
+  const { student } = useApp();
   return React.createElement("nav", {
     className: "mobile-nav",
     "aria-label": "\u0E40\u0E21\u0E19\u0E39\u0E21\u0E37\u0E2D\u0E16\u0E37\u0E2D"
@@ -275,7 +290,13 @@ function MobileNav() {
   }, React.createElement(Icon, {
     name: "award",
     size: 20
-  }), React.createElement("span", null, "\u0E40\u0E2B\u0E23\u0E35\u0E22\u0E0D\u0E15\u0E23\u0E32")));
+  }), React.createElement("span", null, "\u0E40\u0E2B\u0E23\u0E35\u0E22\u0E0D\u0E15\u0E23\u0E32")), isStaff(student) && React.createElement("button", {
+    "aria-current": route === "teacher" ? "page" : undefined,
+    onClick: () => navigate("teacher")
+  }, React.createElement(Icon, {
+    name: "chart",
+    size: 20
+  }), React.createElement("span", null, "ครู")));
 }
 function Footer() {
   const {
