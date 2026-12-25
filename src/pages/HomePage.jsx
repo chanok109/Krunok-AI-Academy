@@ -970,7 +970,7 @@ function HomePage() {
                     <span className="unit-meta-item">
                       <Icon name="book" size={12} />
                       {u.id === 'unit4'
-                        ? `ทำเสร็จ ${su.percent === 100 ? 4 : Math.round((su.percent / 100) * 4)}/4 ขั้นตอนโครงงาน`
+                        ? `ทำเสร็จ ${(u.lessons || []).filter(l => lessonDone(u, l)).length}/${u.lessons?.length || 0} ขั้นตอนโครงงาน`
                         : `เรียนครบ ${(u.lessons || []).filter(l => lessonDone(u, l)).length}/${u.lessons?.length || 0} บทเรียน`
                       }
                     </span>
