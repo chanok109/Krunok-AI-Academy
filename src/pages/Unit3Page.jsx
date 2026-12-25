@@ -2839,6 +2839,8 @@ function Unit3Page() {
 
   const openViewer = useCallback((mode, src, title, slideSrc = null, itemId = null) => {
     if (itemId) markChecked(itemId);
+    // ปุ่มสไลด์เปิดเต็มจอทันที (ต้องเรียกในจังหวะที่ผู้ใช้คลิก)
+    if (mode === 'slide') document.documentElement.requestFullscreen?.().catch(() => {}); 
     setActivePortal({ mode, src, title, slideSrc });
   }, [markChecked]);
 
@@ -3112,7 +3114,7 @@ function Unit3Page() {
                       type="button"
                       className="curr-btn-solid teal"
                       style={{ padding: '6px 14px', fontSize: 13 }}
-                      onClick={() => setActivePortal(prev => ({ ...prev, mode: 'slide', src: prev.slideSrc }))}
+                      onClick={() => { document.documentElement.requestFullscreen?.().catch(() => {}); setActivePortal(prev => ({ ...prev, mode: 'slide', src: prev.slideSrc })); }}
                     >
                       <Icon name="slidePlay" size={14} /> สไลด์เต็มจอ
                     </button>

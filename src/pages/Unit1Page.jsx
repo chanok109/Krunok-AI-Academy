@@ -165,6 +165,9 @@ function Unit1Page() {
     }
   };
 
+  // ปุ่มสไลด์เปิดเต็มจอทันที (ต้องเรียกในจังหวะที่ผู้ใช้คลิก)
+  const openSlides = set => { document.documentElement.requestFullscreen?.().catch(() => {}); setSection(set); };
+
   useEffect(() => () => clearTimeout(partyTimer.current), []);
 
   useEffect(() => {
@@ -462,7 +465,7 @@ function Unit1Page() {
                           <button
                             type="button"
                             className="curr-btn-solid teal"
-                            onClick={() => setSection("set1")}
+                            onClick={() => openSlides("set1")}
                           >
                             <Icon name="slidePlay" size={14} /> สไลด์เต็มจอ
                           </button>
@@ -490,7 +493,7 @@ function Unit1Page() {
                           <button
                             type="button"
                             className="curr-btn-solid teal"
-                            onClick={() => setSection("set2")}
+                            onClick={() => openSlides("set2")}
                           >
                             <Icon name="slidePlay" size={14} /> สไลด์เต็มจอ
                           </button>
@@ -518,7 +521,7 @@ function Unit1Page() {
                           <button
                             type="button"
                             className="curr-btn-solid teal"
-                            onClick={() => setSection("set3")}
+                            onClick={() => openSlides("set3")}
                           >
                             <Icon name="slidePlay" size={14} /> สไลด์เต็มจอ
                           </button>
@@ -851,7 +854,7 @@ function Unit1Page() {
             <Unit1KnowledgeSheet
               initialTopic={section}
               onBack={() => setSection("cover")}
-              onOpenSlides={(targetSet) => setSection(targetSet)}
+              onOpenSlides={openSlides}
               checkedItems={checkedItems}
               onToggleCheck={toggleCheck}
               onMarkSetDone={markSetDone}
