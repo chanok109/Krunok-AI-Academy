@@ -5995,7 +5995,7 @@ $$('button.task').forEach(b=>b.addEventListener('click',()=>{$$('button.task').f
   setTimeout(()=>{if(on&&S[i]===s&&st&&st.scrollHeight>st.clientHeight+1)fit(st)},500);
   const hs='#'+deck+'-'+(i+1);if(location.hash!==hs)history.replaceState(null,'',hs)}
  function find(base,part){let k=S.findIndex(s=>s.base===base&&(s.part||0)===part);if(k<0)k=S.findIndex(s=>s.base===base);return Math.max(0,k)}
- function full(){const d=document.documentElement;if(!document.fullscreenElement&&d.requestFullscreen){d.requestFullscreen().catch(()=>{})}}
+ /* อยู่ในกรอบของหน้าหลัก: เต็มจอ/ออกจากเต็มจอที่หน้าหลัก */const FD=(()=>{try{return parent.document.documentElement&&parent.document}catch(e){return document}})();function full(){const d=FD.documentElement;if(!FD.fullscreenElement&&d.requestFullscreen){d.requestFullscreen().catch(()=>{})}}
  function menu(v){M.hidden=!v;B.classList.toggle('menu-on',v);if(v){M.scrollTop=0;history.replaceState(null,'',location.pathname+location.search)}}
  function open(d,n){deck=d;on=true;menu(false);B.classList.add('slmode');$('#slBar').hidden=false;$('#slTop').hidden=false;tocT(false);scrollTo(0,0);paginate();
   if(n==null){n=0;try{const v=(localStorage.getItem(KEY+deck)||'').split(':');if(v[0]!=='')n=find(+v[0],+v[1]||0)}catch(e){}}show(n)}
@@ -6016,10 +6016,10 @@ $$('button.task').forEach(b=>b.addEventListener('click',()=>{$$('button.task').f
  $('#slDoneOk').addEventListener('click',()=>{$('#slDone').hidden=true;if(!exitToParentOrMenu())close(true)});
  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#slDone').hidden)$('#slDone').hidden=true});
  $('#slToc').addEventListener('click',()=>tocT($('#slTocP').hidden));
- $('#slFull').addEventListener('click',()=>{if(document.fullscreenElement){document.exitFullscreen().catch(()=>{})}else if(document.documentElement.requestFullscreen){document.documentElement.requestFullscreen().catch(()=>{$('#slFullT').textContent='เต็มจอใช้ไม่ได้ที่นี่'})}});
- document.addEventListener('fullscreenchange',()=>{$('#slFullT').textContent=document.fullscreenElement?'ออกจากเต็มจอ':'เต็มจอ'});
+ $('#slFull').addEventListener('click',()=>{if(FD.fullscreenElement){FD.exitFullscreen().catch(()=>{})}else if(FD.documentElement.requestFullscreen){FD.documentElement.requestFullscreen().catch(()=>{$('#slFullT').textContent='เต็มจอใช้ไม่ได้ที่นี่'})}});
+ const fsT=()=>{$('#slFullT').textContent=FD.fullscreenElement?'ออกจากเต็มจอ':'เต็มจอ'};FD.addEventListener('fullscreenchange',fsT);fsT();
  document.addEventListener('keydown',e=>{if(!on||e.altKey||e.ctrlKey||e.metaKey)return;const t=e.target;if(t.closest&&t.closest('input,select,textarea,canvas,[contenteditable]'))return;if(!$('#lb').hidden)return;
-  if(e.key==='ArrowRight'||e.key==='PageDown'){e.preventDefault();if(i<S.length-1)show(i+1)}else if(e.key==='ArrowLeft'||e.key==='PageUp'){e.preventDefault();show(i-1)}else if(e.key==='Home'){show(0)}else if(e.key==='End'){show(S.length-1)}else if(e.key==='Escape'){if(!$('#slTocP').hidden)tocT(false);else if(!document.fullscreenElement){if(!exitToParentOrMenu())close(true)}}});
+  if(e.key==='ArrowRight'||e.key==='PageDown'){e.preventDefault();if(i<S.length-1)show(i+1)}else if(e.key==='ArrowLeft'||e.key==='PageUp'){e.preventDefault();show(i-1)}else if(e.key==='Home'){show(0)}else if(e.key==='End'){show(S.length-1)}else if(e.key==='Escape'){if(!$('#slTocP').hidden)tocT(false);else if(!FD.fullscreenElement){if(!exitToParentOrMenu())close(true)}}});
  const mSec=/^#(a21|a22|a23|a24|a25|a26|mission)-(t\d+)$/.exec(location.hash);const m=/^#(a21|a22|a23|a24|a25|a26|mission)-(\d+)$/.exec(location.hash);if(mSec){open(mSec[1],0);const t=document.getElementById(mSec[2]);const k=S.findIndex(s=>s.sid===mSec[2]||s.nodes.some(nd=>t&&(t===nd||t.contains(nd))));if(k>0)show(k)}else if(m)open(m[1],+m[2]-1);else if(!/^#[a-z]/i.test(location.hash))menu(true);
  document.documentElement.classList.remove('sl-boot');
  /* ในโหมดสไลด์ กล่องโค้ดยาวจะเลื่อนตามบรรทัดที่กำลังทำงาน */
