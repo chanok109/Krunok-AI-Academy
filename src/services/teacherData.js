@@ -1,5 +1,5 @@
 // ข้อมูลแดชบอร์ดครู: แปลงข้อมูลนักเรียนจากเซิร์ฟเวอร์ (teacher/overview) เป็นแถวที่พร้อมแสดงผล
-import { COURSE, UNITS, LOCKED_UNITS, quizPassPercent } from '../data/courseData.js';
+import { COURSE, UNITS, LOCKED_UNITS, LOCKED_QUIZZES, quizPassPercent } from '../data/courseData.js';
 import { normalizeProgress, buildSummary } from './quizService.js';
 import { visitStats, dayKey } from './visitStats.js';
 import { U1_SCORE_COLS, U2_SCORE_COLS } from '../components/unitScoreColumns.js';
@@ -7,6 +7,7 @@ import { U1_SCORE_COLS, U2_SCORE_COLS } from '../components/unitScoreColumns.js'
 // หน่วยที่เปิดให้นักเรียนเรียนแล้ว (ตัวเลขสรุปของครูนับเฉพาะหน่วยเหล่านี้)
 export const OPEN_UNITS = UNITS.filter(u => !LOCKED_UNITS.includes(u.id));
 export const QUIZ_UNITS = OPEN_UNITS.filter(u => u.quiz);
+const DUE_QUIZ_UNITS = QUIZ_UNITS.filter(u => !LOCKED_QUIZZES.includes(u.id));
 export const SCORE_COLS = { unit1: U1_SCORE_COLS, unit2: U2_SCORE_COLS };
 export const IDLE_DAYS = 7;
 
@@ -28,8 +29,8 @@ export function toRow(s, today = dayKey()) {
   const flags = {
     idle: daysIdle == null || daysIdle >= IDLE_DAYS,
     notStarted: openPct === 0,
-    quizPending: QUIZ_UNITS.some(u => !quiz[u.id].passed),
-    quizFailed: QUIZ_UNITS.some(u => quiz[u.id].attempts > 0 && !quiz[u.id].passed)
+    quizPending: DUE_QUIZ_UNITS.some(u => !quiz[u.id].passed),
+    quizFailed: DUE_QUIZ_UNITS.some(u => quiz[u.id].attempts > 0 && !quiz[u.id].passed)
   };
   return {
     ...s,

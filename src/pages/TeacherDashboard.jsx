@@ -42,13 +42,13 @@ const idleText = r => (r.lastVisit == null ? 'ยังไม่เคยเข�
 const pct = (n, d) => (d ? Math.round((n / d) * 100) : 0);
 const csvCell = v => `"${String(v ?? '').replace(/"/g, '""')}"`;
 
-// คะแนนรายกิจกรรมโหมดสาธิต: ค่าเฉลี่ยจาก activityScores ในข้อมูลจำลอง (โหมดจริงใช้ ScoreLog ผ่าน leaderboard/get)
+// คะแนนรายกิจกรรมโหมดสาธิต: มินิเกมเฉลี่ย แบบทดสอบครั้งที่ดีที่สุด (เหมือน Leaderboard) (โหมดจริงใช้ ScoreLog ผ่าน leaderboard/get)
 const demoUnitScores = r => Object.fromEntries(Object.keys(SCORE_TABS).map(id => {
   const up = r.progress[id];
   const tries = up.quizAttempts;
   return [id, {
     activities: Object.fromEntries(Object.entries(up.activityScores).map(([k, s]) => [k, { best: +((s.sum ?? s.best) / (s.attempts || 1)).toFixed(2), max: s.max }])),
-    quiz: tries.length ? { correct: +(tries.reduce((n, a) => n + a.correct, 0) / tries.length).toFixed(2) } : null
+    quiz: tries.length ? { correct: Math.max(...tries.map(a => a.correct)) } : null
   }];
 }));
 
