@@ -2904,14 +2904,6 @@ function Unit3Page() {
       desc: sh.desc,
       items: [{ id: `u3-item-l${sh.no}`, title, codePills: sh.pills, actions: sheetActions(sh.sec, `a3${sh.no}`, title, `u3-item-l${sh.no}`) }]
     });
-    timelineSteps.push({
-      id: `u3-step-lab3${sh.no}`,
-      tone: 'orange',
-      kicker: 'ลงมือทำ',
-      title: sh.labs.length > 1 ? `LAB ${sh.labs.map(id => U3_ITEMS[id].tag.slice(4)).join(' และ ')}` : `${U3_ITEMS[sh.labs[0]].tag} ${U3_ITEMS[sh.labs[0]].title}`,
-      desc: `ทดลองในหน้าเว็บตามใบความรู้ 3.${sh.no} ผลจะบันทึกเมื่อทำ LAB เสร็จ`,
-      items: sh.labs.map(labItem)
-    });
     if (sh.work) timelineSteps.push({
       id: `u3-step-w3${sh.no}`,
       tone: 'amber',
@@ -2928,6 +2920,14 @@ function Unit3Page() {
           </a>
         )
       }]
+    });
+    timelineSteps.push({
+      id: `u3-step-lab3${sh.no}`,
+      tone: 'orange',
+      kicker: 'ลงมือทำ',
+      title: sh.labs.length > 1 ? `LAB ${sh.labs.map(id => U3_ITEMS[id].tag.slice(4)).join(' และ ')}` : `${U3_ITEMS[sh.labs[0]].tag} ${U3_ITEMS[sh.labs[0]].title}`,
+      desc: `ทดลองในหน้าเว็บตามใบความรู้ 3.${sh.no} ผลจะบันทึกเมื่อทำ LAB เสร็จ`,
+      items: sh.labs.map(labItem)
     });
   });
   timelineSteps.push(
