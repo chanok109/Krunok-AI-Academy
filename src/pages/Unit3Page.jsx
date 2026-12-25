@@ -2729,9 +2729,11 @@ const U3_CHECK_STORAGE_KEY = 'krunok_u3_timeline_checks_v1';
 // ติ๊กใบความรู้ = บันทึกว่าเรียนบทนั้นแล้ว
 const U3_LESSON_OF = { 'u3-item-l1': 'u3-l1', 'u3-item-l2': 'u3-l2', 'u3-item-l3': 'u3-l3', 'u3-item-l4': 'u3-l4', 'u3-item-l5': 'u3-l5' };
 // LAB บันทึกผลเองเมื่อทำเสร็จ ช่องของ LAB จึงติ๊กตามผลจริง ไม่ให้ติ๊กเอง
+// ใบงานกิจกรรม: นับเป็นกิจกรรมของหน่วยเมื่อเปิดใบงานหรือติ๊ก
+const U3_WORK_OF = { 'u3-item-w1': 'u3-w1' };
 const U3_LAB_OF = { 'u3-item-a1': 'u3-a1', 'u3-item-a2': 'u3-a2', 'u3-item-a3': 'u3-a3', 'u3-item-a4': 'u3-a4', 'u3-item-a5': 'u3-a5', 'u3-item-a6': 'u3-a6' };
 const U3_SHEETS = [
-  { no: 1, sec: 't31', title: 'แนวคิดการเรียนรู้ของเครื่อง', desc: 'ความหมายและประเภทของ ML คุณลักษณะและป้ายกำกับ การแบ่งข้อมูล 3 ชุด กระบวนการฝึกและประเมินโมเดล Underfitting และ Overfitting', pills: ['Supervised Learning', 'Training / Validation / Testing', 'Accuracy'], labs: ['u3-a1', 'u3-a2'] },
+  { no: 1, sec: 't31', title: 'แนวคิดการเรียนรู้ของเครื่อง', desc: 'ความหมายและประเภทของ ML คุณลักษณะและป้ายกำกับ การแบ่งข้อมูล 3 ชุด กระบวนการฝึกและประเมินโมเดล Underfitting และ Overfitting', pills: ['Supervised Learning', 'Training / Validation / Testing', 'Accuracy'], labs: ['u3-a1', 'u3-a2'], work: { itemId: 'u3-item-w1', href: 'unit3/activity-3-1.html', title: 'กิจกรรมที่ 3.1 นักออกแบบ AI', desc: 'แยกงานที่ควรใช้ Machine Learning ออกแบบชุดข้อมูลของตนเอง และอ่านผลการฝึกเพื่อเลือกโมเดล ใช้ความรู้จากใบความรู้ 3.1' } },
   { no: 2, sec: 't32', title: 'การจำแนกภาพ (Image Classifier)', desc: 'ใช้โมเดลที่ฝึกไว้แล้ว เตรียมชุดข้อมูลภาพของตัวเอง ฝึกโมเดลด้วย Transfer Learning แล้วทดสอบกับภาพใหม่และกล้อง', pills: ['YOLO("yolo11n-cls.pt")', 'model.train()'], labs: ['u3-a3'] },
   { no: 3, sec: 't33', title: 'การตรวจจับวัตถุ (Object Detection)', desc: 'ตรวจจับวัตถุด้วย YOLO ปรับเกณฑ์ความมั่นใจ นับวัตถุและเลือกประเภท แล้วตรวจจับจากกล้องแบบเรียลไทม์', pills: ['YOLO("yolo11n.pt")', 'conf='], labs: ['u3-a4'] },
   { no: 4, sec: 't34', title: 'การจำแนกท่าทาง (Pose Classifier)', desc: 'หาจุดสำคัญของร่างกายด้วย YOLO pose แปลงจุดเป็นลักษณะ เก็บข้อมูลและฝึกตัวจำแนก แล้วจำแนกท่าทางแบบเรียลไทม์', pills: ['YOLO("yolo11n-pose.pt")', 'KNeighborsClassifier'], labs: ['u3-a5'] },
@@ -2777,6 +2779,11 @@ function Unit3Page() {
       if (checkedItems[itemId] && !done && markItem) markItem('unit3', 'lessons', id, true);
       else if (done && !checkedItems[itemId]) restore[itemId] = true;
     });
+    Object.entries(U3_WORK_OF).forEach(([itemId, id]) => {
+      const done = up.completedActivities?.includes(id);
+      if (checkedItems[itemId] && !done && markItem) markItem('unit3', 'activities', id, true);
+      else if (done && !checkedItems[itemId]) restore[itemId] = true;
+    });
     Object.entries(U3_LAB_OF).forEach(([itemId, id]) => {
       if (up.completedActivities?.includes(id) && !checkedItems[itemId]) restore[itemId] = true;
     });
@@ -2813,6 +2820,8 @@ function Unit3Page() {
   const setLesson = useCallback((itemId, done) => {
     const id = U3_LESSON_OF[itemId];
     if (id && markItem) markItem('unit3', 'lessons', id, done);
+    const w = U3_WORK_OF[itemId];
+    if (w && markItem) markItem('unit3', 'activities', w, done);
   }, [markItem]);
 
   const toggleCheck = useCallback(itemId => {
@@ -2830,7 +2839,7 @@ function Unit3Page() {
 
   const handleResetChecks = useCallback(() => {
     setCheckedItems({});
-    Object.keys(U3_LESSON_OF).forEach(itemId => setLesson(itemId, false));
+    [...Object.keys(U3_LESSON_OF), ...Object.keys(U3_WORK_OF)].forEach(itemId => setLesson(itemId, false));
   }, [setLesson]);
 
   const toggleBrowserFs = useCallback(() => {
@@ -2902,6 +2911,23 @@ function Unit3Page() {
       title: sh.labs.length > 1 ? `LAB ${sh.labs.map(id => U3_ITEMS[id].tag.slice(4)).join(' และ ')}` : `${U3_ITEMS[sh.labs[0]].tag} ${U3_ITEMS[sh.labs[0]].title}`,
       desc: `ทดลองในหน้าเว็บตามใบความรู้ 3.${sh.no} ผลจะบันทึกเมื่อทำ LAB เสร็จ`,
       items: sh.labs.map(labItem)
+    });
+    if (sh.work) timelineSteps.push({
+      id: `u3-step-w3${sh.no}`,
+      tone: 'amber',
+      kicker: 'ลงมือทำ',
+      title: sh.work.title,
+      desc: sh.work.desc,
+      items: [{
+        id: sh.work.itemId,
+        title: `ใบงานกิจกรรมที่ 3.${sh.no}`,
+        subtext: 'งานเดี่ยว · 50 นาที · 3 ตอน · 20 คะแนน',
+        actions: (
+          <a href={sheetUrl(sh.work.href)} target="_blank" rel="noopener noreferrer" className="curr-btn-solid amber" onClick={() => markChecked(sh.work.itemId)}>
+            <Icon name="external" size={14} /> เปิดกิจกรรม
+          </a>
+        )
+      }]
     });
   });
   timelineSteps.push(
