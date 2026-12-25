@@ -191,8 +191,8 @@ function Unit1Page() {
     if (set1Done) init["u1-item-1"] = true;
     if (set2Done) init["u1-item-2"] = true;
     if (set3Done) init["u1-item-3"] = true;
-    if (up.completedActivities.includes("u1-a1")) init["u1-item-4"] = true;
-    if (up.completedActivities.includes("u1-a2")) init["u1-item-5"] = true;
+    if (up.completedPractice.includes("u1-p1")) init["u1-item-4"] = true;
+    if (up.completedPractice.includes("u1-p2")) init["u1-item-5"] = true;
     if (actsDone >= 4) init["u1-item-minigame"] = true;
     if (su.quizPassed) init["u1-item-6"] = true;
     return init;
@@ -203,6 +203,25 @@ function Unit1Page() {
       localStorage.setItem("krunok_u1_timeline_checks_v2", JSON.stringify(checkedItems));
     } catch (e) {}
   }, [checkedItems]);
+
+  // ใบงานกิจกรรม 1.1/1.2 <-> ความก้าวหน้า (practice): ติ๊กหรือเปิดกิจกรรม = เสร็จ, ติ๊กออก = ถอน
+  // ครั้งแรกที่เปิดหน้า: คืนเครื่องหมายจากความก้าวหน้าของเครื่องอื่น
+  const u1Restored = useRef(false);
+  useEffect(() => {
+    const pairs = [["u1-item-4", "u1-p1"], ["u1-item-5", "u1-p2"]];
+    if (!u1Restored.current) {
+      u1Restored.current = true;
+      const restore = {};
+      pairs.forEach(([item, p]) => {
+        if (up.completedPractice.includes(p) && !checkedItems[item]) restore[item] = true;
+      });
+      if (Object.keys(restore).length) { setCheckedItems(prev => ({ ...prev, ...restore })); return; }
+    }
+    pairs.forEach(([item, p]) => {
+      const want = !!checkedItems[item];
+      if (want !== up.completedPractice.includes(p)) markItem("unit1", "practice", p, want);
+    });
+  }, [up, checkedItems, markItem]);
 
   useEffect(() => {
     if (actsDone >= 4) {
@@ -534,9 +553,6 @@ function Unit1Page() {
                           className="curr-btn-solid orange"
                           onClick={() => {
                             markChecked("u1-item-4");
-                            if (!up.completedActivities.includes("u1-a1")) {
-                              markItem("unit1", "activities", "u1-a1", true);
-                            }
                           }}
                         >
                           <Icon name="external" size={14} /> เปิดกิจกรรม
@@ -560,9 +576,6 @@ function Unit1Page() {
                           className="curr-btn-solid orange"
                           onClick={() => {
                             markChecked("u1-item-5");
-                            if (!up.completedActivities.includes("u1-a2")) {
-                              markItem("unit1", "activities", "u1-a2", true);
-                            }
                           }}
                         >
                           <Icon name="external" size={14} /> เปิดกิจกรรม
@@ -646,6 +659,7 @@ function Unit1Page() {
                   items: [
                     {
                       id: "u1-item-7",
+                      noCheck: true, // แหล่งอ้างอิง: ไม่ติ๊ก ไม่นับความก้าวหน้า
                       kicker: "เอกสารทางการ",
                       kickerTone: "sky",
                       tileIcon: "fileText",
@@ -658,7 +672,6 @@ function Unit1Page() {
                           type="button"
                           className="curr-btn-solid teal"
                           onClick={() => {
-                            markChecked("u1-item-7");
                             setRefsOpen(true);
                           }}
                         >
@@ -670,8 +683,8 @@ function Unit1Page() {
                 }
               ];
 
-              const allValidItemIds = new Set(timelineSteps.flatMap(s => s.items.map(it => it.id)));
-              const totalItems = timelineSteps.reduce((acc, s) => acc + s.items.length, 0);
+              const allValidItemIds = new Set(timelineSteps.flatMap(s => s.items.filter(it => !it.noCheck).map(it => it.id)));
+              const totalItems = allValidItemIds.size;
               const checkedCount = Object.keys(checkedItems).filter(k => allValidItemIds.has(k) && checkedItems[k]).length;
               const progressPct = totalItems > 0 ? Math.min(100, Math.round((checkedCount / totalItems) * 100)) : 0;
 
@@ -717,7 +730,8 @@ function Unit1Page() {
 
                   <div className="curriculum-timeline">
                     {timelineSteps.map((step, idx) => {
-                      const stepAllDone = step.items.every(it => checkedItems[it.id]);
+                      const checkable = step.items.filter(it => !it.noCheck);
+                      const stepAllDone = checkable.length > 0 && checkable.every(it => checkedItems[it.id]);
                       return (
                         <div key={step.id} className="curr-step-item">
                           <div className="curr-step-rail">
@@ -757,7 +771,7 @@ function Unit1Page() {
                                     className={`curr-subitem-row u1-enhanced-row ${isChecked ? "is-checked" : ""}`}
                                   >
                                     <div className="u1-item-left-group">
-                                      <label
+                                      {!it.noCheck && <label
                                         className="curr-check-label"
                                         title={isChecked ? "คลิกเพื่อยกเลิกเครื่องหมาย" : "คลิกเพื่อทำเครื่องหมายว่าเรียนแล้ว"}
                                       >
@@ -770,7 +784,7 @@ function Unit1Page() {
                                         <span className={`curr-custom-checkbox ${isChecked ? "is-checked" : ""}`}>
                                           <Icon name="check" size={13} stroke={3} />
                                         </span>
-                                      </label>
+                                      </label>}
 
                                       {it.thumb ? (
                                         <div className="u1-subitem-visual has-thumb" aria-hidden="true">

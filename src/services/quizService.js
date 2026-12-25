@@ -26,6 +26,10 @@ export const emptyProgress = () => ({
 
 export const asIdList = x => (Array.isArray(x) ? x.filter(v => typeof v === 'string') : []);
 
+// ด่านมินิเกมนับว่าเสร็จเมื่อมีคะแนนเท่านั้น: เว็บรุ่นก่อนบันทึก u1-a1/u1-a2 เมื่อแค่เปิดใบงานกิจกรรม 1.1/1.2
+// (เซิร์ฟเวอร์รวมความก้าวหน้าแบบ union จึงลบที่ต้นทางไม่ได้ ต้องกรองตอนอ่าน)
+const NEEDS_SCORE = { unit1: ['u1-a1', 'u1-a2'] };
+
 export function normalizeProgress(raw) {
   const base = emptyProgress();
   if (!raw || typeof raw !== 'object') return base;
@@ -34,12 +38,14 @@ export function normalizeProgress(raw) {
   base.lastVisited = raw.lastVisited && UNITS.some(u => u.id === raw.lastVisited.unitId) ? raw.lastVisited : null;
   for (const u of UNITS) {
     const r = raw[u.id] || {};
+    const scores = r.activityScores && typeof r.activityScores === 'object' ? r.activityScores : {};
+    const needs = NEEDS_SCORE[u.id] || [];
     base[u.id] = {
       completedLessons: asIdList(r.completedLessons),
-      completedActivities: asIdList(r.completedActivities),
+      completedActivities: asIdList(r.completedActivities).filter(id => !needs.includes(id) || scores[id]),
       completedPractice: asIdList(r.completedPractice),
       quizAttempts: Array.isArray(r.quizAttempts) ? r.quizAttempts.filter(a => a && typeof a.percent === 'number') : [],
-      activityScores: r.activityScores && typeof r.activityScores === 'object' ? r.activityScores : {},
+      activityScores: scores,
       reflections: r.reflections && typeof r.reflections === 'object' ? r.reflections : {},
       project: r.project && typeof r.project === 'object' ? r.project : null,
       completed: !!r.completed,

@@ -38,12 +38,16 @@ export const UNITS = [
       { id: "u1-l6", title: "Deepfake และ AI Safety" }
     ],
     activities: [
-      { id: "u1-a1", title: "AI or Not AI" },
-      { id: "u1-a2", title: "AI Timeline Challenge" },
-      { id: "u1-a4", title: "AI Ethics & Risk Challenge" },
-      { id: "u1-a5", title: "Deepfake Detective" }
+      { id: "u1-a1", title: "มินิเกม AI QUEST ด่าน 1: AI or Not AI" },
+      { id: "u1-a2", title: "มินิเกม AI QUEST ด่าน 2: Timeline" },
+      { id: "u1-a4", title: "มินิเกม AI QUEST ด่าน 3: Ethics" },
+      { id: "u1-a5", title: "มินิเกม AI QUEST ด่าน 4: Deepfake" }
     ],
-    practice: [],
+    // ใบงานกิจกรรม 1.1/1.2: นับเมื่อเปิดกิจกรรมหรือติ๊กในหน้าหน่วยที่ 1 (กิจกรรม u1-a* ข้างบนคือด่านมินิเกม AI QUEST)
+    practice: [
+      { id: "u1-p1", title: "กิจกรรมที่ 1.1 AI Research & Infographic Sprint" },
+      { id: "u1-p2", title: "กิจกรรมที่ 1.2 AI Decision & Ethics Garden Designer" }
+    ],
     quiz: { id: "u1-quiz", questions: 10 }
   },
   {

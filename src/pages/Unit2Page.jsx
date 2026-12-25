@@ -1004,6 +1004,7 @@ export default function Unit2Page() {
       items: [
         {
           id: 'u2-item-11',
+          noCheck: true, // แหล่งอ้างอิง: ไม่ติ๊ก ไม่นับความก้าวหน้า
           title: 'แหล่งอ้างอิง หน่วยที่ 2',
           subtext: 'เอกสาร OpenCV · NumPy · ชุดข้อมูลภาพ COCO และ scikit-image',
           actions: (
@@ -1011,7 +1012,6 @@ export default function Unit2Page() {
               type="button"
               className="curr-btn-solid purple"
               onClick={() => {
-                markChecked('u2-item-11');
                 setRefsOpen(true);
               }}
             >
@@ -1047,8 +1047,8 @@ export default function Unit2Page() {
     });
   }, [up, checkedItems, markItem]);
 
-  const allValidItemIds = new Set(timelineSteps.flatMap(s => s.items.map(it => it.id)));
-  const totalItems = timelineSteps.reduce((acc, s) => acc + s.items.length, 0);
+  const allValidItemIds = new Set(timelineSteps.flatMap(s => s.items.filter(it => !it.noCheck).map(it => it.id)));
+  const totalItems = allValidItemIds.size;
   const checkedCount = Object.keys(checkedItems).filter(k => allValidItemIds.has(k) && checkedItems[k]).length;
   const progressPct = totalItems > 0 ? Math.min(100, Math.round((checkedCount / totalItems) * 100)) : 0;
 
@@ -1162,7 +1162,8 @@ export default function Unit2Page() {
 
           <div className="curriculum-timeline">
             {timelineSteps.map((step, idx) => {
-              const stepAllDone = step.items.every(it => checkedItems[it.id]);
+              const checkable = step.items.filter(it => !it.noCheck);
+              const stepAllDone = checkable.length > 0 && checkable.every(it => checkedItems[it.id]);
               const locked = !staff && U2_LOCKED_STEPS.has(step.id);
               return (
                 <div key={step.id} className="curr-step-item">
@@ -1210,7 +1211,7 @@ export default function Unit2Page() {
                             key={it.id}
                             className={`curr-subitem-row ${isChecked ? 'is-checked' : ''}`}
                           >
-                            <label
+                            {!it.noCheck && <label
                               className="curr-check-label"
                               title={
                                 isChecked
@@ -1232,7 +1233,7 @@ export default function Unit2Page() {
                               >
                                 <Icon name="check" size={13} stroke={3} />
                               </span>
-                            </label>
+                            </label>}
 
                             <div className="curr-subitem-info">
                               <div className="curr-subitem-title">{it.title}</div>
