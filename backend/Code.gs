@@ -460,300 +460,64 @@ function actorForEditor_() {
  * เฉลยทางการและคำอธิบายข้อสอบ ย้ายมาฝั่งเซิร์ฟเวอร์เพื่อความปลอดภัย
  * ผู้เรียนไม่สามารถอ่านเฉลยจากโค้ดฝั่ง Client ได้ก่อนทำข้อสอบ
  */
-const OFFICIAL_QUIZ = {
-  "unit1": [
-    {
-      "id": "q1",
-      "lesson": "u1-l1",
-      "level": "ความรู้ความเข้าใจ",
-      "answer": "b",
-      "explain": "McCarthy นิยาม AI ว่าเป็นศาสตร์และวิศวกรรมของการสร้างเครื่องจักรที่ฉลาด โดยเฉพาะโปรแกรมคอมพิวเตอร์ที่ฉลาด AI จึงไม่จำเป็นต้องมีรูปร่างเป็นหุ่นยนต์ การคำนวณเร็วหรือเก็บข้อมูลได้มากอย่างเดียวก็ยังไม่ใช่ความฉลาด"
-    },
-    {
-      "id": "q2",
-      "lesson": "u1-l1",
-      "level": "การประยุกต์ใช้",
-      "answer": "d",
-      "explain": "แอปไม่ได้พยายามคิดหรือขับแบบคน แต่เลือกการกระทำที่ให้ผลดีที่สุดตามเป้าหมาย (ถึงเร็วที่สุดภายใต้สภาพจราจรจริง) ซึ่งคือแนวคิด Rational Agent หรือ Acting Rationally"
-    },
-    {
-      "id": "q3",
-      "lesson": "u1-l2",
-      "level": "การวิเคราะห์",
-      "answer": "a",
-      "explain": "AI Winter เกิดจากความคาดหวังสูงเกินขีดจำกัดของเทคโนโลยียุคนั้น (พลังคำนวณและข้อมูลไม่พอ) ผลงานจึงไม่เป็นไปตามที่โฆษณาและถูกตัดงบวิจัย ส่วนยุคปัจจุบันก้าวกระโดดด้วย 3 ปัจจัยหลัก คือ Big Data, พลังประมวลผล GPU และอัลกอริทึม Deep Learning"
-    },
-    {
-      "id": "q4",
-      "lesson": "u1-l3",
-      "level": "ความรู้ความเข้าใจ",
-      "answer": "c",
-      "explain": "AI ที่ใช้งานจริงในปัจจุบันทั้งหมดยังเป็น ANI (Artificial Narrow Intelligence) คือเก่งเฉพาะงานที่ถูกฝึกมา แม้แชทบอทจะตอบได้หลายเรื่องก็ยังไม่ใช่ AGI ส่วน ASI และ AI ที่มีจิตสำนึกยังเป็นแนวคิดในอนาคต"
-    },
-    {
-      "id": "q5",
-      "lesson": "u1-l3",
-      "level": "การวิเคราะห์",
-      "answer": "d",
-      "explain": "AI เป็นวงกว้างที่สุด ML เป็นส่วนย่อยของ AI และ DL เป็นส่วนย่อยของ ML โดยใช้โครงข่ายประสาทเทียมหลายชั้น Generative AI สมัยใหม่ที่สร้างข้อความหรือภาพใหม่ได้ส่วนใหญ่พัฒนาต่อยอดอยู่ภายใน DL"
-    },
-    {
-      "id": "q6",
-      "lesson": "u1-l4",
-      "level": "การวิเคราะห์",
-      "answer": "b",
-      "explain": "ข้อมูลฝึกสอน (Training Data) มีเสียงสำเนียงกลางเกือบทั้งหมด จึงไม่เป็นตัวแทนของผู้ใช้ทุกกลุ่ม โมเดลเลยทำงานได้ดีกับบางกลุ่มและแย่กับกลุ่มอื่น นี่คืออคติของข้อมูล (Data Bias) ที่ทำให้ระบบขาดความเป็นธรรม (Fairness) ปัญหานี้ไม่ได้เกิดจากการแต่งข้อมูลขึ้นเอง (Hallucination) การเก็บเสียงผู้ใช้ไปใช้โดยไม่ได้รับอนุญาต (Privacy) หรือการโจมตีระบบ (Cyberattack)"
-    },
-    {
-      "id": "q7",
-      "lesson": "u1-l4",
-      "level": "การประยุกต์ใช้",
-      "answer": "a",
-      "explain": "Generative AI ทำนายคำถัดไปตามความน่าจะเป็น จึงแต่งข้อมูลเท็จที่ฟังดูสมจริงได้ (Hallucination) และอาจยืนยันคำตอบผิดซ้ำได้ ผู้ใช้จึงต้องตรวจสอบกับแหล่งอ้างอิงต้นทางที่น่าเชื่อถือเสมอ ส่วนการตัดแหล่งอ้างอิงออกไม่ได้ทำให้เนื้อหาถูกต้องขึ้น"
-    },
-    {
-      "id": "q8",
-      "lesson": "u1-l5",
-      "level": "การวิเคราะห์",
-      "answer": "c",
-      "explain": "EU AI Act ควบคุมตามผลกระทบต่อสิทธิของมนุษย์ Social Scoring จัดเป็นความเสี่ยงที่ยอมรับไม่ได้จึงห้ามใช้ ส่วน AI คัดเลือกเข้าศึกษาต่อเป็นความเสี่ยงสูง ใช้ได้แต่ต้องโปร่งใส ตรวจสอบได้ และมีมนุษย์กำกับดูแล"
-    },
-    {
-      "id": "q9",
-      "lesson": "u1-l5",
-      "level": "ความรู้ความเข้าใจ",
-      "answer": "a",
-      "explain": "พ.ร.บ.คุ้มครองข้อมูลส่วนบุคคล พ.ศ. 2562 (PDPA) มีผลบังคับใช้เต็มรูปแบบตั้งแต่ 1 มิ.ย. 2565 ใช้กับทั้งรัฐและเอกชน การเก็บและใช้ข้อมูลต้องมีฐานทางกฎหมายและแจ้งวัตถุประสงค์ แม้ข้อมูลจะเผยแพร่สาธารณะก็ตาม ข้อมูลชีวมิติและสุขภาพเป็นข้อมูลอ่อนไหว (มาตรา 26) และเจ้าของข้อมูลมีสิทธิถอนความยินยอม คัดค้าน หรือขอให้ลบข้อมูลได้"
-    },
-    {
-      "id": "q10",
-      "lesson": "u1-l6",
-      "level": "การประยุกต์ใช้",
-      "answer": "d",
-      "explain": "Deepfake และ AI Voice Cloning ปลอมใบหน้าและเสียงแบบเรียลไทม์ได้จนดูเป็นธรรมชาติ ข้อมูลส่วนตัวอย่างชื่อเล่นหรือวันเกิดหาได้จากโซเชียลมีเดีย และรูปบัตรประชาชนก็ปลอมได้ วิธีที่ปลอดภัยที่สุดคือหยุดความเร่งด่วน แล้วติดต่อกลับผ่านช่องทางเดิมที่เรารู้จักเพื่อยืนยันตัวตนจริง"
-    }
-  ],
-  "unit2": [
-    {
-      "id": "q1",
-      "lesson": "u2-l1",
-      "level": "ความรู้ความเข้าใจ",
-      "answer": "c",
-      "explain": "Computer Vision มุ่งให้คอมพิวเตอร์ 'เข้าใจ' ภาพ เช่น บอกว่ามีอะไรอยู่ตรงไหน ไม่ใช่แค่แสดงหรือแต่งภาพ"
-    },
-    {
-      "id": "q2",
-      "lesson": "u2-l1",
-      "level": "การประยุกต์ใช้",
-      "answer": "a",
-      "explain": "การบอกทั้งประเภทและตำแหน่งของวัตถุหลายชิ้นด้วย Bounding Box คือ Object Detection ส่วน Classification ให้ป้ายกำกับกับทั้งภาพ"
-    },
-    {
-      "id": "q3",
-      "lesson": "u2-l2",
-      "level": "ความรู้ความเข้าใจ",
-      "answer": "d",
-      "explain": "1920 × 1080 = 2,073,600 พิกเซล ส่วน 6,220,800 คือจำนวนค่าตัวเลขเมื่อคูณ 3 ช่องสี"
-    },
-    {
-      "id": "q4",
-      "lesson": "u2-l2",
-      "level": "การประยุกต์ใช้",
-      "answer": "b",
-      "explain": "แดงเต็ม + น้ำเงินเต็ม ไม่มีเขียว ผสมแสงได้สีม่วงแดง (Magenta) ส่วนเหลือง = แดง + เขียว"
-    },
-    {
-      "id": "q5",
-      "lesson": "u2-l2",
-      "level": "การวิเคราะห์",
-      "answer": "c",
-      "explain": "0.299×200 + 0.587×100 + 0.114×50 = 59.8 + 58.7 + 5.7 = 124.2 ≈ 124 OpenCV ให้น้ำหนักสีเขียวมากที่สุด จึงไม่ใช่ค่าเฉลี่ยธรรมดา"
-    },
-    {
-      "id": "q6",
-      "lesson": "u2-l3",
-      "level": "การวิเคราะห์",
-      "answer": "a",
-      "explain": "shape เรียงเป็น (สูง, กว้าง, ช่องสี) จึงเป็น (480, 640, 3)"
-    },
-    {
-      "id": "q7",
-      "lesson": "u2-l3",
-      "level": "การวิเคราะห์",
-      "answer": "b",
-      "explain": "ขนาดใน cv2.resize เขียนเป็น (กว้าง, สูง) = กว้าง 320 สูง 240 แต่ shape แสดง (สูง, กว้าง, ช่องสี) = (240, 320, 3)"
-    },
-    {
-      "id": "q8",
-      "lesson": "u2-l3",
-      "level": "การวิเคราะห์",
-      "answer": "d",
-      "explain": "ภาพระดับเทามีค่าเดียวต่อพิกเซล OpenCV จึงคืนอาร์เรย์ 2 มิติ (480, 640)"
-    },
-    {
-      "id": "q9",
-      "lesson": "u2-l3",
-      "level": "การวิเคราะห์",
-      "answer": "c",
-      "explain": "OpenCV เก็บสีเรียงเป็น B G R สีแดงล้วนจึงเป็น [0 0 255]"
-    },
-    {
-      "id": "q10",
-      "lesson": "u2-l3",
-      "level": "การประยุกต์ใช้",
-      "answer": "a",
-      "explain": "Colab ไม่มีหน้าต่างแสดงผลแบบ GUI จึงต้องใช้ cv2_imshow() หรือ matplotlib ส่วน imwrite ใช้บันทึกไฟล์ ไม่ได้แสดงภาพ"
-    },
-    {
-      "id": "q11",
-      "lesson": "u2-l4",
-      "level": "การประยุกต์ใช้",
-      "answer": "b",
-      "explain": "cv2.flip รหัส 0 กลับรอบแกนนอน (บน-ล่าง) รหัส 1 กลับซ้าย-ขวา และ -1 กลับทั้งสองแกน"
-    },
-    {
-      "id": "q12",
-      "lesson": "u2-l4",
-      "level": "การวิเคราะห์",
-      "answer": "d",
-      "explain": "ตำแหน่งแรกคือแถว (y) 100 ถึง 199 ตำแหน่งที่สองคือคอลัมน์ (x) 50 ถึง 149 ค่าปลายไม่รวม ได้ 100 × 100 พิกเซล"
-    },
-    {
-      "id": "q13",
-      "lesson": "u2-l5",
-      "level": "ความรู้ความเข้าใจ",
-      "answer": "a",
-      "explain": "การตรวจจับบอกตำแหน่ง ไม่รู้ตัวตน การจดจำต้องเปรียบเทียบกับฐานข้อมูลใบหน้า จึงใช้ข้อมูลชีวภาพและมีความเสี่ยงด้านความเป็นส่วนตัวสูงกว่า"
-    },
-    {
-      "id": "q14",
-      "lesson": "u2-l5",
-      "level": "การวิเคราะห์",
-      "answer": "c",
-      "explain": "Threshold เป็นเกณฑ์ตัดผล ยิ่งสูงยิ่งเหลือเฉพาะผลที่มั่นใจมาก ลดผลผิด (False Positive) แต่เพิ่มโอกาสพลาด (False Negative)"
-    },
-    {
-      "id": "q15",
-      "lesson": "u2-l5",
-      "level": "การวิเคราะห์",
-      "answer": "b",
-      "explain": "COCO มีประเภท sports ball แต่ไม่แยกชนิดลูกบอล ความสามารถของโมเดลขึ้นกับข้อมูลที่ใช้ฝึก งานเฉพาะทางจึงต้องเก็บข้อมูลและฝึกเพิ่ม (Fine-tuning)"
-    }
-  ],
-  "unit3": [
-    {
-      "id": "q1",
-      "lesson": "u3-l1",
-      "level": "ความรู้ความเข้าใจ",
-      "answer": "b",
-      "explain": "ML เรียนรู้รูปแบบจากข้อมูลแทนการเขียนกฎทุกข้อเอง แล้วนำไปใช้กับข้อมูลที่ไม่เคยเห็น"
-    },
-    {
-      "id": "q2",
-      "lesson": "u3-l1",
-      "level": "ความรู้ความเข้าใจ",
-      "answer": "c",
-      "explain": "Supervised Learning เรียนจากตัวอย่างที่มี Label (สแปม/ไม่ใช่สแปม) ส่วนการจัดกลุ่มโดยไม่มีป้ายเป็น Unsupervised"
-    },
-    {
-      "id": "q3",
-      "lesson": "u3-a1",
-      "level": "การประยุกต์ใช้",
-      "answer": "a",
-      "explain": "Label คือค่าที่ต้องการทำนาย (ราคาขาย) ส่วน Feature คือข้อมูลที่ใช้ทำนาย"
-    },
-    {
-      "id": "q4",
-      "lesson": "u3-a2",
-      "level": "การวิเคราะห์",
-      "answer": "d",
-      "explain": "การทดสอบกับข้อมูลฝึกเหมือนสอบด้วยข้อสอบที่เห็นเฉลยแล้ว ต้องแยกข้อมูลทดสอบเพื่อวัดความสามารถกับข้อมูลใหม่"
-    },
-    {
-      "id": "q5",
-      "lesson": "u3-a2",
-      "level": "การวิเคราะห์",
-      "answer": "b",
-      "explain": "ตอบแมวทุกครั้งถูก 950 จาก 1000 = 95% ตัวเลขดูดีแต่หลอกตา ต้องดู Confusion Matrix และทำข้อมูลให้สมดุล"
-    },
-    {
-      "id": "q6",
-      "lesson": "u3-l1",
-      "level": "การวิเคราะห์",
-      "answer": "c",
-      "explain": "Overfitting คือโมเดลจำข้อมูลฝึกละเอียดเกินไป รวมถึงความบังเอิญในข้อมูล จึงใช้กับข้อมูลใหม่ได้ไม่ดี"
-    },
-    {
-      "id": "q7",
-      "lesson": "u3-l1",
-      "level": "การประยุกต์ใช้",
-      "answer": "a",
-      "explain": "kNN โหวตเสียงข้างมาก ส้มได้ 2 จาก 3 เสียง จึงทายส้ม ความมั่นใจ 2/3 ≈ 67%"
-    },
-    {
-      "id": "q8",
-      "lesson": "u3-l2",
-      "level": "การประยุกต์ใช้",
-      "answer": "d",
-      "explain": "โมเดลเรียนรู้พื้นหลังสีขาวร่วมด้วย (Data Bias) การเพิ่มความหลากหลายของข้อมูลฝึกช่วยให้เรียนรู้ลักษณะของขวดจริง"
-    },
-    {
-      "id": "q9",
-      "lesson": "u3-l2",
-      "level": "ความรู้ความเข้าใจ",
-      "answer": "b",
-      "explain": "Transfer Learning นำความรู้จากโมเดลที่ฝึกกับภาพนับล้านมาใช้สกัดคุณลักษณะ แล้วฝึกเฉพาะส่วนจำแนกด้วยภาพของเรา"
-    },
-    {
-      "id": "q10",
-      "lesson": "u3-l3",
-      "level": "ความรู้ความเข้าใจ",
-      "answer": "c",
-      "explain": "Detection ให้ผลละเอียดกว่า คือทั้งชนิดและตำแหน่งของวัตถุแต่ละชิ้น"
-    },
-    {
-      "id": "q11",
-      "lesson": "u3-l3",
-      "level": "การวิเคราะห์",
-      "answer": "a",
-      "explain": "Precision = 3 ÷ (3 + 0) = 100% เพราะทุกกรอบถูก Recall = 3 ÷ (3 + 1) = 75% เพราะพลาดแมว 1 ตัว (FN)"
-    },
-    {
-      "id": "q12",
-      "lesson": "u3-l3",
-      "level": "การประยุกต์ใช้",
-      "answer": "b",
-      "explain": "IoU = 40 ÷ 100 = 0.4 ต่ำกว่า 0.5 ตำแหน่งจึงยังไม่แม่นพอ นับเป็น FP และวัตถุจริงนั้นกลายเป็น FN"
-    },
-    {
-      "id": "q13",
-      "lesson": "u3-l4",
-      "level": "ความรู้ความเข้าใจ",
-      "answer": "d",
-      "explain": "Pose Estimation หาจุดสำคัญ เช่น ไหล่ ศอก ข้อมือ แล้วตัวจำแนกใช้พิกัดเหล่านั้นตัดสินท่าทาง"
-    },
-    {
-      "id": "q14",
-      "lesson": "u3-l5",
-      "level": "การวิเคราะห์",
-      "answer": "c",
-      "explain": "มือซ้ายเป็นภาพสะท้อนของมือขวา ตำแหน่งจุดจึงต่างกัน ถ้าข้อมูลฝึกไม่ครอบคลุม โมเดลก็ใช้ไม่ได้ดี"
-    },
-    {
-      "id": "q15",
-      "lesson": "u3-l4",
-      "level": "การวิเคราะห์",
-      "answer": "a",
-      "explain": "ต้องคำนึงทั้งความเป็นส่วนตัว (PDPA) ความหลากหลายของข้อมูล และการกำกับดูแลโดยมนุษย์ ตามที่เรียนในหน่วยที่ 1"
-    }
-  ]
-};
+// เฉลยแบบทดสอบ (OFFICIAL_QUIZ) อยู่ในไฟล์ QuizKeys.gs ในโปรเจกต์ Apps Script เดียวกัน ไม่เก็บใน repo สาธารณะ
 
 /**
  * ตรวจข้อสอบฝั่งเซิร์ฟเวอร์ คำนวณคะแนน เกณฑ์ผ่านตาม passingPercent ของหน่วย และบันทึกประวัติการสอบ
  * ป้องกันการส่งคำตอบซ้ำด้วย attemptId
  */
-function gradeQuizOnServer_(unitId, answers, durationSeconds, attemptId, userId) {
+// กติกาแบบทดสอบหลังเรียน: ใช้กับนักเรียน ครู/แอดมินไม่ถูกจำกัด เพื่อให้ทดลองทำได้
+// คะแนนที่นับ = ครั้งที่ดีที่สุด ครูเปิด/ปิดรายหน่วยได้ (ค่าเริ่มต้นเปิด เก็บใน Script Properties)
+const QUIZ_RULES = { maxAttempts: 3, timeLimitMin: 30, graceSec: 120 };
+
+function isStaff_(user) { return !!user && (user.role === 'TEACHER' || user.role === 'ADMIN'); }
+function quizIsOpen_(unitId) {
+  return PropertiesService.getScriptProperties().getProperty('QUIZ_CLOSED_' + unitId) !== '1';
+}
+function quizUsed_(rows, userId, unitId) {
+  return rows.filter(function (r) { return sameId_(r.userId, userId) && String(r.unitId) === unitId; }).length;
+}
+
+/** สถานะแบบทดสอบทุกหน่วยของผู้ใช้คนนี้: เปิดอยู่ไหม ใช้ไปกี่ครั้ง */
+function quizStatus_(user) {
+  const rows = readAll_('QuizAttempts');
+  const units = {};
+  Object.keys(OFFICIAL_QUIZ).forEach(function (u) {
+    units[u] = { open: quizIsOpen_(u), used: quizUsed_(rows, user.userId, u) };
+  });
+  return { maxAttempts: QUIZ_RULES.maxAttempts, timeLimitMin: QUIZ_RULES.timeLimitMin, unlimited: isStaff_(user), units: units };
+}
+
+/** เริ่มทำแบบทดสอบ: เซิร์ฟเวอร์จดเวลาเริ่มเอง นักเรียนแก้นาฬิกาในเครื่องเพื่อยืดเวลาไม่ได้ */
+function startQuiz_(user, unitId) {
+  if (!OFFICIAL_QUIZ[unitId]) throw new Error('ไม่พบข้อสอบสำหรับหน่วย ' + unitId);
+  const used = quizUsed_(readAll_('QuizAttempts'), user.userId, unitId);
+  if (!isStaff_(user)) {
+    if (!quizIsOpen_(unitId)) throw new Error('QUIZ_CLOSED: ครูยังไม่เปิดให้ทำแบบทดสอบหน่วยนี้');
+    if (used >= QUIZ_RULES.maxAttempts) throw new Error('QUIZ_NO_ATTEMPTS: ทำแบบทดสอบครบ ' + QUIZ_RULES.maxAttempts + ' ครั้งแล้ว');
+  }
+  const attemptId = 'ATT-' + Utilities.getUuid();
+  // shortcut: เก็บเวลาเริ่มใน Cache (อยู่ได้ 6 ชม.) ถ้า Cache ถูกล้างก่อนส่ง นักเรียนต้องเริ่มใหม่; ถ้าเจอบ่อยให้ย้ายไปเก็บในชีต
+  CacheService.getScriptCache().put('qz:' + attemptId, JSON.stringify({ userId: String(user.userId), unitId: unitId, startedAt: Date.now() }), 21600);
+  return { attemptId: attemptId, timeLimitSec: QUIZ_RULES.timeLimitMin * 60, used: used, maxAttempts: QUIZ_RULES.maxAttempts, unlimited: isStaff_(user) };
+}
+
+/** ตรวจว่าการส่งครั้งนี้เริ่มจาก quiz/start ของคนนี้ ยังไม่เกินเวลา และยังเหลือสิทธิ์ คืนเวลาที่ใช้จริง (วินาที) */
+function checkQuizAttempt_(user, unitId, attemptId) {
+  const raw = CacheService.getScriptCache().get('qz:' + attemptId);
+  if (!raw) throw new Error('QUIZ_NOT_STARTED: ไม่พบการเริ่มทำแบบทดสอบครั้งนี้ กรุณากดเริ่มทำแบบทดสอบใหม่');
+  const st = JSON.parse(raw);
+  if (String(st.userId) !== String(user.userId) || st.unitId !== unitId) throw new Error('QUIZ_NOT_STARTED: การส่งนี้ไม่ตรงกับการเริ่มทำแบบทดสอบ');
+  const sec = Math.round((Date.now() - st.startedAt) / 1000);
+  if (!isStaff_(user)) {
+    if (sec > QUIZ_RULES.timeLimitMin * 60 + QUIZ_RULES.graceSec) throw new Error('QUIZ_TIME_UP: ส่งเกินเวลาที่กำหนด ระบบไม่รับคำตอบครั้งนี้');
+    if (quizUsed_(readAll_('QuizAttempts'), user.userId, unitId) >= QUIZ_RULES.maxAttempts) throw new Error('QUIZ_NO_ATTEMPTS: ทำแบบทดสอบครบ ' + QUIZ_RULES.maxAttempts + ' ครั้งแล้ว');
+  }
+  return sec;
+}
+
+function gradeQuizOnServer_(unitId, answers, durationSeconds, attemptId, user) {
+  const userId = user && user.userId;
   const qList = OFFICIAL_QUIZ[unitId];
   if (!qList) throw new Error('ไม่พบข้อสอบสำหรับหน่วย ' + unitId);
   if (!attemptId) throw new Error('ต้องระบุ attemptId เพื่อป้องกันการบันทึกซ้ำ');
@@ -773,6 +537,7 @@ function gradeQuizOnServer_(unitId, answers, durationSeconds, attemptId, userId)
       message: 'ข้อสอบชุดนี้ได้รับการตรวจและบันทึกคะแนนไปแล้ว'
     };
   }
+  durationSeconds = checkQuizAttempt_(user, unitId, attemptId); // ใช้เวลาที่เซิร์ฟเวอร์จับ ไม่เชื่อค่าจากเครื่องนักเรียน
 
   let score = 0;
   const breakdown = {};
@@ -782,14 +547,8 @@ function gradeQuizOnServer_(unitId, answers, durationSeconds, attemptId, userId)
     const isCorrect = studentAns === q.answer;
     if (isCorrect) score++;
 
-    breakdown[q.id] = {
-      correct: isCorrect,
-      studentAnswer: studentAns || null,
-      officialAnswer: q.answer,
-      explain: q.explain,
-      lesson: q.lesson,
-      level: q.level
-    };
+    // ส่งกลับเฉพาะถูก/ผิดรายข้อ ไม่ส่งเฉลย กันนักเรียนเก็บเฉลยจากผลการส่ง
+    breakdown[q.id] = { correct: isCorrect, lesson: q.lesson };
   });
 
   const maxScore = qList.length;
@@ -974,7 +733,7 @@ function unitLeaderboard_(unitId, viewerId) {
     const b = acc[id] || (acc[id] = { activities: {}, quiz: [0, 0], records: 0 });
     const sc = Number(r.score) || 0;
     b.records += 1;
-    if (r.scoreType === 'POSTTEST') { b.quiz[0] += sc; b.quiz[1] += 1; }
+    if (r.scoreType === 'POSTTEST') { b.quiz[0] = Math.max(b.quiz[0], sc); b.quiz[1] = 1; } // นับครั้งที่ดีที่สุด
     else if (r.scoreType === 'MINIGAME') { const k = String(r.itemId); const t = b.activities[k] || (b.activities[k] = [0, 0]); t[0] += sc; t[1] += 1; }
   });
   const avg2 = function (t) { return Math.round((t[0] / t[1]) * 100) / 100; };
@@ -1397,12 +1156,30 @@ function doPost(e) {
         payload.answers,
         payload.durationSeconds,
         payload.attemptId,
-        user.userId
+        user
       );
       if (!result.duplicate) {
         logScore_(user, payload.unitId, 'POSTTEST', 'posttest', result.score, result.maxScore, result.passed);
       }
       responseData = { success: true, result: result };
+    }
+
+    else if (action === 'quiz/status') {
+      responseData = Object.assign({ success: true }, quizStatus_(resolveUser_(payload)));
+    }
+    else if (action === 'quiz/start') {
+      const user = resolveUser_(payload);
+      responseData = Object.assign({ success: true }, startQuiz_(user, String(payload.unitId || '')));
+    }
+    else if (action === 'quiz/setOpen') {
+      const user = resolveUser_(payload);
+      requireRole_(user, ['TEACHER', 'ADMIN']);
+      const unitId = String(payload.unitId || '');
+      if (!OFFICIAL_QUIZ[unitId]) throw new Error('ไม่พบข้อสอบสำหรับหน่วย ' + unitId);
+      const props = PropertiesService.getScriptProperties();
+      if (payload.open) props.deleteProperty('QUIZ_CLOSED_' + unitId); else props.setProperty('QUIZ_CLOSED_' + unitId, '1');
+      writeAuditLog(user.userId, payload.open ? 'QUIZ_OPEN' : 'QUIZ_CLOSE', unitId, 'SUCCESS');
+      responseData = Object.assign({ success: true }, quizStatus_(user));
     }
 
     // 3b. Mini-game: record a stage score (graded in the browser)

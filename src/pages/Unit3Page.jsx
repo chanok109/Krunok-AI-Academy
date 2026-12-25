@@ -1,8 +1,10 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useApp } from '../context/AppContext.jsx';
-import { Icon, AIraBot, GlassCard, Button, Badge, ProgressBar, ProgressRing } from '../components/UIPrimitives.jsx';
-import { AiraTip, Callout, Feedback, FlipCard, Accordion, Celebrate, Modal, ActScore, ActResult, CodeBlock } from '../components/UIHelpers.jsx';
-import { UnitCoursePage } from '../components/UnitCoursePage.jsx';
+import { Icon, AIraBot, Button, Badge, DemoBadge, ProgressRing } from '../components/UIPrimitives.jsx';
+import { Callout, Feedback, Modal, CodeBlock } from '../components/UIHelpers.jsx';
+import { createPortal } from 'react-dom';
+import { UnitHeroBg, UnitObjectives } from '../components/UnitHero.jsx';
+import { QuizRunner } from '../components/QuizRunner.jsx';
 import { HoloStage } from '../components/BackgroundEffects.jsx';
 import { SAMPLES, RECORDED, ROBOT_ART, ROBOT_PAL } from '../data/unit2Data.js';
 import {
@@ -11,17 +13,13 @@ import {
   FRUIT_SPEC,
   IMG_CLASSES,
   POSE_CLASSES,
-  KP_NAMES,
   POSE_PRESETS,
   HAND_CLASSES,
   FINGERS,
   HAND_PRESETS,
   GROUND_TRUTH,
-  ML_TOOLS,
   U3_OBJECTIVES,
   U3_ITEMS,
-  U3_SEQ,
-  U3_GROUPS,
   U3_REFS,
   PREP_ERRORS,
   U3_QUIZ
@@ -85,22 +83,6 @@ async function loadSample(id, maxDim) {
   const el = await loadImageEl(s.url);
   return (u3ImgCache[key] = { ...elToData(el, maxDim), el });
 }
-async function loadFile(file, maxDim) {
-  if (!file || !/^image\/(png|jpe?g|webp|gif|bmp)$/.test(file.type)) {
-    throw new Error("รองรับเฉพาะไฟล์ภาพ PNG, JPG, WEBP, GIF หรือ BMP");
-  }
-  if (file.size > 10 * 1024 * 1024) {
-    throw new Error("ไฟล์ใหญ่เกิน 10 MB ลองย่อภาพก่อน");
-  }
-  const url = URL.createObjectURL(file);
-  try {
-    const el = await loadImageEl(url);
-    return { ...elToData(el, maxDim), el };
-  } finally {
-    setTimeout(() => URL.revokeObjectURL(url), 1000);
-  }
-}
-
 const TFJS_URL = "https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.22.0/dist/tf.min.js";
 const COCO_URL = "https://cdn.jsdelivr.net/npm/@tensorflow-models/coco-ssd@2.2.3/dist/coco-ssd.min.js";
 const COCO_MODEL_URL = "models/coco-ssd/model.json";
@@ -490,147 +472,6 @@ const clsName = (list, id) => (list.find(c => c.id === id) || {
 const clsColor = (list, id) => (list.find(c => c.id === id) || {
   color: "#9B87F5"
 }).color;
-function MLStage() {
-  const L = [[40, [50, 110, 170]], [130, [30, 80, 130, 180]], [220, [55, 105, 155]], [300, [80, 130]]];
-  const E = L.slice(0, -1).flatMap(([x1, a], i) => a.flatMap(y1 => L[i + 1][1].map(y2 => [x1, y1, L[i + 1][0], y2])));
-  return React.createElement("div", {
-    className: "ml-stage"
-  }, React.createElement("svg", {
-    viewBox: "0 0 340 210",
-    className: "ml-net",
-    "aria-hidden": "true"
-  }, E.map(([a, b, c, d], i) => React.createElement("line", {
-    key: i,
-    x1: a,
-    y1: b,
-    x2: c,
-    y2: d,
-    stroke: "rgba(155,135,245,.22)"
-  })), E.filter((_, i) => i % 4 === 0).map(([a, b, c, d], i) => React.createElement("line", {
-    key: "f" + i,
-    className: "art-flow",
-    x1: a,
-    y1: b,
-    x2: c,
-    y2: d,
-    stroke: "#00E5FF",
-    strokeWidth: "2",
-    strokeLinecap: "round",
-    style: {
-      animationDelay: -i * 0.35 + "s"
-    }
-  })), L.map(([x, ys], li) => ys.map(y => React.createElement("circle", {
-    key: li + "-" + y,
-    cx: x,
-    cy: y,
-    r: "8",
-    fill: "#161336",
-    stroke: li === 3 ? "#FFD66D" : li === 0 ? "#00E5FF" : "#9B87F5",
-    strokeWidth: "2.4"
-  }))), React.createElement("text", {
-    x: "300",
-    y: "60",
-    textAnchor: "middle",
-    fontSize: "10",
-    fill: "#FFD66D",
-    fontFamily: "JetBrains Mono, monospace"
-  }, "\u0E41\u0E2D\u0E1B\u0E40\u0E1B\u0E34\u0E25")), React.createElement("div", {
-    className: "ds-cards",
-    "aria-hidden": "true"
-  }, [["แอปเปิล", "#FF7A90", "172 g · 0.86"], ["ส้ม", "#FFB547", "205 g · 0.71"], ["เลมอน", "#E8E26A", "118 g · 0.60"]].map(([n, c, v], i) => React.createElement("span", {
-    key: n,
-    className: "ds-card",
-    style: {
-      "--c": c,
-      animationDelay: -i * 1.4 + "s"
-    }
-  }, React.createElement("b", null, n), React.createElement("span", {
-    className: "mono"
-  }, v)))), React.createElement("div", {
-    className: "vs-bot ml-bot"
-  }, React.createElement(AIraBot, {
-    mood: "happy",
-    title: "AIra \u0E1C\u0E39\u0E49\u0E0A\u0E48\u0E27\u0E22\u0E1D\u0E36\u0E01\u0E42\u0E21\u0E40\u0E14\u0E25"
-  }), React.createElement("span", {
-    className: "vs-badge"
-  }, "ML TRAINING ASSISTANT")));
-}
-const ML_PIPE = [{
-  id: "data",
-  icon: "grid",
-  t: "Data",
-  th: "ข้อมูล",
-  d: "รวบรวมตัวอย่างจำนวนมาก แต่ละตัวอย่างมีคุณลักษณะ (Feature) และในการเรียนรู้แบบมีผู้สอนต้องมีคำตอบ (Label) กำกับ เช่น ผลไม้ 60 ลูกที่ชั่งน้ำหนัก วัดขนาด และบอกชื่อชนิดไว้"
-}, {
-  id: "prep",
-  icon: "check",
-  t: "Data Preparation",
-  th: "เตรียมข้อมูล",
-  d: "ตรวจ Label ที่ผิด ลบข้อมูลซ้ำหรือเสีย ทำให้แต่ละคลาสมีจำนวนพอ ๆ กัน และแบ่งเป็นข้อมูลฝึก (Training) กับข้อมูลทดสอบ (Testing) เช่น 80 : 20"
-}, {
-  id: "train",
-  icon: "cpu",
-  t: "Training",
-  th: "ฝึกโมเดล",
-  d: "ให้อัลกอริทึมเรียนรู้ความสัมพันธ์ระหว่าง Feature กับ Label จากข้อมูลฝึกเท่านั้น โมเดลแต่ละแบบเรียนรู้ต่างกัน เช่น kNN จดจำตัวอย่าง โครงข่ายประสาทปรับค่าน้ำหนัก"
-}, {
-  id: "model",
-  icon: "puzzle",
-  t: "Model",
-  th: "โมเดล",
-  d: "ผลลัพธ์จากการฝึก คือ 'กฎ' หรือค่าตัวเลขที่ใช้แปลง Feature ใหม่ให้เป็นคำตอบ โมเดลเก่งได้เท่าที่ข้อมูลฝึกสอนมา"
-}, {
-  id: "test",
-  icon: "target",
-  t: "Testing",
-  th: "ทดสอบ",
-  d: "วัดผลกับข้อมูลทดสอบที่โมเดลไม่เคยเห็น แล้วคำนวณความแม่นยำ (Accuracy) = จำนวนที่ทำนายถูก ÷ จำนวนทั้งหมด ถ้าทดสอบกับข้อมูลฝึกเอง ผลจะดูดีเกินจริง"
-}, {
-  id: "pred",
-  icon: "sparkle",
-  t: "Prediction",
-  th: "ทำนาย",
-  d: "นำโมเดลไปใช้กับข้อมูลใหม่จริง โมเดลตอบคำตอบพร้อมค่าความมั่นใจ (Confidence) และควรติดตามผลต่อเนื่องว่ายังแม่นยำอยู่หรือไม่"
-}];
-function MLPipeline() {
-  const [step, setStep] = useState("data");
-  const s = ML_PIPE.find(x => x.id === step);
-  return React.createElement(React.Fragment, null, React.createElement("div", {
-    className: "pipe",
-    role: "tablist",
-    "aria-label": "\u0E02\u0E31\u0E49\u0E19\u0E15\u0E2D\u0E19\u0E01\u0E32\u0E23\u0E2A\u0E23\u0E49\u0E32\u0E07\u0E42\u0E21\u0E40\u0E14\u0E25 Machine Learning"
-  }, ML_PIPE.map((x, i) => React.createElement(React.Fragment, {
-    key: x.id
-  }, React.createElement("button", {
-    type: "button",
-    role: "tab",
-    "aria-selected": step === x.id,
-    className: "pipe-step",
-    onClick: () => setStep(x.id)
-  }, React.createElement("span", {
-    className: "pipe-ic"
-  }, React.createElement(Icon, {
-    name: x.icon,
-    size: 20
-  })), React.createElement("span", {
-    className: "mono hint"
-  }, i + 1), x.t), i < ML_PIPE.length - 1 && React.createElement("span", {
-    className: "pipe-arrow",
-    "aria-hidden": "true"
-  }, React.createElement(Icon, {
-    name: "chevR",
-    size: 18
-  }))))), React.createElement("div", {
-    className: "glass tl-card one",
-    key: step,
-    role: "tabpanel"
-  }, React.createElement("div", {
-    style: {
-      display: "grid",
-      gap: 6
-    }
-  }, React.createElement("b", null, s.t, " \xB7 ", s.th), React.createElement("p", null, s.d))));
-}
 function ScatterPlot({
   items,
   feats,
@@ -1543,161 +1384,6 @@ function ImageClassifierLab({
     title: `ทายผิด ${wrong.length} ภาพ`
   }, res.biased ? "โมเดลทายกล้วยไม่ได้เมื่อไม่มีพื้นหลังสีฟ้า และทายแอปเปิล/ส้มบนพื้นฟ้าว่าเป็นกล้วย เพราะในข้อมูลฝึก 'สีฟ้า' สัมพันธ์กับคำว่ากล้วยเสมอ นี่คือ Data Bias ที่ทำให้โมเดลเรียนรู้ทางลัดที่ผิด" : "กดภาพที่ทายผิดเพื่อดูสาเหตุ")));
 }
-function CustomImageClassifier() {
-  const [cls, setCls] = useState([{
-    name: "คลาส A",
-    items: []
-  }, {
-    name: "คลาส B",
-    items: []
-  }]);
-  const [model, setModel] = useState(null);
-  const [test, setTest] = useState(null);
-  const [err, setErr] = useState("");
-  const add = async (ci, files) => {
-    setErr("");
-    for (const f of files) {
-      try {
-        const r = await loadFile(f, 64);
-        const x = imageFeatures(r.img);
-        const url = URL.createObjectURL(f);
-        setCls(cs => cs.map((c, i) => i === ci ? {
-          ...c,
-          items: [...c.items, {
-            url,
-            x
-          }]
-        } : c));
-        setModel(null);
-      } catch (e) {
-        setErr(e.message);
-      }
-    }
-  };
-  const train = () => setModel(ML.train(cls.flatMap((c, i) => c.items.map(it => ({
-    x: it.x,
-    label: String(i),
-    url: it.url
-  }))), {
-    scale: false
-  }));
-  const predict = async f => {
-    try {
-      const r = await loadFile(f, 64);
-      const url = URL.createObjectURL(f);
-      setTest({
-        url,
-        p: ML.predict(model, imageFeatures(r.img), 3)
-      });
-    } catch (e) {
-      setErr(e.message);
-    }
-  };
-  const ready = cls.every(c => c.items.length >= 3);
-  return React.createElement("div", {
-    className: "lab-tool"
-  }, React.createElement("div", {
-    className: "panel-head"
-  }, React.createElement("span", {
-    className: "panel-title"
-  }, React.createElement(Icon, {
-    name: "sparkle",
-    size: 16
-  }), "Mini Teachable: \u0E1D\u0E36\u0E01\u0E14\u0E49\u0E27\u0E22\u0E20\u0E32\u0E1E\u0E02\u0E2D\u0E07\u0E40\u0E18\u0E2D")), React.createElement("p", {
-    className: "hint"
-  }, "\u0E15\u0E31\u0E49\u0E07\u0E0A\u0E37\u0E48\u0E2D 2 \u0E04\u0E25\u0E32\u0E2A \u0E2D\u0E31\u0E1B\u0E42\u0E2B\u0E25\u0E14\u0E04\u0E25\u0E32\u0E2A\u0E25\u0E30\u0E2D\u0E22\u0E48\u0E32\u0E07\u0E19\u0E49\u0E2D\u0E22 3 \u0E20\u0E32\u0E1E (\u0E40\u0E0A\u0E48\u0E19 \u0E02\u0E27\u0E14\u0E1E\u0E25\u0E32\u0E2A\u0E15\u0E34\u0E01 \u0E01\u0E31\u0E1A \u0E01\u0E23\u0E30\u0E1B\u0E4B\u0E2D\u0E07) \u0E41\u0E25\u0E49\u0E27\u0E17\u0E14\u0E2A\u0E2D\u0E1A\u0E14\u0E49\u0E27\u0E22\u0E20\u0E32\u0E1E\u0E43\u0E2B\u0E21\u0E48 \u0E15\u0E31\u0E27\u0E08\u0E33\u0E41\u0E19\u0E01\u0E19\u0E35\u0E49\u0E14\u0E39\u0E41\u0E04\u0E48\u0E2A\u0E35\u0E41\u0E25\u0E30\u0E04\u0E27\u0E32\u0E21\u0E2A\u0E27\u0E48\u0E32\u0E07 \u0E08\u0E36\u0E07\u0E40\u0E2B\u0E21\u0E32\u0E30\u0E01\u0E31\u0E1A\u0E2A\u0E34\u0E48\u0E07\u0E02\u0E2D\u0E07\u0E17\u0E35\u0E48\u0E2A\u0E35\u0E15\u0E48\u0E32\u0E07\u0E01\u0E31\u0E19\u0E0A\u0E31\u0E14 \u0E43\u0E0A\u0E49\u0E20\u0E32\u0E1E\u0E2A\u0E34\u0E48\u0E07\u0E02\u0E2D\u0E07\u0E40\u0E17\u0E48\u0E32\u0E19\u0E31\u0E49\u0E19 \u0E20\u0E32\u0E1E\u0E44\u0E21\u0E48\u0E2D\u0E2D\u0E01\u0E08\u0E32\u0E01\u0E40\u0E04\u0E23\u0E37\u0E48\u0E2D\u0E07\u0E02\u0E2D\u0E07\u0E40\u0E18\u0E2D"), err && React.createElement("div", {
-    className: "form-err",
-    role: "alert"
-  }, React.createElement(Icon, {
-    name: "alert",
-    size: 16
-  }), err), React.createElement("div", {
-    className: "two-col"
-  }, cls.map((c, ci) => React.createElement("div", {
-    key: ci,
-    className: "q-card"
-  }, React.createElement("input", {
-    className: "input",
-    "aria-label": `ชื่อคลาส ${ci + 1}`,
-    value: c.name,
-    maxLength: 20,
-    onChange: e => setCls(cs => cs.map((x, i) => i === ci ? {
-      ...x,
-      name: e.target.value
-    } : x))
-  }), React.createElement("div", {
-    className: "mini-thumbs"
-  }, c.items.map((it, i) => React.createElement("img", {
-    key: i,
-    src: it.url,
-    alt: "",
-    width: "40",
-    height: "40"
-  }))), React.createElement("label", {
-    className: "btn btn-ghost btn-sm",
-    style: {
-      justifySelf: "start"
-    }
-  }, React.createElement(Icon, {
-    name: "login",
-    size: 14,
-    style: {
-      transform: "rotate(-90deg)"
-    }
-  }), "\u0E40\u0E1E\u0E34\u0E48\u0E21\u0E20\u0E32\u0E1E (", c.items.length, ")", React.createElement("input", {
-    type: "file",
-    accept: "image/*",
-    multiple: true,
-    className: "sr-only",
-    onChange: e => {
-      add(ci, [...e.target.files]);
-      e.target.value = "";
-    }
-  }))))), React.createElement("div", {
-    className: "btn-inline"
-  }, React.createElement(Button, {
-    icon: "cpu",
-    disabled: !ready,
-    onClick: train
-  }, "\u0E1D\u0E36\u0E01\u0E42\u0E21\u0E40\u0E14\u0E25"), model && React.createElement("label", {
-    className: "btn btn-ghost"
-  }, React.createElement(Icon, {
-    name: "target",
-    size: 16
-  }), "\u0E17\u0E14\u0E2A\u0E2D\u0E1A\u0E14\u0E49\u0E27\u0E22\u0E20\u0E32\u0E1E\u0E43\u0E2B\u0E21\u0E48", React.createElement("input", {
-    type: "file",
-    accept: "image/*",
-    className: "sr-only",
-    onChange: e => {
-      if (e.target.files[0]) predict(e.target.files[0]);
-      e.target.value = "";
-    }
-  }))), !ready && React.createElement("span", {
-    className: "hint"
-  }, "\u0E15\u0E49\u0E2D\u0E07\u0E21\u0E35\u0E20\u0E32\u0E1E\u0E2D\u0E22\u0E48\u0E32\u0E07\u0E19\u0E49\u0E2D\u0E22\u0E04\u0E25\u0E32\u0E2A\u0E25\u0E30 3 \u0E20\u0E32\u0E1E"), model && React.createElement(Badge, {
-    tone: "ok",
-    dot: true
-  }, "\u0E1D\u0E36\u0E01\u0E41\u0E25\u0E49\u0E27\u0E14\u0E49\u0E27\u0E22 ", model.ex.length, " \u0E20\u0E32\u0E1E"), test && test.p && React.createElement("div", {
-    className: "pred-box"
-  }, React.createElement("div", {
-    className: "nb-row"
-  }, React.createElement("img", {
-    src: test.url,
-    alt: "\u0E20\u0E32\u0E1E\u0E17\u0E14\u0E2A\u0E2D\u0E1A",
-    width: "64",
-    height: "64",
-    className: "sel-img"
-  }), React.createElement("b", null, "\u0E17\u0E32\u0E22\u0E27\u0E48\u0E32: ", cls[+test.p.label].name, " (", Math.round(test.p.confidence * 100), "%)")), React.createElement(ConfBars, {
-    votes: Object.fromEntries(Object.entries(test.p.votes).map(([k, v]) => [k, v])),
-    classes: cls.map((c, i) => ({
-      id: String(i),
-      name: c.name,
-      color: i ? "#57CCF2" : "#FF7A90"
-    })),
-    total: test.p.neighbors.length
-  })));
-}
-
 function poseKeypoints(p) {
   const arm = (sx, s, a, b) => {
     const t = a * Math.PI / 180,
@@ -2497,240 +2183,6 @@ function DetectionAnalysis({
     className: "field-err"
   }, err))));
 }
-function IouDemo() {
-  const [off, setOff] = useState(30);
-  const a = [40, 40, 120, 100],
-    b = [40 + off, 40 + off * 0.4, 120, 100],
-    v = ML.iou(a, b);
-  return React.createElement("div", {
-    className: "q-card iou-demo"
-  }, React.createElement("svg", {
-    viewBox: "0 0 300 200",
-    role: "img",
-    "aria-label": `ตัวอย่าง IoU ${v.toFixed(2)}`
-  }, React.createElement("rect", {
-    width: "300",
-    height: "200",
-    rx: "10",
-    fill: "#0B1026"
-  }), React.createElement("rect", {
-    x: a[0],
-    y: a[1],
-    width: a[2],
-    height: a[3],
-    fill: "rgba(255,214,109,.15)",
-    stroke: "#FFD66D",
-    strokeWidth: "3",
-    strokeDasharray: "7 5"
-  }), React.createElement("rect", {
-    x: b[0],
-    y: b[1],
-    width: b[2],
-    height: b[3],
-    fill: "rgba(0,229,255,.15)",
-    stroke: "#00E5FF",
-    strokeWidth: "3"
-  }), React.createElement("text", {
-    x: "44",
-    y: "34",
-    fill: "#FFD66D",
-    fontSize: "12"
-  }, "\u0E04\u0E33\u0E15\u0E2D\u0E1A\u0E08\u0E23\u0E34\u0E07"), React.createElement("text", {
-    x: b[0] + 4,
-    y: b[1] + b[3] + 16,
-    fill: "#00E5FF",
-    fontSize: "12"
-  }, "\u0E1C\u0E25\u0E17\u0E33\u0E19\u0E32\u0E22")), React.createElement("div", {
-    style: {
-      display: "grid",
-      gap: 8,
-      alignContent: "start"
-    }
-  }, React.createElement("div", {
-    className: "ctl wide"
-  }, React.createElement("label", {
-    htmlFor: "iou-off"
-  }, "\u0E40\u0E25\u0E37\u0E48\u0E2D\u0E19\u0E01\u0E23\u0E2D\u0E1A"), React.createElement("input", {
-    id: "iou-off",
-    type: "range",
-    min: "0",
-    max: "140",
-    value: off,
-    onChange: e => setOff(+e.target.value)
-  }), React.createElement("output", {
-    className: "mono"
-  }, off)), React.createElement("b", {
-    className: "mono",
-    style: {
-      fontSize: 22
-    }
-  }, "IoU = ", v.toFixed(2)), React.createElement("span", {
-    className: "hint"
-  }, "IoU (Intersection over Union) = \u0E1E\u0E37\u0E49\u0E19\u0E17\u0E35\u0E48\u0E0B\u0E49\u0E2D\u0E19\u0E17\u0E31\u0E1A \xF7 \u0E1E\u0E37\u0E49\u0E19\u0E17\u0E35\u0E48\u0E23\u0E27\u0E21\u0E02\u0E2D\u0E07\u0E2A\u0E2D\u0E07\u0E01\u0E23\u0E2D\u0E1A \u0E04\u0E48\u0E32 1 \u0E04\u0E37\u0E2D\u0E17\u0E31\u0E1A\u0E01\u0E31\u0E19\u0E1E\u0E2D\u0E14\u0E35 \u0E16\u0E49\u0E32\u0E15\u0E31\u0E49\u0E07\u0E40\u0E01\u0E13\u0E11\u0E4C IoU \u2265 0.5 \u0E01\u0E23\u0E2D\u0E1A\u0E19\u0E35\u0E49", v >= 0.5 ? "นับว่าทำนายตำแหน่งถูก" : "ยังไม่นับว่าถูก")));
-}
-
-function ToolCards({
-  ids
-}) {
-  return React.createElement("div", {
-    className: "tool-grid"
-  }, ML_TOOLS.filter(t => !ids || ids.includes(t.id)).map(t => React.createElement("article", {
-    key: t.id,
-    className: "tool-card"
-  }, React.createElement("div", {
-    className: "tool-top"
-  }, React.createElement("span", {
-    className: "tool-ic"
-  }, React.createElement(Icon, {
-    name: t.icon,
-    size: 20
-  })), React.createElement("h4", null, t.name)), React.createElement("p", null, t.what), React.createElement("b", {
-    className: "eyebrow"
-  }, "\u0E20\u0E32\u0E23\u0E01\u0E34\u0E08"), React.createElement("ol", {
-    className: "answer-line"
-  }, t.mission.map(m => React.createElement("li", {
-    key: m
-  }, m))), React.createElement("span", {
-    className: "hint"
-  }, t.note, " \xB7 \u0E1C\u0E25\u0E07\u0E32\u0E19\u0E2D\u0E22\u0E39\u0E48\u0E43\u0E19\u0E40\u0E04\u0E23\u0E37\u0E48\u0E2D\u0E07\u0E21\u0E37\u0E2D\u0E19\u0E31\u0E49\u0E19 \u0E44\u0E21\u0E48\u0E44\u0E14\u0E49\u0E2A\u0E48\u0E07\u0E01\u0E25\u0E31\u0E1A\u0E21\u0E32\u0E17\u0E35\u0E48\u0E40\u0E27\u0E47\u0E1A\u0E19\u0E35\u0E49"), React.createElement("a", {
-    className: "btn btn-ghost btn-sm",
-    href: t.url,
-    target: "_blank",
-    rel: "noopener noreferrer"
-  }, "\u0E40\u0E1B\u0E34\u0E14 ", t.name.replace("Google ", ""), " \u0E43\u0E19\u0E41\u0E17\u0E47\u0E1A\u0E43\u0E2B\u0E21\u0E48 ", React.createElement(Icon, {
-    name: "chevR",
-    size: 14
-  })))));
-}
-
-const KNN_CODE = `from sklearn.neighbors import KNeighborsClassifier
-from sklearn.model_selection import train_test_split
-from sklearn.metrics import accuracy_score
-
-# Feature: [น้ำหนัก (กรัม), ค่าสี]   Label: ชนิดผลไม้
-X = [[172, 0.86], [205, 0.71], [118, 0.60], [160, 0.90], [230, 0.68], [104, 0.57]]
-y = ["แอปเปิล", "ส้ม", "เลมอน", "แอปเปิล", "ส้ม", "เลมอน"]
-
-X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.33, random_state=7)
-
-model = KNeighborsClassifier(n_neighbors=1)   # k = 1 เพราะตัวอย่างนี้มีข้อมูลน้อย
-model.fit(X_train, y_train)                   # ฝึกโมเดล
-
-pred = model.predict(X_test)                  # ทำนายข้อมูลทดสอบ
-print(accuracy_score(y_test, pred))           # ความแม่นยำ 0.0–1.0
-print(model.predict([[190, 0.88]]))           # ทำนายผลไม้ลูกใหม่`;
-function U3Lesson1() {
-  const [data, setData] = useState(() => makeFruits(20));
-  return React.createElement(React.Fragment, null, React.createElement("div", {
-    className: "prose"
-  }, React.createElement("h3", {
-    className: "sub"
-  }, "Machine Learning \u0E04\u0E37\u0E2D\u0E2D\u0E30\u0E44\u0E23"), React.createElement("p", null, React.createElement("b", null, "\u0E01\u0E32\u0E23\u0E40\u0E23\u0E35\u0E22\u0E19\u0E23\u0E39\u0E49\u0E02\u0E2D\u0E07\u0E40\u0E04\u0E23\u0E37\u0E48\u0E2D\u0E07 (Machine Learning: ML)"), " \u0E04\u0E37\u0E2D\u0E2A\u0E32\u0E02\u0E32\u0E02\u0E2D\u0E07 AI \u0E17\u0E35\u0E48\u0E43\u0E2B\u0E49\u0E04\u0E2D\u0E21\u0E1E\u0E34\u0E27\u0E40\u0E15\u0E2D\u0E23\u0E4C\u0E40\u0E23\u0E35\u0E22\u0E19\u0E23\u0E39\u0E49\u0E23\u0E39\u0E1B\u0E41\u0E1A\u0E1A\u0E08\u0E32\u0E01\u0E02\u0E49\u0E2D\u0E21\u0E39\u0E25\u0E15\u0E31\u0E27\u0E2D\u0E22\u0E48\u0E32\u0E07 \u0E41\u0E25\u0E49\u0E27\u0E19\u0E33\u0E23\u0E39\u0E1B\u0E41\u0E1A\u0E1A\u0E19\u0E31\u0E49\u0E19\u0E44\u0E1B\u0E17\u0E33\u0E19\u0E32\u0E22\u0E2B\u0E23\u0E37\u0E2D\u0E15\u0E31\u0E14\u0E2A\u0E34\u0E19\u0E43\u0E08\u0E01\u0E31\u0E1A\u0E02\u0E49\u0E2D\u0E21\u0E39\u0E25\u0E43\u0E2B\u0E21\u0E48 \u0E42\u0E14\u0E22\u0E44\u0E21\u0E48\u0E15\u0E49\u0E2D\u0E07\u0E40\u0E02\u0E35\u0E22\u0E19\u0E01\u0E0E\u0E17\u0E38\u0E01\u0E02\u0E49\u0E2D\u0E40\u0E2D\u0E07 \u0E40\u0E0A\u0E48\u0E19 \u0E41\u0E17\u0E19\u0E17\u0E35\u0E48\u0E08\u0E30\u0E40\u0E02\u0E35\u0E22\u0E19\u0E27\u0E48\u0E32 \"\u0E16\u0E49\u0E32\u0E2B\u0E19\u0E31\u0E01\u0E40\u0E01\u0E34\u0E19 180 \u0E01\u0E23\u0E31\u0E21\u0E41\u0E25\u0E30\u0E2A\u0E35\u0E41\u0E14\u0E07\u0E04\u0E37\u0E2D\u0E41\u0E2D\u0E1B\u0E40\u0E1B\u0E34\u0E25\" \u0E40\u0E23\u0E32\u0E43\u0E2B\u0E49\u0E15\u0E31\u0E27\u0E2D\u0E22\u0E48\u0E32\u0E07\u0E1C\u0E25\u0E44\u0E21\u0E49\u0E17\u0E35\u0E48\u0E23\u0E39\u0E49\u0E0A\u0E37\u0E48\u0E2D\u0E41\u0E25\u0E49\u0E27\u0E2B\u0E25\u0E32\u0E22\u0E23\u0E49\u0E2D\u0E22\u0E25\u0E39\u0E01 \u0E43\u0E2B\u0E49\u0E23\u0E30\u0E1A\u0E1A\u0E2B\u0E32\u0E40\u0E01\u0E13\u0E11\u0E4C\u0E40\u0E2D\u0E07")), React.createElement("div", {
-    className: "flip-grid"
-  }, React.createElement(FlipCard, {
-    label: "Supervised Learning",
-    front: React.createElement(React.Fragment, null, React.createElement("span", {
-      className: "ft-tag"
-    }, "\u0E21\u0E35\u0E04\u0E33\u0E15\u0E2D\u0E1A\u0E43\u0E2B\u0E49\u0E40\u0E23\u0E35\u0E22\u0E19"), React.createElement("span", {
-      className: "ft"
-    }, "Supervised Learning"), React.createElement("span", {
-      className: "fp"
-    }, "\u0E01\u0E32\u0E23\u0E40\u0E23\u0E35\u0E22\u0E19\u0E23\u0E39\u0E49\u0E41\u0E1A\u0E1A\u0E21\u0E35\u0E1C\u0E39\u0E49\u0E2A\u0E2D\u0E19")),
-    back: React.createElement(React.Fragment, null, React.createElement("span", {
-      className: "ft-sm"
-    }, "\u0E40\u0E23\u0E35\u0E22\u0E19\u0E08\u0E32\u0E01\u0E15\u0E31\u0E27\u0E2D\u0E22\u0E48\u0E32\u0E07\u0E17\u0E35\u0E48\u0E21\u0E35 Label"), React.createElement("span", {
-      className: "fp"
-    }, "\u0E02\u0E49\u0E2D\u0E21\u0E39\u0E25\u0E1D\u0E36\u0E01\u0E17\u0E38\u0E01\u0E15\u0E31\u0E27\u0E2D\u0E22\u0E48\u0E32\u0E07\u0E21\u0E35\u0E04\u0E33\u0E15\u0E2D\u0E1A\u0E01\u0E33\u0E01\u0E31\u0E1A \u0E42\u0E21\u0E40\u0E14\u0E25\u0E40\u0E23\u0E35\u0E22\u0E19\u0E23\u0E39\u0E49\u0E04\u0E27\u0E32\u0E21\u0E2A\u0E31\u0E21\u0E1E\u0E31\u0E19\u0E18\u0E4C\u0E23\u0E30\u0E2B\u0E27\u0E48\u0E32\u0E07 Feature \u0E01\u0E31\u0E1A Label \u0E40\u0E0A\u0E48\u0E19 \u0E20\u0E32\u0E1E\u0E1C\u0E25\u0E44\u0E21\u0E49\u0E17\u0E35\u0E48\u0E15\u0E34\u0E14\u0E1B\u0E49\u0E32\u0E22\u0E0A\u0E37\u0E48\u0E2D \u0E43\u0E0A\u0E49\u0E01\u0E31\u0E1A\u0E07\u0E32\u0E19\u0E08\u0E33\u0E41\u0E19\u0E01 (Classification) \u0E41\u0E25\u0E30\u0E17\u0E33\u0E19\u0E32\u0E22\u0E04\u0E48\u0E32\u0E15\u0E31\u0E27\u0E40\u0E25\u0E02 (Regression) \u0E17\u0E38\u0E01 Lab \u0E43\u0E19\u0E2B\u0E19\u0E48\u0E27\u0E22\u0E19\u0E35\u0E49\u0E40\u0E1B\u0E47\u0E19\u0E41\u0E1A\u0E1A\u0E21\u0E35\u0E1C\u0E39\u0E49\u0E2A\u0E2D\u0E19"))
-  }), React.createElement(FlipCard, {
-    label: "Unsupervised Learning",
-    front: React.createElement(React.Fragment, null, React.createElement("span", {
-      className: "ft-tag"
-    }, "\u0E44\u0E21\u0E48\u0E21\u0E35\u0E04\u0E33\u0E15\u0E2D\u0E1A"), React.createElement("span", {
-      className: "ft"
-    }, "Unsupervised Learning"), React.createElement("span", {
-      className: "fp"
-    }, "\u0E01\u0E32\u0E23\u0E40\u0E23\u0E35\u0E22\u0E19\u0E23\u0E39\u0E49\u0E41\u0E1A\u0E1A\u0E44\u0E21\u0E48\u0E21\u0E35\u0E1C\u0E39\u0E49\u0E2A\u0E2D\u0E19")),
-    back: React.createElement(React.Fragment, null, React.createElement("span", {
-      className: "ft-sm"
-    }, "\u0E2B\u0E32\u0E42\u0E04\u0E23\u0E07\u0E2A\u0E23\u0E49\u0E32\u0E07\u0E43\u0E19\u0E02\u0E49\u0E2D\u0E21\u0E39\u0E25\u0E40\u0E2D\u0E07"), React.createElement("span", {
-      className: "fp"
-    }, "\u0E02\u0E49\u0E2D\u0E21\u0E39\u0E25\u0E44\u0E21\u0E48\u0E21\u0E35 Label \u0E42\u0E21\u0E40\u0E14\u0E25\u0E08\u0E31\u0E14\u0E01\u0E25\u0E38\u0E48\u0E21 (Clustering) \u0E15\u0E32\u0E21\u0E04\u0E27\u0E32\u0E21\u0E04\u0E25\u0E49\u0E32\u0E22\u0E40\u0E2D\u0E07 \u0E40\u0E0A\u0E48\u0E19 \u0E41\u0E1A\u0E48\u0E07\u0E25\u0E39\u0E01\u0E04\u0E49\u0E32\u0E40\u0E1B\u0E47\u0E19\u0E01\u0E25\u0E38\u0E48\u0E21\u0E15\u0E32\u0E21\u0E1E\u0E24\u0E15\u0E34\u0E01\u0E23\u0E23\u0E21\u0E01\u0E32\u0E23\u0E0B\u0E37\u0E49\u0E2D \u0E42\u0E14\u0E22\u0E44\u0E21\u0E48\u0E21\u0E35\u0E43\u0E04\u0E23\u0E1A\u0E2D\u0E01\u0E25\u0E48\u0E27\u0E07\u0E2B\u0E19\u0E49\u0E32\u0E27\u0E48\u0E32\u0E21\u0E35\u0E01\u0E35\u0E48\u0E01\u0E25\u0E38\u0E48\u0E21\u0E2B\u0E23\u0E37\u0E2D\u0E01\u0E25\u0E38\u0E48\u0E21\u0E0A\u0E37\u0E48\u0E2D\u0E2D\u0E30\u0E44\u0E23"))
-  })), React.createElement("div", {
-    className: "prose"
-  }, React.createElement("h3", {
-    className: "sub"
-  }, "\u0E04\u0E33\u0E28\u0E31\u0E1E\u0E17\u0E4C\u0E2A\u0E33\u0E04\u0E31\u0E0D")), React.createElement("div", {
-    className: "table-wrap"
-  }, React.createElement("table", {
-    className: "hist"
-  }, React.createElement("thead", null, React.createElement("tr", null, React.createElement("th", null, "\u0E15\u0E31\u0E27\u0E2D\u0E22\u0E48\u0E32\u0E07\u0E17\u0E35\u0E48"), React.createElement("th", null, "\u0E19\u0E49\u0E33\u0E2B\u0E19\u0E31\u0E01 (g) ", React.createElement(Badge, {
-    tone: "cyan"
-  }, "Feature")), React.createElement("th", null, "\u0E04\u0E48\u0E32\u0E2A\u0E35 ", React.createElement(Badge, {
-    tone: "cyan"
-  }, "Feature")), React.createElement("th", null, "\u0E0A\u0E19\u0E34\u0E14 ", React.createElement(Badge, {
-    tone: "demo"
-  }, "Label")))), React.createElement("tbody", null, [["1", 172, 0.86, "แอปเปิล"], ["2", 205, 0.71, "ส้ม"], ["3", 118, 0.6, "เลมอน"]].map(r => React.createElement("tr", {
-    key: r[0]
-  }, r.map((c, i) => React.createElement("td", {
-    key: i,
-    className: i < 3 ? "mono" : ""
-  }, c))))))), React.createElement(Accordion, {
-    items: [{
-      id: "fl",
-      icon: "grid",
-      title: "Feature และ Label",
-      en: "ตัวแปรต้นและคำตอบ",
-      content: React.createElement("p", null, React.createElement("b", null, "Feature"), " \u0E04\u0E37\u0E2D\u0E04\u0E38\u0E13\u0E25\u0E31\u0E01\u0E29\u0E13\u0E30\u0E17\u0E35\u0E48\u0E43\u0E0A\u0E49\u0E40\u0E1B\u0E47\u0E19\u0E02\u0E49\u0E2D\u0E21\u0E39\u0E25\u0E40\u0E02\u0E49\u0E32 \u0E40\u0E0A\u0E48\u0E19 \u0E19\u0E49\u0E33\u0E2B\u0E19\u0E31\u0E01 \u0E02\u0E19\u0E32\u0E14 \u0E2A\u0E35 ", React.createElement("b", null, "Label"), " \u0E04\u0E37\u0E2D\u0E04\u0E33\u0E15\u0E2D\u0E1A\u0E17\u0E35\u0E48\u0E15\u0E49\u0E2D\u0E07\u0E01\u0E32\u0E23\u0E43\u0E2B\u0E49\u0E42\u0E21\u0E40\u0E14\u0E25\u0E17\u0E32\u0E22 \u0E40\u0E0A\u0E48\u0E19 \u0E0A\u0E19\u0E34\u0E14\u0E1C\u0E25\u0E44\u0E21\u0E49 \u0E43\u0E19\u0E15\u0E32\u0E23\u0E32\u0E07\u0E02\u0E49\u0E32\u0E07\u0E1A\u0E19 \u0E41\u0E15\u0E48\u0E25\u0E30\u0E41\u0E16\u0E27\u0E04\u0E37\u0E2D 1 \u0E15\u0E31\u0E27\u0E2D\u0E22\u0E48\u0E32\u0E07")
-    }, {
-      id: "tt",
-      icon: "chart",
-      title: "Training Data และ Testing Data",
-      en: "ข้อมูลฝึกและข้อมูลทดสอบ",
-      content: React.createElement("p", null, "\u0E41\u0E1A\u0E48\u0E07\u0E02\u0E49\u0E2D\u0E21\u0E39\u0E25\u0E40\u0E1B\u0E47\u0E19 2 \u0E2A\u0E48\u0E27\u0E19 \u0E2A\u0E48\u0E27\u0E19\u0E43\u0E2B\u0E0D\u0E48 (\u0E40\u0E0A\u0E48\u0E19 70\u201380%) \u0E43\u0E0A\u0E49\u0E1D\u0E36\u0E01 \u0E2A\u0E48\u0E27\u0E19\u0E17\u0E35\u0E48\u0E40\u0E2B\u0E25\u0E37\u0E2D\u0E40\u0E01\u0E47\u0E1A\u0E44\u0E27\u0E49\u0E17\u0E14\u0E2A\u0E2D\u0E1A\u0E40\u0E2B\u0E21\u0E37\u0E2D\u0E19\u0E02\u0E49\u0E2D\u0E2A\u0E2D\u0E1A\u0E17\u0E35\u0E48\u0E44\u0E21\u0E48\u0E40\u0E04\u0E22\u0E40\u0E2B\u0E47\u0E19 \u0E16\u0E49\u0E32\u0E17\u0E14\u0E2A\u0E2D\u0E1A\u0E01\u0E31\u0E1A\u0E02\u0E49\u0E2D\u0E21\u0E39\u0E25\u0E17\u0E35\u0E48\u0E43\u0E0A\u0E49\u0E1D\u0E36\u0E01 \u0E01\u0E47\u0E40\u0E2B\u0E21\u0E37\u0E2D\u0E19\u0E2D\u0E2D\u0E01\u0E02\u0E49\u0E2D\u0E2A\u0E2D\u0E1A\u0E08\u0E32\u0E01\u0E41\u0E1A\u0E1A\u0E1D\u0E36\u0E01\u0E2B\u0E31\u0E14\u0E17\u0E35\u0E48\u0E40\u0E09\u0E25\u0E22\u0E44\u0E1B\u0E41\u0E25\u0E49\u0E27 \u0E04\u0E30\u0E41\u0E19\u0E19\u0E08\u0E30\u0E2A\u0E39\u0E07\u0E40\u0E01\u0E34\u0E19\u0E08\u0E23\u0E34\u0E07")
-    }, {
-      id: "mp",
-      icon: "puzzle",
-      title: "Model และ Prediction",
-      en: "โมเดลและการทำนาย",
-      content: React.createElement("p", null, React.createElement("b", null, "\u0E42\u0E21\u0E40\u0E14\u0E25"), " \u0E04\u0E37\u0E2D\u0E2A\u0E34\u0E48\u0E07\u0E17\u0E35\u0E48\u0E44\u0E14\u0E49\u0E08\u0E32\u0E01\u0E01\u0E32\u0E23\u0E1D\u0E36\u0E01 \u0E43\u0E0A\u0E49\u0E41\u0E1B\u0E25\u0E07 Feature \u0E43\u0E2B\u0E21\u0E48\u0E43\u0E2B\u0E49\u0E40\u0E1B\u0E47\u0E19\u0E04\u0E33\u0E15\u0E2D\u0E1A ", React.createElement("b", null, "\u0E01\u0E32\u0E23\u0E17\u0E33\u0E19\u0E32\u0E22 (Prediction)"), " \u0E04\u0E37\u0E2D\u0E04\u0E33\u0E15\u0E2D\u0E1A\u0E17\u0E35\u0E48\u0E42\u0E21\u0E40\u0E14\u0E25\u0E43\u0E2B\u0E49\u0E01\u0E31\u0E1A\u0E02\u0E49\u0E2D\u0E21\u0E39\u0E25\u0E43\u0E2B\u0E21\u0E48 \u0E21\u0E31\u0E01\u0E21\u0E32\u0E1E\u0E23\u0E49\u0E2D\u0E21\u0E04\u0E48\u0E32\u0E04\u0E27\u0E32\u0E21\u0E21\u0E31\u0E48\u0E19\u0E43\u0E08 (Confidence)")
-    }, {
-      id: "acc",
-      icon: "target",
-      title: "Accuracy",
-      en: "ความแม่นยำ",
-      content: React.createElement("p", null, "Accuracy = \u0E08\u0E33\u0E19\u0E27\u0E19\u0E17\u0E35\u0E48\u0E17\u0E33\u0E19\u0E32\u0E22\u0E16\u0E39\u0E01 \xF7 \u0E08\u0E33\u0E19\u0E27\u0E19\u0E02\u0E49\u0E2D\u0E21\u0E39\u0E25\u0E17\u0E14\u0E2A\u0E2D\u0E1A\u0E17\u0E31\u0E49\u0E07\u0E2B\u0E21\u0E14 \u0E40\u0E0A\u0E48\u0E19 \u0E17\u0E32\u0E22\u0E16\u0E39\u0E01 17 \u0E08\u0E32\u0E01 20 \u0E15\u0E31\u0E27\u0E2D\u0E22\u0E48\u0E32\u0E07 = 85% \u0E41\u0E15\u0E48\u0E23\u0E30\u0E27\u0E31\u0E07 \u0E16\u0E49\u0E32\u0E02\u0E49\u0E2D\u0E21\u0E39\u0E25\u0E44\u0E21\u0E48\u0E2A\u0E21\u0E14\u0E38\u0E25 \u0E40\u0E0A\u0E48\u0E19 \u0E21\u0E35\u0E41\u0E2D\u0E1B\u0E40\u0E1B\u0E34\u0E25 95 \u0E25\u0E39\u0E01 \u0E40\u0E25\u0E21\u0E2D\u0E19 5 \u0E25\u0E39\u0E01 \u0E42\u0E21\u0E40\u0E14\u0E25\u0E17\u0E35\u0E48\u0E15\u0E2D\u0E1A \"\u0E41\u0E2D\u0E1B\u0E40\u0E1B\u0E34\u0E25\" \u0E17\u0E38\u0E01\u0E04\u0E23\u0E31\u0E49\u0E07\u0E01\u0E47\u0E44\u0E14\u0E49 95% \u0E17\u0E31\u0E49\u0E07\u0E17\u0E35\u0E48\u0E44\u0E21\u0E48\u0E21\u0E35\u0E1B\u0E23\u0E30\u0E42\u0E22\u0E0A\u0E19\u0E4C")
-    }, {
-      id: "of",
-      icon: "alert",
-      title: "Overfitting",
-      en: "โมเดลจำแต่ไม่เข้าใจ",
-      content: React.createElement("p", null, "\u0E42\u0E21\u0E40\u0E14\u0E25\u0E17\u0E35\u0E48\u0E08\u0E33\u0E02\u0E49\u0E2D\u0E21\u0E39\u0E25\u0E1D\u0E36\u0E01\u0E44\u0E14\u0E49\u0E25\u0E30\u0E40\u0E2D\u0E35\u0E22\u0E14\u0E40\u0E01\u0E34\u0E19\u0E44\u0E1B \u0E08\u0E19\u0E08\u0E33\u0E41\u0E21\u0E49\u0E41\u0E15\u0E48\u0E04\u0E27\u0E32\u0E21\u0E1A\u0E31\u0E07\u0E40\u0E2D\u0E34\u0E0D\u0E2B\u0E23\u0E37\u0E2D\u0E02\u0E49\u0E2D\u0E1C\u0E34\u0E14\u0E1E\u0E25\u0E32\u0E14\u0E43\u0E19\u0E02\u0E49\u0E2D\u0E21\u0E39\u0E25 \u0E08\u0E30\u0E17\u0E33\u0E02\u0E49\u0E2D\u0E21\u0E39\u0E25\u0E1D\u0E36\u0E01\u0E44\u0E14\u0E49\u0E14\u0E35\u0E21\u0E32\u0E01 \u0E41\u0E15\u0E48\u0E17\u0E33\u0E02\u0E49\u0E2D\u0E21\u0E39\u0E25\u0E43\u0E2B\u0E21\u0E48\u0E44\u0E14\u0E49\u0E41\u0E22\u0E48 \u0E40\u0E2B\u0E21\u0E37\u0E2D\u0E19\u0E19\u0E31\u0E01\u0E40\u0E23\u0E35\u0E22\u0E19\u0E17\u0E48\u0E2D\u0E07\u0E40\u0E09\u0E25\u0E22\u0E42\u0E14\u0E22\u0E44\u0E21\u0E48\u0E40\u0E02\u0E49\u0E32\u0E43\u0E08 \u0E43\u0E19 kNN \u0E04\u0E48\u0E32 k = 1 \u0E40\u0E2A\u0E35\u0E48\u0E22\u0E07 Overfitting \u0E21\u0E32\u0E01\u0E01\u0E27\u0E48\u0E32 k \u0E17\u0E35\u0E48\u0E43\u0E2B\u0E0D\u0E48\u0E02\u0E36\u0E49\u0E19")
-    }, {
-      id: "bias",
-      icon: "chart",
-      title: "Data Bias เบื้องต้น",
-      en: "ข้อมูลลำเอียง",
-      content: React.createElement("p", null, "\u0E16\u0E49\u0E32\u0E02\u0E49\u0E2D\u0E21\u0E39\u0E25\u0E1D\u0E36\u0E01\u0E44\u0E21\u0E48\u0E04\u0E23\u0E2D\u0E1A\u0E04\u0E25\u0E38\u0E21\u0E2B\u0E23\u0E37\u0E2D\u0E21\u0E35\u0E23\u0E39\u0E1B\u0E41\u0E1A\u0E1A\u0E1A\u0E31\u0E07\u0E40\u0E2D\u0E34\u0E0D\u0E0B\u0E48\u0E2D\u0E19\u0E2D\u0E22\u0E39\u0E48 \u0E42\u0E21\u0E40\u0E14\u0E25\u0E08\u0E30\u0E40\u0E23\u0E35\u0E22\u0E19\u0E23\u0E39\u0E49\u0E04\u0E27\u0E32\u0E21\u0E25\u0E33\u0E40\u0E2D\u0E35\u0E22\u0E07\u0E19\u0E31\u0E49\u0E19\u0E44\u0E1B\u0E14\u0E49\u0E27\u0E22 \u0E40\u0E0A\u0E48\u0E19 \u0E20\u0E32\u0E1E\u0E01\u0E25\u0E49\u0E27\u0E22\u0E17\u0E38\u0E01\u0E20\u0E32\u0E1E\u0E2D\u0E22\u0E39\u0E48\u0E1A\u0E19\u0E1E\u0E37\u0E49\u0E19\u0E2A\u0E35\u0E1F\u0E49\u0E32 \u0E42\u0E21\u0E40\u0E14\u0E25\u0E2D\u0E32\u0E08\u0E08\u0E33 \"\u0E2A\u0E35\u0E1F\u0E49\u0E32\" \u0E41\u0E17\u0E19 \"\u0E01\u0E25\u0E49\u0E27\u0E22\" \u0E0B\u0E36\u0E48\u0E07\u0E40\u0E18\u0E2D\u0E08\u0E30\u0E44\u0E14\u0E49\u0E17\u0E14\u0E25\u0E2D\u0E07\u0E43\u0E19 LAB 3.3")
-    }]
-  }), React.createElement("div", {
-    className: "prose"
-  }, React.createElement("h3", {
-    className: "sub"
-  }, "\u0E02\u0E31\u0E49\u0E19\u0E15\u0E2D\u0E19\u0E01\u0E32\u0E23\u0E2A\u0E23\u0E49\u0E32\u0E07\u0E42\u0E21\u0E40\u0E14\u0E25"), React.createElement("p", null, "\u0E04\u0E25\u0E34\u0E01\u0E41\u0E15\u0E48\u0E25\u0E30\u0E02\u0E31\u0E49\u0E19\u0E40\u0E1E\u0E37\u0E48\u0E2D\u0E14\u0E39\u0E04\u0E33\u0E2D\u0E18\u0E34\u0E1A\u0E32\u0E22")), React.createElement(MLPipeline, null), React.createElement("div", {
-    className: "prose"
-  }, React.createElement("h3", {
-    className: "sub"
-  }, "ML Training Simulator"), React.createElement("p", null, "\u0E17\u0E14\u0E25\u0E2D\u0E07\u0E04\u0E23\u0E1A\u0E17\u0E31\u0E49\u0E07 4 \u0E2A\u0E48\u0E27\u0E19: \u0E40\u0E25\u0E37\u0E2D\u0E01\u0E02\u0E49\u0E2D\u0E21\u0E39\u0E25 \u0E01\u0E33\u0E2B\u0E19\u0E14 Label (\u0E01\u0E14\u0E17\u0E35\u0E48\u0E1B\u0E49\u0E32\u0E22) \u0E1D\u0E36\u0E01 \u0E17\u0E14\u0E2A\u0E2D\u0E1A \u0E41\u0E25\u0E30\u0E17\u0E33\u0E19\u0E32\u0E22\u0E1C\u0E25\u0E44\u0E21\u0E49\u0E25\u0E39\u0E01\u0E43\u0E2B\u0E21\u0E48 \u0E25\u0E2D\u0E07\u0E25\u0E14\u0E08\u0E33\u0E19\u0E27\u0E19\u0E15\u0E31\u0E27\u0E2D\u0E22\u0E48\u0E32\u0E07\u0E15\u0E48\u0E2D\u0E04\u0E25\u0E32\u0E2A\u0E43\u0E2B\u0E49\u0E40\u0E2B\u0E25\u0E37\u0E2D 2 \u0E41\u0E25\u0E49\u0E27\u0E14\u0E39 Accuracy")), React.createElement(MLStudio, {
-    data: data,
-    setData: setData
-  }), React.createElement("div", {
-    className: "prose"
-  }, React.createElement("h3", {
-    className: "sub"
-  }, "\u0E42\u0E04\u0E49\u0E14\u0E40\u0E14\u0E35\u0E22\u0E27\u0E01\u0E31\u0E19\u0E43\u0E19 Python"), React.createElement("p", null, "\u0E04\u0E31\u0E14\u0E25\u0E2D\u0E01\u0E44\u0E1B\u0E23\u0E31\u0E19\u0E43\u0E19 Google Colab \u0E44\u0E14\u0E49 \u0E43\u0E0A\u0E49\u0E44\u0E25\u0E1A\u0E23\u0E32\u0E23\u0E35 scikit-learn \u0E0B\u0E36\u0E48\u0E07\u0E15\u0E34\u0E14\u0E15\u0E31\u0E49\u0E07\u0E21\u0E32\u0E43\u0E19 Colab \u0E41\u0E25\u0E49\u0E27")), React.createElement(CodeBlock, {
-    code: KNN_CODE
-  }));
-}
 function Lab31() {
   const [data] = useState(() => makeFruits(20));
   const [log, setLog] = useState([]);
@@ -2930,55 +2382,6 @@ function Lab32() {
     }, "\u0E40\u0E01\u0E47\u0E1A\u0E02\u0E49\u0E2D\u0E21\u0E39\u0E25\u0E40\u0E25\u0E21\u0E2D\u0E19\u0E40\u0E1E\u0E34\u0E48\u0E21 12 \u0E15\u0E31\u0E27\u0E2D\u0E22\u0E48\u0E32\u0E07"))
   }));
 }
-function U3Lesson2() {
-  return React.createElement(React.Fragment, null, React.createElement("div", {
-    className: "prose"
-  }, React.createElement("p", null, React.createElement("b", null, "\u0E15\u0E31\u0E27\u0E08\u0E33\u0E41\u0E19\u0E01\u0E20\u0E32\u0E1E (Image Classifier)"), " \u0E04\u0E37\u0E2D\u0E42\u0E21\u0E40\u0E14\u0E25\u0E17\u0E35\u0E48\u0E23\u0E31\u0E1A\u0E20\u0E32\u0E1E\u0E40\u0E02\u0E49\u0E32\u0E44\u0E1B \u0E41\u0E25\u0E49\u0E27\u0E15\u0E2D\u0E1A\u0E27\u0E48\u0E32\u0E20\u0E32\u0E1E\u0E19\u0E31\u0E49\u0E19\u0E2D\u0E22\u0E39\u0E48\u0E43\u0E19\u0E04\u0E25\u0E32\u0E2A\u0E43\u0E14 \u0E40\u0E0A\u0E48\u0E19 \u0E41\u0E21\u0E27/\u0E2A\u0E38\u0E19\u0E31\u0E02 \u0E1C\u0E25\u0E44\u0E21\u0E49\u0E0A\u0E19\u0E34\u0E14\u0E15\u0E48\u0E32\u0E07 \u0E46 \u0E2B\u0E23\u0E37\u0E2D\u0E02\u0E22\u0E30\u0E23\u0E35\u0E44\u0E0B\u0E40\u0E04\u0E34\u0E25\u0E1B\u0E23\u0E30\u0E40\u0E20\u0E17\u0E02\u0E27\u0E14 \u0E01\u0E23\u0E30\u0E1B\u0E4B\u0E2D\u0E07 \u0E01\u0E23\u0E30\u0E14\u0E32\u0E29 \u0E02\u0E31\u0E49\u0E19\u0E15\u0E2D\u0E19\u0E40\u0E2B\u0E21\u0E37\u0E2D\u0E19 ML \u0E17\u0E31\u0E48\u0E27\u0E44\u0E1B \u0E04\u0E37\u0E2D \u0E40\u0E01\u0E47\u0E1A\u0E20\u0E32\u0E1E \u0E15\u0E34\u0E14\u0E1B\u0E49\u0E32\u0E22\u0E01\u0E33\u0E01\u0E31\u0E1A \u0E41\u0E1A\u0E48\u0E07\u0E02\u0E49\u0E2D\u0E21\u0E39\u0E25 \u0E1D\u0E36\u0E01 \u0E17\u0E14\u0E2A\u0E2D\u0E1A \u0E41\u0E25\u0E49\u0E27\u0E19\u0E33\u0E44\u0E1B\u0E43\u0E0A\u0E49")), React.createElement("div", {
-    className: "chips-grid"
-  }, [["eye", "แมว / สุนัข", "ตัวอย่างคลาสสิก 2 คลาส ต้องมีภาพหลายสายพันธุ์และหลายมุม"], ["sparkle", "ผลไม้ประเภทต่าง ๆ", "คัดแยกผลไม้ตามชนิดหรือความสุกในโรงคัดแยก"], ["refresh", "วัตถุรีไซเคิล", "ถังขยะอัจฉริยะแยกขวดพลาสติก กระป๋อง และกระดาษ"]].map(([ic, t, d]) => React.createElement("div", {
-    className: "ex-card",
-    key: t
-  }, React.createElement(Icon, {
-    name: ic,
-    size: 18
-  }), React.createElement("span", null, React.createElement("b", null, t), d)))), React.createElement(Accordion, {
-    items: [{
-      id: "how",
-      icon: "cpu",
-      title: "โมเดลมองภาพอย่างไร",
-      en: "จากพิกเซลสู่คุณลักษณะ",
-      content: React.createElement(React.Fragment, null, React.createElement("p", null, "\u0E42\u0E21\u0E40\u0E14\u0E25\u0E44\u0E21\u0E48\u0E44\u0E14\u0E49\u0E40\u0E2B\u0E47\u0E19\u0E20\u0E32\u0E1E\u0E41\u0E1A\u0E1A\u0E04\u0E19 \u0E41\u0E15\u0E48\u0E40\u0E2B\u0E47\u0E19\u0E15\u0E31\u0E27\u0E40\u0E25\u0E02\u0E1E\u0E34\u0E01\u0E40\u0E0B\u0E25 (\u0E40\u0E2B\u0E21\u0E37\u0E2D\u0E19\u0E2B\u0E19\u0E48\u0E27\u0E22\u0E17\u0E35\u0E48 2) \u0E41\u0E25\u0E49\u0E27\u0E41\u0E1B\u0E25\u0E07\u0E40\u0E1B\u0E47\u0E19 ", React.createElement("b", null, "\u0E04\u0E38\u0E13\u0E25\u0E31\u0E01\u0E29\u0E13\u0E30 (Features)"), " \u0E15\u0E31\u0E27\u0E08\u0E33\u0E41\u0E19\u0E01\u0E43\u0E19 Lab \u0E19\u0E35\u0E49\u0E43\u0E0A\u0E49\u0E04\u0E38\u0E13\u0E25\u0E31\u0E01\u0E29\u0E13\u0E30\u0E07\u0E48\u0E32\u0E22 \u0E46 32 \u0E04\u0E48\u0E32 \u0E44\u0E14\u0E49\u0E41\u0E01\u0E48 \u0E2A\u0E31\u0E14\u0E2A\u0E48\u0E27\u0E19\u0E02\u0E2D\u0E07\u0E2A\u0E35 \u0E04\u0E27\u0E32\u0E21\u0E2A\u0E27\u0E48\u0E32\u0E07 \u0E41\u0E25\u0E30\u0E04\u0E27\u0E32\u0E21\u0E2A\u0E27\u0E48\u0E32\u0E07\u0E43\u0E19 16 \u0E2A\u0E48\u0E27\u0E19\u0E02\u0E2D\u0E07\u0E20\u0E32\u0E1E"), React.createElement("p", null, "\u0E40\u0E04\u0E23\u0E37\u0E48\u0E2D\u0E07\u0E21\u0E37\u0E2D\u0E2D\u0E22\u0E48\u0E32\u0E07 Teachable Machine \u0E43\u0E0A\u0E49 ", React.createElement("b", null, "Transfer Learning"), " \u0E04\u0E37\u0E2D\u0E19\u0E33\u0E42\u0E04\u0E23\u0E07\u0E02\u0E48\u0E32\u0E22\u0E1B\u0E23\u0E30\u0E2A\u0E32\u0E17\u0E40\u0E0A\u0E34\u0E07\u0E25\u0E36\u0E01\u0E17\u0E35\u0E48\u0E1D\u0E36\u0E01\u0E01\u0E31\u0E1A\u0E20\u0E32\u0E1E\u0E19\u0E31\u0E1A\u0E25\u0E49\u0E32\u0E19\u0E21\u0E32\u0E41\u0E25\u0E49\u0E27 (MobileNet) \u0E21\u0E32\u0E2A\u0E01\u0E31\u0E14\u0E04\u0E38\u0E13\u0E25\u0E31\u0E01\u0E29\u0E13\u0E30\u0E17\u0E35\u0E48\u0E25\u0E30\u0E40\u0E2D\u0E35\u0E22\u0E14\u0E01\u0E27\u0E48\u0E32\u0E21\u0E32\u0E01 \u0E08\u0E36\u0E07\u0E41\u0E22\u0E01\u0E41\u0E21\u0E27\u0E01\u0E31\u0E1A\u0E2A\u0E38\u0E19\u0E31\u0E02\u0E44\u0E14\u0E49\u0E41\u0E21\u0E49\u0E2A\u0E35\u0E04\u0E25\u0E49\u0E32\u0E22\u0E01\u0E31\u0E19"))
-    }, {
-      id: "good",
-      icon: "check",
-      title: "ชุดข้อมูลภาพที่ดี",
-      en: "Dataset Quality",
-      content: React.createElement("ul", {
-        className: "bul"
-      }, React.createElement("li", null, "\u0E41\u0E15\u0E48\u0E25\u0E30\u0E04\u0E25\u0E32\u0E2A\u0E21\u0E35\u0E08\u0E33\u0E19\u0E27\u0E19\u0E20\u0E32\u0E1E\u0E43\u0E01\u0E25\u0E49\u0E40\u0E04\u0E35\u0E22\u0E07\u0E01\u0E31\u0E19"), React.createElement("li", null, "\u0E21\u0E35\u0E04\u0E27\u0E32\u0E21\u0E2B\u0E25\u0E32\u0E01\u0E2B\u0E25\u0E32\u0E22: \u0E21\u0E38\u0E21\u0E01\u0E25\u0E49\u0E2D\u0E07 \u0E41\u0E2A\u0E07 \u0E02\u0E19\u0E32\u0E14 \u0E1E\u0E37\u0E49\u0E19\u0E2B\u0E25\u0E31\u0E07"), React.createElement("li", null, "\u0E15\u0E34\u0E14\u0E1B\u0E49\u0E32\u0E22\u0E01\u0E33\u0E01\u0E31\u0E1A\u0E16\u0E39\u0E01\u0E15\u0E49\u0E2D\u0E07"), React.createElement("li", null, "\u0E1E\u0E37\u0E49\u0E19\u0E2B\u0E25\u0E31\u0E07\u0E2B\u0E23\u0E37\u0E2D\u0E2A\u0E34\u0E48\u0E07\u0E41\u0E27\u0E14\u0E25\u0E49\u0E2D\u0E21\u0E44\u0E21\u0E48\u0E1C\u0E39\u0E01\u0E01\u0E31\u0E1A\u0E04\u0E25\u0E32\u0E2A\u0E43\u0E14\u0E04\u0E25\u0E32\u0E2A\u0E2B\u0E19\u0E36\u0E48\u0E07 (\u0E1B\u0E49\u0E2D\u0E07\u0E01\u0E31\u0E19 Data Bias)"))
-    }, {
-      id: "err",
-      icon: "alert",
-      title: "ทำไมตัวจำแนกภาพจึงผิด",
-      en: "Error Analysis",
-      content: React.createElement("ul", {
-        className: "bul"
-      }, React.createElement("li", null, "\u0E20\u0E32\u0E1E\u0E17\u0E14\u0E2A\u0E2D\u0E1A\u0E15\u0E48\u0E32\u0E07\u0E08\u0E32\u0E01\u0E20\u0E32\u0E1E\u0E1D\u0E36\u0E01\u0E21\u0E32\u0E01 \u0E40\u0E0A\u0E48\u0E19 \u0E41\u0E2A\u0E07\u0E21\u0E37\u0E14 \u0E21\u0E38\u0E21\u0E41\u0E1B\u0E25\u0E01"), React.createElement("li", null, "\u0E04\u0E25\u0E32\u0E2A\u0E17\u0E35\u0E48\u0E2B\u0E19\u0E49\u0E32\u0E15\u0E32\u0E04\u0E25\u0E49\u0E32\u0E22\u0E01\u0E31\u0E19 \u0E40\u0E0A\u0E48\u0E19 \u0E2A\u0E49\u0E21\u0E01\u0E31\u0E1A\u0E41\u0E2D\u0E1B\u0E40\u0E1B\u0E34\u0E25\u0E40\u0E02\u0E35\u0E22\u0E27"), React.createElement("li", null, "Label \u0E1C\u0E34\u0E14\u0E43\u0E19\u0E02\u0E49\u0E2D\u0E21\u0E39\u0E25\u0E1D\u0E36\u0E01"), React.createElement("li", null, "\u0E42\u0E21\u0E40\u0E14\u0E25\u0E40\u0E23\u0E35\u0E22\u0E19\u0E23\u0E39\u0E49\u0E2A\u0E34\u0E48\u0E07\u0E17\u0E35\u0E48\u0E44\u0E21\u0E48\u0E40\u0E01\u0E35\u0E48\u0E22\u0E27\u0E02\u0E49\u0E2D\u0E07 \u0E40\u0E0A\u0E48\u0E19 \u0E2A\u0E35\u0E1E\u0E37\u0E49\u0E19\u0E2B\u0E25\u0E31\u0E07 (\u0E17\u0E32\u0E07\u0E25\u0E31\u0E14\u0E17\u0E35\u0E48\u0E1C\u0E34\u0E14)"))
-    }]
-  }), React.createElement("div", {
-    className: "prose"
-  }, React.createElement("h3", {
-    className: "sub"
-  }, "Image Classification Lab"), React.createElement("p", null, "\u0E15\u0E34\u0E14\u0E1B\u0E49\u0E32\u0E22\u0E20\u0E32\u0E1E\u0E17\u0E35\u0E48\u0E22\u0E31\u0E07\u0E44\u0E21\u0E48\u0E21\u0E35\u0E1B\u0E49\u0E32\u0E22 \u0E41\u0E1A\u0E48\u0E07\u0E02\u0E49\u0E2D\u0E21\u0E39\u0E25 \u0E1D\u0E36\u0E01 \u0E41\u0E25\u0E49\u0E27\u0E01\u0E14\u0E20\u0E32\u0E1E\u0E17\u0E14\u0E2A\u0E2D\u0E1A\u0E40\u0E1E\u0E37\u0E48\u0E2D\u0E14\u0E39\u0E27\u0E48\u0E32\u0E42\u0E21\u0E40\u0E14\u0E25\u0E40\u0E17\u0E35\u0E22\u0E1A\u0E01\u0E31\u0E1A\u0E20\u0E32\u0E1E\u0E1D\u0E36\u0E01\u0E20\u0E32\u0E1E\u0E44\u0E2B\u0E19")), React.createElement(ImageClassifierLab, null), React.createElement("div", {
-    className: "prose"
-  }, React.createElement("h3", {
-    className: "sub"
-  }, "\u0E25\u0E2D\u0E07\u0E1D\u0E36\u0E01\u0E14\u0E49\u0E27\u0E22\u0E20\u0E32\u0E1E\u0E02\u0E2D\u0E07\u0E15\u0E31\u0E27\u0E40\u0E2D\u0E07")), React.createElement(CustomImageClassifier, null), React.createElement("div", {
-    className: "prose"
-  }, React.createElement("h3", {
-    className: "sub"
-  }, "\u0E40\u0E04\u0E23\u0E37\u0E48\u0E2D\u0E07\u0E21\u0E37\u0E2D AI \u0E2A\u0E33\u0E2B\u0E23\u0E31\u0E1A\u0E15\u0E48\u0E2D\u0E22\u0E2D\u0E14"), React.createElement("p", null, "\u0E40\u0E04\u0E23\u0E37\u0E48\u0E2D\u0E07\u0E21\u0E37\u0E2D\u0E40\u0E2B\u0E25\u0E48\u0E32\u0E19\u0E35\u0E49\u0E40\u0E1B\u0E34\u0E14\u0E43\u0E19\u0E41\u0E17\u0E47\u0E1A\u0E43\u0E2B\u0E21\u0E48 \u0E1C\u0E25\u0E07\u0E32\u0E19\u0E17\u0E35\u0E48\u0E17\u0E33\u0E08\u0E30\u0E2D\u0E22\u0E39\u0E48\u0E43\u0E19\u0E40\u0E04\u0E23\u0E37\u0E48\u0E2D\u0E07\u0E21\u0E37\u0E2D\u0E19\u0E31\u0E49\u0E19 \u0E44\u0E21\u0E48\u0E44\u0E14\u0E49\u0E2A\u0E48\u0E07\u0E01\u0E25\u0E31\u0E1A\u0E21\u0E32\u0E1A\u0E31\u0E19\u0E17\u0E36\u0E01\u0E43\u0E19\u0E40\u0E27\u0E47\u0E1A\u0E19\u0E35\u0E49")), React.createElement(ToolCards, null));
-}
 function Lab33() {
   const [lab, setLab] = useState({
     labeled: 0,
@@ -3045,31 +2448,6 @@ function Lab33() {
   }, React.createElement(ImageClassifierLab, {
     onEvent: onEvent
   })));
-}
-function U3Lesson3() {
-  return React.createElement(React.Fragment, null, React.createElement("div", {
-    className: "prose"
-  }, React.createElement("p", null, "\u0E43\u0E19\u0E2B\u0E19\u0E48\u0E27\u0E22\u0E17\u0E35\u0E48 2 \u0E40\u0E18\u0E2D\u0E44\u0E14\u0E49\u0E17\u0E14\u0E25\u0E2D\u0E07\u0E42\u0E21\u0E40\u0E14\u0E25\u0E15\u0E23\u0E27\u0E08\u0E08\u0E31\u0E1A\u0E27\u0E31\u0E15\u0E16\u0E38\u0E08\u0E23\u0E34\u0E07\u0E41\u0E25\u0E49\u0E27 \u0E1A\u0E17\u0E19\u0E35\u0E49\u0E08\u0E30\u0E40\u0E19\u0E49\u0E19\u0E27\u0E48\u0E32 ", React.createElement("b", null, "\u0E40\u0E23\u0E32\u0E27\u0E31\u0E14\u0E27\u0E48\u0E32\u0E42\u0E21\u0E40\u0E14\u0E25\u0E15\u0E23\u0E27\u0E08\u0E08\u0E31\u0E1A\u0E41\u0E21\u0E48\u0E19\u0E41\u0E04\u0E48\u0E44\u0E2B\u0E19\u0E44\u0E14\u0E49\u0E2D\u0E22\u0E48\u0E32\u0E07\u0E44\u0E23"))), React.createElement("div", {
-    className: "table-wrap"
-  }, React.createElement("table", {
-    className: "hist"
-  }, React.createElement("thead", null, React.createElement("tr", null, React.createElement("th", null, React.createElement("span", {
-    className: "sr-only"
-  }, "\u0E2B\u0E31\u0E27\u0E02\u0E49\u0E2D")), React.createElement("th", null, "Image Classification"), React.createElement("th", null, "Object Detection"))), React.createElement("tbody", null, React.createElement("tr", null, React.createElement("td", null, "\u0E04\u0E33\u0E16\u0E32\u0E21"), React.createElement("td", null, "\u0E20\u0E32\u0E1E\u0E19\u0E35\u0E49\u0E04\u0E37\u0E2D\u0E2D\u0E30\u0E44\u0E23"), React.createElement("td", null, "\u0E21\u0E35\u0E2D\u0E30\u0E44\u0E23\u0E1A\u0E49\u0E32\u0E07 \u0E2D\u0E22\u0E39\u0E48\u0E15\u0E23\u0E07\u0E44\u0E2B\u0E19")), React.createElement("tr", null, React.createElement("td", null, "\u0E1C\u0E25\u0E25\u0E31\u0E1E\u0E18\u0E4C"), React.createElement("td", null, "1 Label + Confidence \u0E15\u0E48\u0E2D\u0E20\u0E32\u0E1E"), React.createElement("td", null, "\u0E2B\u0E25\u0E32\u0E22 Bounding Box \u0E41\u0E15\u0E48\u0E25\u0E30\u0E01\u0E23\u0E2D\u0E1A\u0E21\u0E35 Label + Confidence")), React.createElement("tr", null, React.createElement("td", null, "Label \u0E17\u0E35\u0E48\u0E43\u0E0A\u0E49\u0E1D\u0E36\u0E01"), React.createElement("td", null, "\u0E0A\u0E37\u0E48\u0E2D\u0E04\u0E25\u0E32\u0E2A\u0E02\u0E2D\u0E07\u0E20\u0E32\u0E1E"), React.createElement("td", null, "\u0E0A\u0E37\u0E48\u0E2D\u0E04\u0E25\u0E32\u0E2A + \u0E1E\u0E34\u0E01\u0E31\u0E14\u0E01\u0E23\u0E2D\u0E1A\u0E02\u0E2D\u0E07\u0E27\u0E31\u0E15\u0E16\u0E38\u0E17\u0E38\u0E01\u0E0A\u0E34\u0E49\u0E19 (\u0E15\u0E34\u0E14\u0E1B\u0E49\u0E32\u0E22\u0E22\u0E32\u0E01\u0E01\u0E27\u0E48\u0E32\u0E21\u0E32\u0E01)")), React.createElement("tr", null, React.createElement("td", null, "\u0E27\u0E31\u0E14\u0E1C\u0E25\u0E14\u0E49\u0E27\u0E22"), React.createElement("td", null, "Accuracy"), React.createElement("td", null, "IoU, Precision, Recall"))))), React.createElement("div", {
-    className: "prose"
-  }, React.createElement("h3", {
-    className: "sub"
-  }, "IoU: \u0E01\u0E23\u0E2D\u0E1A\u0E0B\u0E49\u0E2D\u0E19\u0E01\u0E31\u0E19\u0E41\u0E04\u0E48\u0E44\u0E2B\u0E19")), React.createElement(IouDemo, null), React.createElement("div", {
-    className: "prose"
-  }, React.createElement("h3", {
-    className: "sub"
-  }, "TP, FP, FN \u0E41\u0E25\u0E30 Precision \u0E01\u0E31\u0E1A Recall"), React.createElement("ul", {
-    className: "bul"
-  }, React.createElement("li", null, React.createElement("b", null, "True Positive (TP):"), " \u0E17\u0E32\u0E22\u0E16\u0E39\u0E01\u0E17\u0E31\u0E49\u0E07\u0E0A\u0E37\u0E48\u0E2D\u0E41\u0E25\u0E30\u0E15\u0E33\u0E41\u0E2B\u0E19\u0E48\u0E07 (IoU \u0E16\u0E36\u0E07\u0E40\u0E01\u0E13\u0E11\u0E4C)"), React.createElement("li", null, React.createElement("b", null, "False Positive (FP):"), " \u0E17\u0E32\u0E22\u0E27\u0E48\u0E32\u0E21\u0E35 \u0E41\u0E15\u0E48\u0E44\u0E21\u0E48\u0E21\u0E35\u0E08\u0E23\u0E34\u0E07 \u0E2B\u0E23\u0E37\u0E2D\u0E01\u0E23\u0E2D\u0E1A\u0E1C\u0E34\u0E14\u0E15\u0E33\u0E41\u0E2B\u0E19\u0E48\u0E07"), React.createElement("li", null, React.createElement("b", null, "False Negative (FN):"), " \u0E21\u0E35\u0E27\u0E31\u0E15\u0E16\u0E38\u0E08\u0E23\u0E34\u0E07 \u0E41\u0E15\u0E48\u0E42\u0E21\u0E40\u0E14\u0E25\u0E1E\u0E25\u0E32\u0E14 \u0E44\u0E21\u0E48\u0E40\u0E08\u0E2D"), React.createElement("li", null, React.createElement("b", null, "Precision"), " = TP \xF7 (TP + FP) \u0E43\u0E19\u0E2A\u0E34\u0E48\u0E07\u0E17\u0E35\u0E48\u0E42\u0E21\u0E40\u0E14\u0E25\u0E1A\u0E2D\u0E01\u0E27\u0E48\u0E32\u0E40\u0E08\u0E2D \u0E16\u0E39\u0E01\u0E01\u0E35\u0E48\u0E2A\u0E48\u0E27\u0E19"), React.createElement("li", null, React.createElement("b", null, "Recall"), " = TP \xF7 (TP + FN) \u0E43\u0E19\u0E27\u0E31\u0E15\u0E16\u0E38\u0E08\u0E23\u0E34\u0E07\u0E17\u0E31\u0E49\u0E07\u0E2B\u0E21\u0E14 \u0E42\u0E21\u0E40\u0E14\u0E25\u0E40\u0E08\u0E2D\u0E01\u0E35\u0E48\u0E2A\u0E48\u0E27\u0E19"))), React.createElement(Callout, {
-    tone: "warn",
-    icon: "alert",
-    title: "Confidence \u0E2A\u0E39\u0E07 \u0E44\u0E21\u0E48\u0E44\u0E14\u0E49\u0E41\u0E1B\u0E25\u0E27\u0E48\u0E32\u0E16\u0E39\u0E01\u0E40\u0E2A\u0E21\u0E2D"
-  }, "\u0E04\u0E48\u0E32\u0E04\u0E27\u0E32\u0E21\u0E21\u0E31\u0E48\u0E19\u0E43\u0E08\u0E04\u0E37\u0E2D\u0E04\u0E27\u0E32\u0E21\u0E21\u0E31\u0E48\u0E19\u0E43\u0E08\u0E02\u0E2D\u0E07\u0E42\u0E21\u0E40\u0E14\u0E25\u0E40\u0E2D\u0E07 \u0E44\u0E21\u0E48\u0E43\u0E0A\u0E48\u0E04\u0E27\u0E32\u0E21\u0E08\u0E23\u0E34\u0E07 \u0E42\u0E21\u0E40\u0E14\u0E25\u0E2D\u0E32\u0E08\u0E21\u0E31\u0E48\u0E19\u0E43\u0E08\u0E1C\u0E34\u0E14\u0E44\u0E14\u0E49 \u0E01\u0E32\u0E23\u0E27\u0E31\u0E14\u0E1C\u0E25\u0E17\u0E35\u0E48\u0E14\u0E35\u0E08\u0E36\u0E07\u0E15\u0E49\u0E2D\u0E07\u0E40\u0E17\u0E35\u0E22\u0E1A\u0E01\u0E31\u0E1A\u0E04\u0E33\u0E15\u0E2D\u0E1A\u0E08\u0E23\u0E34\u0E07 (Ground Truth) \u0E17\u0E35\u0E48\u0E04\u0E19\u0E15\u0E23\u0E27\u0E08\u0E2A\u0E2D\u0E1A\u0E41\u0E25\u0E49\u0E27"), React.createElement(DetectionAnalysis, null));
 }
 function Lab34() {
   const [seen, setSeen] = useState({});
@@ -3178,33 +2556,6 @@ function Lab34() {
     title: "\u0E22\u0E31\u0E07\u0E44\u0E21\u0E48\u0E16\u0E39\u0E01"
   }, "\u0E40\u0E25\u0E37\u0E2D\u0E01\u0E20\u0E32\u0E1E\u0E01\u0E32\u0E41\u0E1F \u0E15\u0E31\u0E49\u0E07 Confidence 50% \u0E41\u0E25\u0E30 IoU 0.50 \u0E41\u0E25\u0E49\u0E27\u0E19\u0E31\u0E1A\u0E41\u0E16\u0E27 FN \u0E43\u0E19\u0E15\u0E32\u0E23\u0E32\u0E07 Recall = TP \xF7 (TP + FN)")));
 }
-function U3Lesson4() {
-  const [ex, setEx] = useState([]);
-  return React.createElement(React.Fragment, null, React.createElement("div", {
-    className: "prose"
-  }, React.createElement("p", null, React.createElement("b", null, "\u0E15\u0E31\u0E27\u0E08\u0E33\u0E41\u0E19\u0E01\u0E17\u0E48\u0E32\u0E17\u0E32\u0E07 (Pose Classifier)"), " \u0E17\u0E33\u0E07\u0E32\u0E19 2 \u0E02\u0E31\u0E49\u0E19 \u0E04\u0E37\u0E2D 1) ", React.createElement("b", null, "Pose Estimation"), " \u0E43\u0E0A\u0E49\u0E42\u0E21\u0E40\u0E14\u0E25 \u0E40\u0E0A\u0E48\u0E19 MoveNet \u0E2B\u0E23\u0E37\u0E2D PoseNet \u0E2B\u0E32\u0E15\u0E33\u0E41\u0E2B\u0E19\u0E48\u0E07 ", React.createElement("b", null, "\u0E08\u0E38\u0E14\u0E2A\u0E33\u0E04\u0E31\u0E0D (Keypoints)"), " \u0E02\u0E2D\u0E07\u0E23\u0E48\u0E32\u0E07\u0E01\u0E32\u0E22\u0E08\u0E32\u0E01\u0E20\u0E32\u0E1E \u0E40\u0E0A\u0E48\u0E19 \u0E08\u0E21\u0E39\u0E01 \u0E44\u0E2B\u0E25\u0E48 \u0E28\u0E2D\u0E01 \u0E02\u0E49\u0E2D\u0E21\u0E37\u0E2D \u0E2A\u0E30\u0E42\u0E1E\u0E01 \u0E40\u0E02\u0E48\u0E32 \u0E02\u0E49\u0E2D\u0E40\u0E17\u0E49\u0E32 (17 \u0E08\u0E38\u0E14\u0E43\u0E19\u0E21\u0E32\u0E15\u0E23\u0E10\u0E32\u0E19 COCO) 2) ", React.createElement("b", null, "Classification"), " \u0E19\u0E33\u0E1E\u0E34\u0E01\u0E31\u0E14\u0E02\u0E2D\u0E07\u0E08\u0E38\u0E14\u0E40\u0E2B\u0E25\u0E48\u0E32\u0E19\u0E31\u0E49\u0E19\u0E44\u0E1B\u0E08\u0E33\u0E41\u0E19\u0E01\u0E27\u0E48\u0E32\u0E40\u0E1B\u0E47\u0E19\u0E17\u0E48\u0E32\u0E2D\u0E30\u0E44\u0E23"), React.createElement("p", null, "\u0E40\u0E1E\u0E23\u0E32\u0E30\u0E14\u0E39\u0E41\u0E04\u0E48\u0E1E\u0E34\u0E01\u0E31\u0E14\u0E08\u0E38\u0E14 \u0E44\u0E21\u0E48\u0E44\u0E14\u0E49\u0E14\u0E39\u0E2A\u0E35\u0E40\u0E2A\u0E37\u0E49\u0E2D\u0E2B\u0E23\u0E37\u0E2D\u0E1E\u0E37\u0E49\u0E19\u0E2B\u0E25\u0E31\u0E07 \u0E15\u0E31\u0E27\u0E08\u0E33\u0E41\u0E19\u0E01\u0E17\u0E48\u0E32\u0E17\u0E32\u0E07\u0E08\u0E36\u0E07\u0E17\u0E19\u0E15\u0E48\u0E2D\u0E01\u0E32\u0E23\u0E40\u0E1B\u0E25\u0E35\u0E48\u0E22\u0E19\u0E2A\u0E20\u0E32\u0E1E\u0E41\u0E27\u0E14\u0E25\u0E49\u0E2D\u0E21\u0E44\u0E14\u0E49\u0E14\u0E35\u0E01\u0E27\u0E48\u0E32\u0E01\u0E32\u0E23\u0E08\u0E33\u0E41\u0E19\u0E01\u0E08\u0E32\u0E01\u0E20\u0E32\u0E1E\u0E17\u0E31\u0E49\u0E07\u0E20\u0E32\u0E1E \u0E41\u0E25\u0E30\u0E43\u0E0A\u0E49\u0E02\u0E49\u0E2D\u0E21\u0E39\u0E25\u0E19\u0E49\u0E2D\u0E22\u0E01\u0E27\u0E48\u0E32")), React.createElement("div", {
-    className: "chips-grid"
-  }, [["user", "ยกมือ", "ข้อมืออยู่สูงกว่าศีรษะ อย่างน้อย 1 ข้าง"], ["grid", "กางแขน", "แขนทั้งสองข้างเหยียดออกด้านข้าง ระดับไหล่"], ["target", "ยืนตรง", "แขนแนบลำตัว ข้อมืออยู่ระดับสะโพก"]].map(([ic, t, d]) => React.createElement("div", {
-    className: "ex-card",
-    key: t
-  }, React.createElement(Icon, {
-    name: ic,
-    size: 18
-  }), React.createElement("span", null, React.createElement("b", null, t), d)))), React.createElement(Callout, {
-    tone: "info",
-    icon: "eye",
-    title: "\u0E40\u0E01\u0E35\u0E48\u0E22\u0E27\u0E01\u0E31\u0E1A Live Pose Detection"
-  }, "\u0E2B\u0E19\u0E49\u0E32\u0E40\u0E27\u0E47\u0E1A\u0E19\u0E35\u0E49\u0E17\u0E33\u0E07\u0E32\u0E19\u0E43\u0E19\u0E01\u0E23\u0E2D\u0E1A\u0E17\u0E35\u0E48\u0E41\u0E1E\u0E25\u0E15\u0E1F\u0E2D\u0E23\u0E4C\u0E21\u0E44\u0E21\u0E48\u0E2D\u0E19\u0E38\u0E0D\u0E32\u0E15\u0E43\u0E2B\u0E49\u0E43\u0E0A\u0E49\u0E01\u0E25\u0E49\u0E2D\u0E07 \u0E08\u0E36\u0E07\u0E43\u0E0A\u0E49 \"\u0E2B\u0E38\u0E48\u0E19\u0E17\u0E48\u0E32\u0E17\u0E32\u0E07\" \u0E2A\u0E23\u0E49\u0E32\u0E07\u0E08\u0E38\u0E14\u0E2A\u0E33\u0E04\u0E31\u0E0D\u0E41\u0E17\u0E19 \u0E41\u0E25\u0E30\u0E23\u0E30\u0E1A\u0E38\u0E27\u0E48\u0E32\u0E40\u0E1B\u0E47\u0E19\u0E42\u0E2B\u0E21\u0E14\u0E1D\u0E36\u0E01\u0E27\u0E34\u0E40\u0E04\u0E23\u0E32\u0E30\u0E2B\u0E4C \u0E16\u0E49\u0E32\u0E15\u0E49\u0E2D\u0E07\u0E01\u0E32\u0E23\u0E17\u0E14\u0E25\u0E2D\u0E07\u0E01\u0E31\u0E1A\u0E01\u0E25\u0E49\u0E2D\u0E07\u0E08\u0E23\u0E34\u0E07 \u0E43\u0E0A\u0E49 Teachable Machine (Pose Project) \u0E2B\u0E23\u0E37\u0E2D PictoBlox \u0E0B\u0E36\u0E48\u0E07\u0E08\u0E30\u0E02\u0E2D\u0E2D\u0E19\u0E38\u0E0D\u0E32\u0E15\u0E43\u0E0A\u0E49\u0E01\u0E25\u0E49\u0E2D\u0E07\u0E43\u0E19\u0E40\u0E27\u0E47\u0E1A\u0E44\u0E0B\u0E15\u0E4C\u0E02\u0E2D\u0E07\u0E40\u0E04\u0E23\u0E37\u0E48\u0E2D\u0E07\u0E21\u0E37\u0E2D\u0E19\u0E31\u0E49\u0E19\u0E40\u0E2D\u0E07"), React.createElement(PoseExplorer, {
-    examples: ex,
-    setExamples: setEx
-  }), React.createElement("div", {
-    className: "prose"
-  }, React.createElement("h3", {
-    className: "sub"
-  }, "\u0E17\u0E33\u0E1A\u0E19\u0E40\u0E04\u0E23\u0E37\u0E48\u0E2D\u0E07\u0E21\u0E37\u0E2D\u0E08\u0E23\u0E34\u0E07")), React.createElement(ToolCards, {
-    ids: ["tm", "pb"]
-  }));
-}
 function Lab35() {
   const [ex, setEx] = useState([]);
   const [trained, setTrained] = useState(false);
@@ -3261,45 +2612,6 @@ function Lab35() {
     setExamples: setEx,
     onEvent: onEvent,
     showChallenge: true
-  }));
-}
-function U3Lesson5() {
-  const [ex, setEx] = useState([]);
-  return React.createElement(React.Fragment, null, React.createElement("div", {
-    className: "prose"
-  }, React.createElement("p", null, React.createElement("b", null, "\u0E01\u0E32\u0E23\u0E23\u0E39\u0E49\u0E08\u0E33\u0E17\u0E48\u0E32\u0E17\u0E32\u0E07\u0E21\u0E37\u0E2D (Hand Pose Classification)"), " \u0E43\u0E0A\u0E49\u0E2B\u0E25\u0E31\u0E01\u0E40\u0E14\u0E35\u0E22\u0E27\u0E01\u0E31\u0E1A\u0E17\u0E48\u0E32\u0E17\u0E32\u0E07\u0E23\u0E48\u0E32\u0E07\u0E01\u0E32\u0E22 \u0E41\u0E15\u0E48\u0E25\u0E30\u0E40\u0E2D\u0E35\u0E22\u0E14\u0E01\u0E27\u0E48\u0E32 \u0E42\u0E21\u0E40\u0E14\u0E25\u0E2D\u0E22\u0E48\u0E32\u0E07 MediaPipe Hand Landmarker \u0E2B\u0E32 ", React.createElement("b", null, "\u0E08\u0E38\u0E14\u0E2A\u0E33\u0E04\u0E31\u0E0D 21 \u0E08\u0E38\u0E14"), " \u0E02\u0E2D\u0E07\u0E21\u0E37\u0E2D \u0E44\u0E14\u0E49\u0E41\u0E01\u0E48 \u0E02\u0E49\u0E2D\u0E21\u0E37\u0E2D 1 \u0E08\u0E38\u0E14 \u0E41\u0E25\u0E30\u0E19\u0E34\u0E49\u0E27\u0E25\u0E30 4 \u0E08\u0E38\u0E14 \u0E08\u0E32\u0E01\u0E19\u0E31\u0E49\u0E19\u0E19\u0E33\u0E1E\u0E34\u0E01\u0E31\u0E14\u0E44\u0E1B\u0E08\u0E33\u0E41\u0E19\u0E01\u0E17\u0E48\u0E32")), React.createElement("div", {
-    className: "chips-grid"
-  }, [["sparkle", "Open Palm · แบมือ", "นิ้วทุกนิ้วเหยียด ใช้เป็นสัญญาณหยุด"], ["lock", "Fist · กำมือ", "นิ้วทุกนิ้วงอเข้าหาฝ่ามือ"], ["check", "Thumbs Up · ยกนิ้วโป้ง", "สี่นิ้วงอ นิ้วโป้งเหยียดชี้ขึ้น ใช้แสดงว่าเห็นด้วย"]].map(([ic, t, d]) => React.createElement("div", {
-    className: "ex-card",
-    key: t
-  }, React.createElement(Icon, {
-    name: ic,
-    size: 18
-  }), React.createElement("span", null, React.createElement("b", null, t), d)))), React.createElement(Accordion, {
-    items: [{
-      id: "use",
-      icon: "bulb",
-      title: "นำไปใช้ทำอะไรได้บ้าง",
-      content: React.createElement("ul", {
-        className: "bul"
-      }, React.createElement("li", null, "\u0E2A\u0E31\u0E48\u0E07\u0E07\u0E32\u0E19\u0E2D\u0E38\u0E1B\u0E01\u0E23\u0E13\u0E4C\u0E42\u0E14\u0E22\u0E44\u0E21\u0E48\u0E15\u0E49\u0E2D\u0E07\u0E2A\u0E31\u0E21\u0E1C\u0E31\u0E2A \u0E40\u0E0A\u0E48\u0E19 \u0E40\u0E25\u0E37\u0E48\u0E2D\u0E19\u0E2A\u0E44\u0E25\u0E14\u0E4C"), React.createElement("li", null, "\u0E0A\u0E48\u0E27\u0E22\u0E41\u0E1B\u0E25\u0E20\u0E32\u0E29\u0E32\u0E21\u0E37\u0E2D (\u0E15\u0E49\u0E2D\u0E07\u0E43\u0E0A\u0E49\u0E02\u0E49\u0E2D\u0E21\u0E39\u0E25\u0E41\u0E25\u0E30\u0E01\u0E32\u0E23\u0E2D\u0E2D\u0E01\u0E41\u0E1A\u0E1A\u0E2D\u0E22\u0E48\u0E32\u0E07\u0E23\u0E2D\u0E1A\u0E04\u0E2D\u0E1A\u0E23\u0E48\u0E27\u0E21\u0E01\u0E31\u0E1A\u0E1C\u0E39\u0E49\u0E43\u0E0A\u0E49\u0E20\u0E32\u0E29\u0E32\u0E21\u0E37\u0E2D)"), React.createElement("li", null, "\u0E40\u0E01\u0E21\u0E41\u0E25\u0E30\u0E2A\u0E37\u0E48\u0E2D\u0E01\u0E32\u0E23\u0E40\u0E23\u0E35\u0E22\u0E19\u0E23\u0E39\u0E49\u0E41\u0E1A\u0E1A\u0E42\u0E15\u0E49\u0E15\u0E2D\u0E1A"))
-    }, {
-      id: "lim",
-      icon: "alert",
-      title: "ข้อจำกัด",
-      content: React.createElement("ul", {
-        className: "bul"
-      }, React.createElement("li", null, "\u0E19\u0E34\u0E49\u0E27\u0E1A\u0E31\u0E07\u0E01\u0E31\u0E19\u0E40\u0E2D\u0E07\u0E17\u0E33\u0E43\u0E2B\u0E49\u0E2B\u0E32\u0E08\u0E38\u0E14\u0E1C\u0E34\u0E14"), React.createElement("li", null, "\u0E21\u0E37\u0E2D\u0E17\u0E35\u0E48\u0E2D\u0E22\u0E39\u0E48\u0E44\u0E01\u0E25\u0E2B\u0E23\u0E37\u0E2D\u0E41\u0E2A\u0E07\u0E19\u0E49\u0E2D\u0E22\u0E15\u0E23\u0E27\u0E08\u0E08\u0E31\u0E1A\u0E22\u0E32\u0E01"), React.createElement("li", null, "\u0E17\u0E48\u0E32\u0E17\u0E35\u0E48\u0E04\u0E25\u0E49\u0E32\u0E22\u0E01\u0E31\u0E19 \u0E40\u0E0A\u0E48\u0E19 \u0E01\u0E33\u0E21\u0E37\u0E2D\u0E01\u0E31\u0E1A Thumbs Up \u0E15\u0E48\u0E32\u0E07\u0E01\u0E31\u0E19\u0E41\u0E04\u0E48\u0E19\u0E34\u0E49\u0E27\u0E40\u0E14\u0E35\u0E22\u0E27"), React.createElement("li", null, "\u0E04\u0E27\u0E32\u0E21\u0E2B\u0E21\u0E32\u0E22\u0E02\u0E2D\u0E07\u0E17\u0E48\u0E32\u0E21\u0E37\u0E2D\u0E15\u0E48\u0E32\u0E07\u0E01\u0E31\u0E19\u0E43\u0E19\u0E41\u0E15\u0E48\u0E25\u0E30\u0E27\u0E31\u0E12\u0E19\u0E18\u0E23\u0E23\u0E21"))
-    }]
-  }), React.createElement(Callout, {
-    tone: "info",
-    icon: "eye",
-    title: "\u0E42\u0E2B\u0E21\u0E14\u0E1D\u0E36\u0E01\u0E27\u0E34\u0E40\u0E04\u0E23\u0E32\u0E30\u0E2B\u0E4C"
-  }, "\u0E2B\u0E19\u0E49\u0E32\u0E40\u0E27\u0E47\u0E1A\u0E19\u0E35\u0E49\u0E44\u0E21\u0E48\u0E43\u0E0A\u0E49\u0E40\u0E27\u0E47\u0E1A\u0E41\u0E04\u0E21 \u0E43\u0E0A\u0E49\u0E41\u0E16\u0E1A\u0E04\u0E27\u0E1A\u0E04\u0E38\u0E21\u0E2A\u0E23\u0E49\u0E32\u0E07\u0E08\u0E38\u0E14\u0E2A\u0E33\u0E04\u0E31\u0E0D 21 \u0E08\u0E38\u0E14\u0E41\u0E17\u0E19 \u0E2A\u0E48\u0E27\u0E19\u0E01\u0E32\u0E23\u0E1D\u0E36\u0E01\u0E41\u0E25\u0E30\u0E17\u0E33\u0E19\u0E32\u0E22\u0E04\u0E33\u0E19\u0E27\u0E13\u0E08\u0E23\u0E34\u0E07\u0E14\u0E49\u0E27\u0E22 kNN"), React.createElement(HandExplorer, {
-    examples: ex,
-    setExamples: setEx
-  }), React.createElement(ToolCards, {
-    ids: ["pb", "tm"]
   }));
 }
 function Lab36() {
@@ -3403,13 +2715,6 @@ function Lab36() {
   }));
 }
 
-const U3_LESSON_BODY = {
-  "u3-l1": U3Lesson1,
-  "u3-l2": U3Lesson2,
-  "u3-l3": U3Lesson3,
-  "u3-l4": U3Lesson4,
-  "u3-l5": U3Lesson5
-};
 const U3_LABS = {
   "u3-a1": Lab31,
   "u3-a2": Lab32,
@@ -3418,49 +2723,474 @@ const U3_LABS = {
   "u3-a5": Lab35,
   "u3-a6": Lab36
 };
-const U3_CFG = {
-  unitId: "unit3",
-  no: 3,
-  en: "Machine Learning Applications",
-  titleNode: React.createElement(React.Fragment, null, "พื้นฐาน", React.createElement("br"), React.createElement("span", {
-    className: "grad-text"
-  }, "การเรียนรู้ของเครื่อง")),
-  objectives: U3_OBJECTIVES,
-  items: U3_ITEMS,
-  seq: U3_SEQ,
-  groups: U3_GROUPS,
-  lessonBody: U3_LESSON_BODY,
-  actLabel: "Lab",
-  lessonCount: 5,
-  actCount: 6,
-  quiz: U3_QUIZ,
-  viewKey: "aira_u3_view",
-  tipTitle: "AIra ผู้ช่วยฝึกโมเดล",
-  art: su => React.createElement(HoloStage, { mood: su?.completed ? "cheer" : "happy" }),
-  renderActivity: view => {
-    const L = U3_LABS[view];
-    return L ? React.createElement(L, null) : null;
-  },
-  refs: U3_REFS,
-  refsTitle: "แหล่งอ้างอิงหน่วยที่ 3",
-  refsNote: React.createElement(React.Fragment, null, "\u0E40\u0E04\u0E23\u0E37\u0E48\u0E2D\u0E07\u0E21\u0E37\u0E2D\u0E43\u0E19\u0E2B\u0E19\u0E48\u0E27\u0E22\u0E19\u0E35\u0E49\u0E1D\u0E36\u0E01\u0E41\u0E25\u0E30\u0E17\u0E33\u0E19\u0E32\u0E22\u0E08\u0E23\u0E34\u0E07\u0E14\u0E49\u0E27\u0E22 k-Nearest Neighbors \u0E17\u0E35\u0E48\u0E40\u0E02\u0E35\u0E22\u0E19\u0E14\u0E49\u0E27\u0E22 JavaScript \u0E02\u0E49\u0E2D\u0E21\u0E39\u0E25\u0E1C\u0E25\u0E44\u0E21\u0E49\u0E41\u0E25\u0E30\u0E20\u0E32\u0E1E\u0E1C\u0E25\u0E44\u0E21\u0E49\u0E40\u0E1B\u0E47\u0E19\u0E02\u0E49\u0E2D\u0E21\u0E39\u0E25\u0E08\u0E33\u0E25\u0E2D\u0E07\u0E17\u0E35\u0E48\u0E2A\u0E23\u0E49\u0E32\u0E07\u0E14\u0E49\u0E27\u0E22\u0E42\u0E1B\u0E23\u0E41\u0E01\u0E23\u0E21 \u0E08\u0E38\u0E14\u0E2A\u0E33\u0E04\u0E31\u0E0D\u0E02\u0E2D\u0E07\u0E17\u0E48\u0E32\u0E17\u0E32\u0E07\u0E2A\u0E23\u0E49\u0E32\u0E07\u0E08\u0E32\u0E01\u0E2B\u0E38\u0E48\u0E19\u0E41\u0E17\u0E19\u0E01\u0E25\u0E49\u0E2D\u0E07 \u0E1C\u0E25\u0E15\u0E23\u0E27\u0E08\u0E08\u0E31\u0E1A\u0E27\u0E31\u0E15\u0E16\u0E38\u0E40\u0E1B\u0E47\u0E19\u0E1C\u0E25\u0E08\u0E23\u0E34\u0E07\u0E08\u0E32\u0E01 COCO-SSD \u0E2A\u0E48\u0E27\u0E19\u0E01\u0E23\u0E2D\u0E1A\u0E04\u0E33\u0E15\u0E2D\u0E1A\u0E08\u0E23\u0E34\u0E07\u0E27\u0E32\u0E14\u0E14\u0E49\u0E27\u0E22\u0E21\u0E37\u0E2D \u0E02\u0E49\u0E2D\u0E21\u0E39\u0E25\u0E40\u0E04\u0E23\u0E37\u0E48\u0E2D\u0E07\u0E21\u0E37\u0E2D\u0E20\u0E32\u0E22\u0E19\u0E2D\u0E01\u0E15\u0E23\u0E27\u0E08\u0E2A\u0E2D\u0E1A\u0E40\u0E21\u0E37\u0E48\u0E2D 26 \u0E15.\u0E04. 2569 \u0E1F\u0E35\u0E40\u0E08\u0E2D\u0E23\u0E4C\u0E41\u0E25\u0E30\u0E40\u0E07\u0E37\u0E48\u0E2D\u0E19\u0E44\u0E02\u0E01\u0E32\u0E23\u0E43\u0E0A\u0E49\u0E07\u0E32\u0E19\u0E2D\u0E32\u0E08\u0E40\u0E1B\u0E25\u0E35\u0E48\u0E22\u0E19\u0E44\u0E14\u0E49"),
-  badge: {
-    name: "ML Engineer",
-    icon: "cpu"
-  },
-  slidesUrl: "unit3/index.html",
-  codeUrl: "code/code-unit3.zip",
-  next: {
-    id: "unit4",
-    label: "ไปหน่วยที่ 4"
-  }
-};
-function Unit3Page() {
-  return React.createElement(UnitCoursePage, {
-    cfg: U3_CFG
-  });
-}
+// ---- หน้าหน่วยที่ 3 แบบแผนที่การเรียน (รูปแบบเดียวกับหน่วยที่ 2) ----
+const U3_CHECK_STORAGE_KEY = 'krunok_u3_timeline_checks_v1';
+// ติ๊กใบความรู้ = บันทึกว่าเรียนบทนั้นแล้ว
+const U3_LESSON_OF = { 'u3-item-l1': 'u3-l1', 'u3-item-l2': 'u3-l2', 'u3-item-l3': 'u3-l3', 'u3-item-l4': 'u3-l4', 'u3-item-l5': 'u3-l5' };
+// LAB บันทึกผลเองเมื่อทำเสร็จ ช่องของ LAB จึงติ๊กตามผลจริง ไม่ให้ติ๊กเอง
+const U3_LAB_OF = { 'u3-item-a1': 'u3-a1', 'u3-item-a2': 'u3-a2', 'u3-item-a3': 'u3-a3', 'u3-item-a4': 'u3-a4', 'u3-item-a5': 'u3-a5', 'u3-item-a6': 'u3-a6' };
+const U3_SHEETS = [
+  { no: 1, sec: 't31', title: 'แนวคิดการเรียนรู้ของเครื่อง', desc: 'ความหมายและประเภทของ ML คุณลักษณะและป้ายกำกับ การแบ่งข้อมูล 3 ชุด กระบวนการฝึกและประเมินโมเดล Underfitting และ Overfitting', pills: ['Supervised Learning', 'Training / Validation / Testing', 'Accuracy'], labs: ['u3-a1', 'u3-a2'] },
+  { no: 2, sec: 't32', title: 'การจำแนกภาพ (Image Classifier)', desc: 'ใช้โมเดลที่ฝึกไว้แล้ว เตรียมชุดข้อมูลภาพของตัวเอง ฝึกโมเดลด้วย Transfer Learning แล้วทดสอบกับภาพใหม่และกล้อง', pills: ['YOLO("yolo11n-cls.pt")', 'model.train()'], labs: ['u3-a3'] },
+  { no: 3, sec: 't33', title: 'การตรวจจับวัตถุ (Object Detection)', desc: 'ตรวจจับวัตถุด้วย YOLO ปรับเกณฑ์ความมั่นใจ นับวัตถุและเลือกประเภท แล้วตรวจจับจากกล้องแบบเรียลไทม์', pills: ['YOLO("yolo11n.pt")', 'conf='], labs: ['u3-a4'] },
+  { no: 4, sec: 't34', title: 'การจำแนกท่าทาง (Pose Classifier)', desc: 'หาจุดสำคัญของร่างกายด้วย YOLO pose แปลงจุดเป็นลักษณะ เก็บข้อมูลและฝึกตัวจำแนก แล้วจำแนกท่าทางแบบเรียลไทม์', pills: ['YOLO("yolo11n-pose.pt")', 'KNeighborsClassifier'], labs: ['u3-a5'] },
+  { no: 5, sec: 't35', title: 'การจำแนกท่ามือ (Hand Pose Classifier)', desc: 'หาจุดสำคัญของมือ 21 จุดด้วย MediaPipe แปลงจุดเป็นลักษณะ เก็บข้อมูลและฝึกตัวจำแนก แล้วจำแนกท่ามือแบบเรียลไทม์', pills: ['HandLandmarker', 'KNeighborsClassifier'], labs: ['u3-a6'] }
+];
 
+function Unit3Page() {
+  const { progress, summary, visitUnit, markItem } = useApp();
+  const [checkedItems, setCheckedItems] = useState(() => {
+    try {
+      return JSON.parse(localStorage.getItem(U3_CHECK_STORAGE_KEY) || '{}') || {};
+    } catch {
+      return {};
+    }
+  });
+  // null | { mode: 'read' | 'slide' | 'lab' | 'quiz', src?, title?, slideSrc?, lab? }
+  const [activePortal, setActivePortal] = useState(null);
+  const [refsOpen, setRefsOpen] = useState(false);
+  const [isBrowserFs, setIsBrowserFs] = useState(() => !!(typeof document !== 'undefined' && document.fullscreenElement));
+
+  useEffect(() => {
+    visitUnit('unit3');
+  }, [visitUnit]);
+
+  const su = summary?.units?.unit3 || { percent: 0, completed: false, quizPassed: false, quizBest: null };
+  const up = progress?.unit3 || { completedLessons: [], completedActivities: [] };
+  const lessonsDone = up.completedLessons?.length || 0;
+  const actsDone = up.completedActivities?.length || 0;
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(U3_CHECK_STORAGE_KEY, JSON.stringify(checkedItems));
+    } catch {
+      // ignore storage errors
+    }
+  }, [checkedItems]);
+
+  // ติ๊กให้ตรงกับความก้าวหน้าที่บันทึกไว้ (บทเรียนที่เรียนแล้ว LAB ที่ทำแล้ว ผ่านแบบทดสอบแล้ว) รวมถึงเมื่อเข้าจากเครื่องใหม่
+  useEffect(() => {
+    const restore = {};
+    Object.entries(U3_LESSON_OF).forEach(([itemId, id]) => {
+      const done = up.completedLessons?.includes(id);
+      if (checkedItems[itemId] && !done && markItem) markItem('unit3', 'lessons', id, true);
+      else if (done && !checkedItems[itemId]) restore[itemId] = true;
+    });
+    Object.entries(U3_LAB_OF).forEach(([itemId, id]) => {
+      if (up.completedActivities?.includes(id) && !checkedItems[itemId]) restore[itemId] = true;
+    });
+    if (su.quizPassed && !checkedItems['u3-item-quiz']) restore['u3-item-quiz'] = true;
+    if (Object.keys(restore).length) setCheckedItems(prev => ({ ...prev, ...restore }));
+  }, [up, su.quizPassed, checkedItems, markItem]);
+
+  // ปิดหน้าต่างเมื่อกดออกจากสไลด์ในใบความรู้
+  useEffect(() => {
+    const onFsChange = () => setIsBrowserFs(!!document.fullscreenElement);
+    const onMsg = e => {
+      if (e?.data && e.data.type === 'krunok-u3-exit') {
+        if (document.fullscreenElement) document.exitFullscreen?.().catch(() => {});
+        setActivePortal(null);
+      }
+    };
+    document.addEventListener('fullscreenchange', onFsChange);
+    window.addEventListener('message', onMsg);
+    return () => {
+      document.removeEventListener('fullscreenchange', onFsChange);
+      window.removeEventListener('message', onMsg);
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!activePortal) return undefined;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      document.body.style.overflow = prevOverflow;
+    };
+  }, [activePortal]);
+
+  const setLesson = useCallback((itemId, done) => {
+    const id = U3_LESSON_OF[itemId];
+    if (id && markItem) markItem('unit3', 'lessons', id, done);
+  }, [markItem]);
+
+  const toggleCheck = useCallback(itemId => {
+    setCheckedItems(prev => {
+      const nextVal = !prev[itemId];
+      setLesson(itemId, nextVal);
+      return { ...prev, [itemId]: nextVal };
+    });
+  }, [setLesson]);
+
+  const markChecked = useCallback(itemId => {
+    setCheckedItems(prev => (prev[itemId] ? prev : { ...prev, [itemId]: true }));
+    setLesson(itemId, true);
+  }, [setLesson]);
+
+  const handleResetChecks = useCallback(() => {
+    setCheckedItems({});
+    Object.keys(U3_LESSON_OF).forEach(itemId => setLesson(itemId, false));
+  }, [setLesson]);
+
+  const toggleBrowserFs = useCallback(() => {
+    if (document.fullscreenElement) document.exitFullscreen?.().catch(() => {});
+    else document.documentElement.requestFullscreen?.().catch(() => {});
+  }, []);
+
+  const openViewer = useCallback((mode, src, title, slideSrc = null, itemId = null) => {
+    if (itemId) markChecked(itemId);
+    setActivePortal({ mode, src, title, slideSrc });
+  }, [markChecked]);
+
+  const closePortal = useCallback(() => {
+    if (document.fullscreenElement) document.exitFullscreen?.().catch(() => {});
+    setActivePortal(null);
+  }, []);
+
+  const openSheet = (mode, sec, deck, title, itemId) =>
+    mode === 'read'
+      ? openViewer('read', `unit3/index.html?only=${sec}#${sec}`, title, deck && `unit3/index.html#${deck}-1`, itemId)
+      : openViewer('slide', `unit3/index.html#${deck}-1`, title, null, itemId);
+
+  const sheetActions = (sec, deck, title, itemId) => (
+    <>
+      <button type="button" className="curr-btn-ghost teal" onClick={() => openSheet('read', sec, deck, title, itemId)}>
+        <Icon name="openBook" size={14} /> อ่าน
+      </button>
+      {deck && (
+        <button type="button" className="curr-btn-solid teal" onClick={() => openSheet('slide', sec, deck, title, itemId)}>
+          <Icon name="slidePlay" size={14} /> สไลด์
+        </button>
+      )}
+    </>
+  );
+
+  const labItem = labId => {
+    const it = U3_ITEMS[labId];
+    const best = up.activityScores?.[labId];
+    return {
+      id: `u3-item-${labId.slice(3)}`,
+      lab: true,
+      title: `${it.tag} ${it.title}`,
+      subtext: `${it.en} · ${it.mins} นาที${best != null ? ` · ผลดีที่สุด ${typeof best === 'object' ? best.score ?? '' : best}` : ''}`,
+      actions: (
+        <button type="button" className="curr-btn-solid amber" onClick={() => setActivePortal({ mode: 'lab', lab: labId, title: `${it.tag} ${it.title}` })}>
+          <Icon name="puzzle" size={14} /> เปิด LAB
+        </button>
+      )
+    };
+  };
+
+  const timelineSteps = [];
+  U3_SHEETS.forEach(sh => {
+    const title = `3.${sh.no} ${sh.title}`;
+    timelineSteps.push({
+      id: `u3-step-t3${sh.no}`,
+      tone: 'emerald',
+      kicker: `ใบความรู้ 3.${sh.no}`,
+      title: sh.title,
+      desc: sh.desc,
+      items: [{ id: `u3-item-l${sh.no}`, title, codePills: sh.pills, actions: sheetActions(sh.sec, `a3${sh.no}`, title, `u3-item-l${sh.no}`) }]
+    });
+    timelineSteps.push({
+      id: `u3-step-lab3${sh.no}`,
+      tone: 'orange',
+      kicker: 'ลงมือทำ',
+      title: sh.labs.length > 1 ? `LAB ${sh.labs.map(id => U3_ITEMS[id].tag.slice(4)).join(' และ ')}` : `${U3_ITEMS[sh.labs[0]].tag} ${U3_ITEMS[sh.labs[0]].title}`,
+      desc: `ทดลองในหน้าเว็บตามใบความรู้ 3.${sh.no} ผลจะบันทึกเมื่อทำ LAB เสร็จ`,
+      items: sh.labs.map(labItem)
+    });
+  });
+  timelineSteps.push(
+    {
+      id: 'u3-step-mission',
+      tone: 'rose',
+      kicker: 'ภารกิจท้ายหน่วย',
+      title: 'ภารกิจ: สร้าง AI ของเรา',
+      desc: 'นำความรู้ทั้งหน่วยมาสร้างตัวจำแนกของตัวเอง แล้วทบทวนคำศัพท์และตรวจสอบตัวเองก่อนทำแบบทดสอบ',
+      items: [
+        { id: 'u3-item-mission', title: 'ภารกิจ: สร้าง AI ของเรา', actions: sheetActions('mission', 'mission', 'ภารกิจ: สร้าง AI ของเรา', 'u3-item-mission') },
+        { id: 'u3-item-sum', title: 'สรุป หน่วยที่ 3', subtext: 'คำศัพท์ · ตรวจสอบตัวเอง', actions: sheetActions('sum', null, 'สรุป หน่วยที่ 3', 'u3-item-sum') }
+      ]
+    },
+    {
+      id: 'u3-step-quiz',
+      tone: 'blue',
+      kicker: 'วัดผลสัมฤทธิ์',
+      title: `แบบทดสอบท้ายหน่วยที่ 3 (${U3_QUIZ.length} ข้อ)`,
+      desc: 'วัดความรู้ความเข้าใจการเรียนรู้ของเครื่อง การจำแนกภาพ การตรวจจับวัตถุ และการจำแนกท่าทาง ทำได้ 3 ครั้ง ครั้งละ 30 นาที',
+      items: [
+        {
+          id: 'u3-item-quiz',
+          lab: true,
+          title: 'แบบทดสอบวัดผลการเรียนรู้ท้ายหน่วย (Unit 3 Assessment)',
+          subtext: su.quizBest ? `ทำได้ดีที่สุด ${su.quizBest.correct}/${U3_QUIZ.length}` : `ปรนัย · ${U3_QUIZ.length} ข้อ · บันทึกคะแนน`,
+          actions: (
+            <button type="button" className="curr-btn-solid indigo" onClick={() => { document.documentElement.requestFullscreen?.().catch(() => {}); setActivePortal({ mode: 'quiz', title: 'แบบทดสอบท้ายหน่วยที่ 3' }); }}>
+              <Icon name="target" size={14} /> เริ่มทำแบบทดสอบ
+            </button>
+          )
+        }
+      ]
+    },
+    {
+      id: 'u3-step-refs',
+      tone: 'purple',
+      kicker: 'ค้นคว้าต่อ',
+      title: 'แหล่งเรียนรู้เพิ่มเติม',
+      desc: 'เอกสารอ้างอิงเครื่องมือและโมเดลที่ใช้ในหน่วยที่ 3 สำหรับอ่านทบทวนหรือศึกษาต่อ',
+      items: [
+        {
+          id: 'u3-item-refs',
+          title: 'แหล่งอ้างอิง หน่วยที่ 3',
+          subtext: 'scikit-learn · Ultralytics YOLO · MediaPipe · Teachable Machine',
+          actions: (
+            <button type="button" className="curr-btn-solid purple" onClick={() => { markChecked('u3-item-refs'); setRefsOpen(true); }}>
+              <Icon name="book" size={14} /> เปิดแหล่งอ้างอิง
+            </button>
+          )
+        }
+      ]
+    }
+  );
+  timelineSteps.forEach((s, i) => { s.stepNum = i + 1; });
+
+  const allValidItemIds = new Set(timelineSteps.flatMap(s => s.items.map(it => it.id)));
+  const totalItems = allValidItemIds.size;
+  const checkedCount = Object.keys(checkedItems).filter(k => allValidItemIds.has(k) && checkedItems[k]).length;
+  const progressPct = totalItems > 0 ? Math.min(100, Math.round((checkedCount / totalItems) * 100)) : 0;
+  const Lab = activePortal?.mode === 'lab' ? U3_LABS[activePortal.lab] : null;
+
+  return (
+    <div className="unit2-container">
+      <section className="glass u1-hero hero-unit2" aria-labelledby="unit3-title">
+        <UnitHeroBg />
+        <div style={{ display: 'grid', gap: 14, minWidth: 0 }}>
+          <div className="hero-meta">
+            <Badge tone="cyan">UNIT 03</Badge>
+            <Badge>Machine Learning Applications</Badge>
+            <DemoBadge />
+          </div>
+          <h1 id="unit3-title">
+            พื้นฐาน<br />
+            <span className="grad-text">การเรียนรู้ของเครื่อง</span>
+          </h1>
+          <div className="u1-progress">
+            <ProgressRing value={su.percent} size={64} stroke={7} label="ความก้าวหน้าหน่วยที่ 3" />
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
+              <Badge><Icon name="book" size={12} /> บทเรียน {lessonsDone}/5</Badge>
+              <Badge><Icon name="puzzle" size={12} /> Lab {actsDone}/6</Badge>
+              <Badge tone={su.quizPassed ? 'ok' : ''}>
+                <Icon name="target" size={12} />
+                {su.quizBest ? `แบบทดสอบดีที่สุด ${su.quizBest.correct}/${U3_QUIZ.length}` : 'ยังไม่ได้ทำแบบทดสอบ'}
+              </Badge>
+            </div>
+          </div>
+        </div>
+        <HoloStage mood={su.completed ? 'cheer' : 'happy'} />
+      </section>
+      <UnitObjectives items={U3_OBJECTIVES} />
+
+      <div className="u1-cover-sets-section" style={{ marginTop: 28 }}>
+        <div className="section-title">
+          <div className="u1-section-heading-box">
+            <span className="curr-section-kicker"><Icon name="sparkle" size={13} /> CURRICULUM ROADMAP</span>
+            <h2><Icon name="book" size={24} style={{ color: '#7475C4' }} /> เลือกชุดการเรียนรู้ตามลำดับขั้น</h2>
+          </div>
+          <span className="hint">คลิกเครื่องหมายถูกหน้าหัวข้อเพื่อบันทึกความก้าวหน้า หรือกดเข้าเรียนแต่ละหัวข้อได้ทันที</span>
+        </div>
+
+        <div className="u1-curriculum-container">
+          <div className="curriculum-progress-card">
+            <div className="curr-prog-left">
+              <div className="curr-prog-icon-badge"><Icon name="sparkle" size={18} /></div>
+              <div className="curr-prog-text">
+                <span className="curr-prog-kicker">CURRICULUM PROGRESS</span>
+                <span className="curr-prog-label">
+                  เรียนแล้ว <b>{checkedCount} / {totalItems}</b> หัวข้อ <span className="curr-prog-percent">({progressPct}%)</span>
+                </span>
+              </div>
+            </div>
+            <div className="curr-prog-track-wrapper">
+              <div className="curr-prog-track">
+                <div className="curr-prog-fill" style={{ width: `${progressPct}%` }}><span className="curr-prog-shimmer" /></div>
+              </div>
+              <span className="curr-prog-indicator">{progressPct}%</span>
+            </div>
+            <div className="curr-prog-right">
+              <button type="button" className="curr-reset-btn" onClick={handleResetChecks} title="รีเซ็ตเครื่องหมายทั้งหมด">
+                <Icon name="refresh" size={13} />
+                <span>ล้างเครื่องหมาย</span>
+              </button>
+            </div>
+          </div>
+
+          <div className="curriculum-timeline">
+            {timelineSteps.map((step, idx) => {
+              const stepAllDone = step.items.every(it => checkedItems[it.id]);
+              return (
+                <div key={step.id} className="curr-step-item">
+                  <div className="curr-step-rail">
+                    <div className={`curr-step-circle tone-${step.tone} ${stepAllDone ? 'is-done' : ''}`}>
+                      {stepAllDone ? <Icon name="check" size={18} stroke={2.6} /> : step.stepNum}
+                    </div>
+                    {idx < timelineSteps.length - 1 && <div className="curr-step-line" />}
+                  </div>
+                  <div className={`curr-step-card tone-${step.tone}`}>
+                    <div className="curr-card-head">
+                      <div className="curr-card-head-top">
+                        <span className={`curr-card-kicker tone-${step.tone}`}>{step.kicker}</span>
+                        {stepAllDone && (
+                          <span className="curr-card-done-badge"><Icon name="check" size={12} stroke={2.5} /> ครบทุกหัวข้อ</span>
+                        )}
+                      </div>
+                      <h3 className="curr-card-title">{step.title}</h3>
+                      {step.desc && <p className="curr-card-desc">{step.desc}</p>}
+                    </div>
+                    <div className="curr-subitems-list">
+                      {step.items.map(it => {
+                        const isChecked = !!checkedItems[it.id];
+                        return (
+                          <div key={it.id} className={`curr-subitem-row ${isChecked ? 'is-checked' : ''}`}>
+                            <label
+                              className="curr-check-label"
+                              title={it.lab ? 'ติ๊กให้อัตโนมัติเมื่อทำเสร็จ' : isChecked ? 'คลิกเพื่อยกเลิกเครื่องหมาย' : 'คลิกเพื่อทำเครื่องหมายว่าเรียนแล้ว'}
+                            >
+                              <input
+                                type="checkbox"
+                                className="curr-checkbox-hidden"
+                                checked={isChecked}
+                                disabled={it.lab}
+                                onChange={() => toggleCheck(it.id)}
+                              />
+                              <span className={`curr-custom-checkbox ${isChecked ? 'is-checked' : ''}`}>
+                                <Icon name="check" size={13} stroke={3} />
+                              </span>
+                            </label>
+                            <div className="curr-subitem-info">
+                              <div className="curr-subitem-title">{it.title}</div>
+                              {it.subtext && <div className="curr-subitem-subtext">{it.subtext}</div>}
+                              {it.codePills && (
+                                <div className="curr-subitem-meta">
+                                  {it.codePills.map(code => <code key={code} className="curr-code-pill">{code}</code>)}
+                                </div>
+                              )}
+                            </div>
+                            <div className="curr-subitem-actions">{it.actions}</div>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      </div>
+
+      {activePortal && (activePortal.mode === 'read' || activePortal.mode === 'slide') &&
+        createPortal(
+          <div className="u2-portal-overlay">
+            {activePortal.mode === 'read' && (
+              <div className="u2-portal-topbar">
+                <div className="deck-toolbar-left">
+                  <button type="button" className="deck-fs-back-btn" onClick={closePortal}>
+                    <Icon name="grid" size={15} />
+                    <span>เมนูบทเรียน</span>
+                  </button>
+                  <div className="deck-fs-unit-meta">
+                    <span className="deck-fs-unit-kicker">UNIT 03 · ใบความรู้</span>
+                    <span className="deck-fs-unit-title">{activePortal.title}</span>
+                  </div>
+                </div>
+                <div className="deck-toolbar-right" style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                  {activePortal.slideSrc && (
+                    <button
+                      type="button"
+                      className="curr-btn-solid teal"
+                      style={{ padding: '6px 14px', fontSize: 13 }}
+                      onClick={() => setActivePortal(prev => ({ ...prev, mode: 'slide', src: prev.slideSrc }))}
+                    >
+                      <Icon name="slidePlay" size={14} /> สไลด์เต็มจอ
+                    </button>
+                  )}
+                  <button type="button" className={`deck-fullscreen-btn ${isBrowserFs ? 'active' : ''}`} onClick={toggleBrowserFs}>
+                    <Icon name={isBrowserFs ? 'minimize' : 'expand'} size={15} />
+                    <span>{isBrowserFs ? 'ออกจากเต็มจอ' : 'เต็มจอ'}</span>
+                  </button>
+                </div>
+              </div>
+            )}
+            <iframe
+              key={activePortal.src}
+              src={activePortal.src}
+              title={activePortal.title}
+              className="u2-portal-iframe"
+              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen; camera"
+            />
+          </div>,
+          document.body
+        )}
+
+      {activePortal && (activePortal.mode === 'lab' || activePortal.mode === 'quiz') &&
+        createPortal(
+          <div className="lesson-slide-deck deck-fullscreen u1-posttest-fullscreen">
+            <div className="deck-toolbar">
+              <div className="deck-toolbar-left">
+                <button type="button" className="deck-fs-back-btn" onClick={closePortal}>
+                  <Icon name="grid" size={15} />
+                  <span>เมนูบทเรียน</span>
+                </button>
+                <div className="deck-fs-unit-meta">
+                  <span className="deck-fs-unit-kicker">UNIT 03</span>
+                  <span className="deck-fs-unit-title">{activePortal.title}</span>
+                </div>
+              </div>
+              <div className="deck-toolbar-right">
+                <button type="button" className={`deck-fullscreen-btn ${isBrowserFs ? 'active' : ''}`} onClick={toggleBrowserFs}>
+                  <Icon name={isBrowserFs ? 'minimize' : 'expand'} size={15} />
+                  <span>{isBrowserFs ? 'ออกจากเต็มจอ' : 'เต็มจอ'}</span>
+                </button>
+              </div>
+            </div>
+            <div className="deck-slide-stage">
+              <div className="deck-slide-card deck-quiz-fullscreen-card">
+                <div className="deck-slide-body">
+                  {Lab ? <Lab /> : (
+                    <QuizRunner
+                      unitId="unit3"
+                      questions={U3_QUIZ}
+                      lessonTitle={id => U3_ITEMS[id]?.tag || 'ใบความรู้หน่วยที่ 3'}
+                      onGoLesson={id => {
+                        const n = /^u3-l(\d)$/.exec(id || '')?.[1] || '1';
+                        openViewer('slide', `unit3/index.html#a3${n}-1`, `3.${n} ${U3_SHEETS[n - 1].title}`, null, `u3-item-l${n}`);
+                      }}
+                    />
+                  )}
+                </div>
+              </div>
+            </div>
+          </div>,
+          document.body
+        )}
+
+      <Modal open={refsOpen} onClose={() => setRefsOpen(false)} title="แหล่งอ้างอิงหน่วยที่ 3">
+        <Callout tone="info" icon="info" title="หมายเหตุ">
+          เครื่องมือในหน่วยนี้ฝึกและทำนายจริงด้วย k-Nearest Neighbors ที่เขียนด้วย JavaScript ข้อมูลผลไม้และภาพผลไม้เป็นข้อมูลจำลองที่สร้างด้วยโปรแกรม จุดสำคัญของท่าทางสร้างจากหุ่นแทนกล้อง ผลตรวจจับวัตถุเป็นผลจริงจาก COCO-SSD ส่วนกรอบคำตอบจริงวาดด้วยมือ ข้อมูลเครื่องมือภายนอกตรวจสอบเมื่อ 26 ต.ค. 2569 ฟีเจอร์และเงื่อนไขการใช้งานอาจเปลี่ยนได้
+        </Callout>
+        <ul className="ref-list" style={{ marginTop: 14 }}>
+          {U3_REFS.map(r => (
+            <li key={r.url}>
+              <span className="ref-tag">{r.tag}</span>
+              <a href={r.url} target="_blank" rel="noopener noreferrer">{r.title}</a>
+            </li>
+          ))}
+        </ul>
+      </Modal>
+    </div>
+  );
+}
 
 export default Unit3Page;
 export { Unit3Page };

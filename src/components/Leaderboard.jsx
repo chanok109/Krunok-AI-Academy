@@ -227,7 +227,7 @@ export function Leaderboard({ unitId, columns, onClose }) {
                 </tbody>
               </table>
             </section>
-            <p className="lb-note">ใช้คะแนนเฉลี่ยของทุกครั้งที่ทำในแต่ละกิจกรรม · ช่อง – คือยังไม่ได้ทำ · กด Esc เพื่อกลับ</p>
+            <p className="lb-note">มินิเกมใช้คะแนนเฉลี่ยของทุกครั้งที่ทำ แบบทดสอบใช้ครั้งที่ดีที่สุด · ช่อง – คือยังไม่ได้ทำ · กด Esc เพื่อกลับ</p>
           </>
         )}
       </div>

@@ -2017,6 +2017,13 @@ html body .quest-game .feedback b { color: #FFFFFF !important; }
 .my-score-n small { font-size: 15px; color: var(--ink-3); font-weight: 600; }
 .my-score.todo .my-score-n { font-size: 15px; color: var(--ink-3); font-weight: 600; }
 .my-score-a { font-size: 12px; color: var(--ink-3); }
+/* กล่องคะแนนกว้างพอ: การ์ดทุกใบอยู่แถวเดียว (หน่วยที่ 2 มี 7 ใบ) วัดจากความกว้างกล่อง ไม่ใช่จอ เพราะแถบเมนูซ้ายกินที่ */
+.my-scores { container-type: inline-size; }
+@container (min-width: 960px) {
+  .my-scores-grid { grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: 10px; }
+  .my-score { padding: 12px 12px; }
+  .my-score-t { font-size: 15px; }
+}
 
 /* Leaderboard (เต็มจอ โทนมืด) */
 .lb { position: fixed; inset: 0; z-index: 400; overflow-y: auto; color: #E8ECF8; font-family: var(--font-body);
@@ -2341,3 +2348,10 @@ html body .lb .lb-spark i:nth-child(4) { right: 13%; top: 40%; font-size: 15px; 
 .td-kpi-line { font-size: 13.5px; color: #5D6676; }
 .td-kpi-line b { font-size: 22px; margin: 0 2px; }
 .td-kpi-line small { font-size: 12.5px; }
+
+/* teacher: open/close post-tests */
+.td-quizsw { margin-top: 14px; }
+.td-quizsw-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 22px; }
+.td-quizsw-row > b { display: inline-flex; align-items: center; gap: 6px; }
+.td-quizsw-unit { display: inline-flex; align-items: center; gap: 8px; white-space: nowrap; }
+.td-quizsw p { margin: 8px 0 0; }

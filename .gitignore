@@ -8,3 +8,6 @@ dist-ssr/
 
 # ไฟล์ zip สำหรับอัปโหลดขึ้น server (สร้างจาก dist/)
 release/
+
+# เฉลยแบบทดสอบ: เก็บเฉพาะในเครื่องและใน Apps Script ห้ามขึ้น GitHub
+backend/QuizKeys.gs

@@ -52,6 +52,43 @@ const demoUnitScores = r => Object.fromEntries(Object.keys(SCORE_TABS).map(id =>
   }];
 }));
 
+// ครูเปิด/ปิดแบบทดสอบหลังเรียนรายหน่วย (เซิร์ฟเวอร์เป็นผู้บังคับใช้ ปุ่มนี้แค่สั่งเปลี่ยน)
+function QuizSwitches() {
+  const [st, setSt] = useState(null);
+  const [busy, setBusy] = useState('');
+  const [err, setErr] = useState('');
+  useEffect(() => { api.quizStatus().then(setSt).catch(e => setErr(e.message)); }, []);
+  const toggle = async (unitId, open) => {
+    setBusy(unitId); setErr('');
+    try { setSt(await api.setQuizOpen(unitId, open)); } catch (e) { setErr(e.message); }
+    setBusy('');
+  };
+  return (
+    <GlassCard className="td-quizsw">
+      <div className="td-quizsw-row">
+        <b><Icon name="target" size={18} />เปิด/ปิดแบบทดสอบหลังเรียน</b>
+        {QUIZ_UNITS.map(u => {
+          const s = st?.units?.[u.id];
+          return (
+            <span key={u.id} className="td-quizsw-unit">
+              หน่วย {u.no} {s ? <Badge tone={s.open ? 'ok' : 'demo'} dot>{s.open ? 'เปิดอยู่' : 'ปิดอยู่'}</Badge> : <Badge>–</Badge>}
+              {s && (
+                <Button size="sm" variant="ghost" disabled={busy === u.id} onClick={() => toggle(u.id, !s.open)}>
+                  {busy === u.id ? 'กำลังบันทึก…' : s.open ? 'ปิด' : 'เปิด'}
+                </Button>
+              )}
+            </span>
+          );
+        })}
+      </div>
+      <p className="td-dim">
+        {err ? '' : st ? `นักเรียนทำได้ ${st.maxAttempts} ครั้ง ครั้งละ ${st.timeLimitMin} นาที นับครั้งที่ดีที่สุด · ปิดแล้วนักเรียนเริ่มทำใหม่ไม่ได้ แต่คนที่กำลังทำอยู่ยังส่งได้ · ครูทดลองทำได้เสมอ` : 'กำลังโหลดสถานะ…'}
+      </p>
+      {err && <p className="form-err" role="alert">{err}</p>}
+    </GlassCard>
+  );
+}
+
 export function TeacherDashboard() {
   const { user, notify } = useApp();
   const { navigate } = useRoute();
@@ -269,6 +306,7 @@ export function TeacherDashboard() {
           <Button variant="ghost" icon="refresh" disabled={loading} onClick={load}>{loading ? 'กำลังโหลด…' : 'โหลดใหม่'}</Button>
         </div>
       </GlassCard>
+      {!api.isDemo() && <QuizSwitches />}
 
       {loadError && (
         <GlassCard className="td-error" role="alert">

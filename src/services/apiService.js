@@ -1,7 +1,6 @@
 // Authentication and API service adapter for KruNok AI Academy
-import { COURSE, KEYS, LEGACY_KEYS, API_CONFIG, quizPassPercent } from '../data/courseData.js';
+import { COURSE, KEYS, LEGACY_KEYS, API_CONFIG } from '../data/courseData.js';
 import { storage } from './storageService.js';
-import { scoreQuiz } from './quizService.js';
 
 export function isValidUser(u) {
   if (!u || typeof u.displayName !== 'string' || u.displayName.trim().length < 2) {
@@ -191,7 +190,7 @@ export const api = {
    * เมื่ออยู่ในโหมด Production: ส่งไปยัง Google Apps Script ให้ตรวจคะแนนที่เซิร์ฟเวอร์
    * เมื่ออยู่ในโหมด Demo: จำลองการตรวจฝั่งไคลเอนต์ด้วยรูปแบบผลลัพธ์เดียวกัน
    */
-  async submitQuiz(unitId, answers, durationSeconds, attemptId, questions = []) {
+  async submitQuiz(unitId, answers, durationSeconds, attemptId) {
     if (!api.isDemo()) {
       const resp = await api.callGas('quiz/submit', {
         unitId,
@@ -200,23 +199,43 @@ export const api = {
         attemptId
       });
       if (!resp || !resp.success) {
-        throw new Error(resp?.error || 'บันทึกคะแนนข้อสอบไม่สำเร็จ');
+        throw new Error(api.quizError(resp, 'บันทึกคะแนนข้อสอบไม่สำเร็จ'));
       }
       return resp.result;
     }
 
-    // Demo Mode fallback
-    const r = scoreQuiz(questions, answers, quizPassPercent(unitId));
-    return {
-      duplicate: false,
-      attemptId,
-      score: r.correct,
-      maxScore: r.total,
-      percentage: r.percent,
-      passed: r.passed,
-      durationSeconds,
-      submittedAt: new Date().toISOString()
-    };
+    // เว็บไม่มีเฉลยแล้ว (กันทุจริต) จึงตรวจคะแนนได้เฉพาะที่เซิร์ฟเวอร์
+    throw new Error('โหมดสาธิตตรวจคะแนนแบบทดสอบไม่ได้ ต้องเชื่อมต่อเซิร์ฟเวอร์');
+  },
+
+  /** ข้อความ error ของแบบทดสอบให้อ่านเข้าใจ: ตัดรหัสนำหน้า และบอกเมื่อ Apps Script ยังเป็นฉบับเก่า */
+  quizError(r, fallback) {
+    const e = String(r?.error || fallback);
+    if (/Unknown API action: quiz\//.test(e)) return 'เซิร์ฟเวอร์ (Apps Script) ยังเป็น Code.gs ฉบับเก่า ครูต้องวาง Code.gs และ QuizKeys ใหม่แล้ว Deploy เป็น New version ก่อน';
+    return e.replace(/^QUIZ_[A-Z_]+: /, '');
+  },
+
+  /** กติกาแบบทดสอบ: เปิดอยู่ไหม ใช้ไปกี่ครั้ง จำกัดกี่ครั้ง/กี่นาที (null ในโหมดสาธิต) */
+  async quizStatus() {
+    if (api.isDemo()) return null;
+    const r = await api.callGas('quiz/status', {});
+    if (!r || !r.success) throw new Error(api.quizError(r, 'โหลดสถานะแบบทดสอบไม่สำเร็จ'));
+    return r;
+  },
+
+  /** เริ่มทำแบบทดสอบ: เซิร์ฟเวอร์จดเวลาเริ่มและออกรหัสการทำครั้งนี้ */
+  async startQuiz(unitId) {
+    if (api.isDemo()) throw new Error('โหมดสาธิตทำแบบทดสอบไม่ได้ ต้องเชื่อมต่อเซิร์ฟเวอร์');
+    const r = await api.callGas('quiz/start', { unitId });
+    if (!r || !r.success) throw new Error(api.quizError(r, 'เริ่มทำแบบทดสอบไม่สำเร็จ'));
+    return r;
+  },
+
+  /** ครูเปิด/ปิดแบบทดสอบรายหน่วย คืนสถานะใหม่ */
+  async setQuizOpen(unitId, open) {
+    const r = await api.callGas('quiz/setOpen', { unitId, open });
+    if (!r || !r.success) throw new Error(api.quizError(r, 'เปลี่ยนสถานะแบบทดสอบไม่สำเร็จ'));
+    return r;
   },
 
   /**

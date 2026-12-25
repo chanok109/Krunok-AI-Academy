@@ -18,8 +18,7 @@ const U2_LOCKED_STEPS = new Set(['u2-step-9', 'u2-step-10']);
 const U2_OBJECTIVES = [
   "อธิบายหลักการมองเห็นของคอมพิวเตอร์และโครงสร้างข้อมูลภาพดิจิทัล (พิกเซล, BGR, Grayscale) ได้",
   "ติดตั้งและใช้งานภาษา Python ร่วมกับ OpenCV สำหรับอ่าน แสดงผล และบันทึกภาพเบื้องต้นได้",
-  "ประยุกต์ใช้เทคนิคการประมวลผลภาพ อ่านวิดีโอจากกล้อง และแยกวัตถุตามสีด้วยปริภูมิสี HSV ได้",
-  "อธิบายและทดลองการตรวจจับใบหน้าด้วย Haar Cascade / YuNet พร้อมตระหนักถึงกฎหมาย PDPA ได้"
+  "ประยุกต์ใช้เทคนิคการประมวลผลภาพ อ่านวิดีโอจากกล้อง และแยกวัตถุตามสีด้วยปริภูมิสี HSV ได้"
 ];
 
 const U2_CHECK_STORAGE_KEY = 'krunok_u2_timeline_checks_v1';
@@ -998,7 +997,7 @@ export default function Unit2Page() {
       tone: 'blue',
       kicker: 'วัดผลสัมฤทธิ์',
       title: 'แบบทดสอบหลังเรียน หน่วยที่ 2 (15 ข้อ)',
-      desc: 'วัดความรู้ความเข้าใจพื้นฐานคอมพิวเตอร์วิทัศน์และ OpenCV แบบปรนัย 4 ตัวเลือก 15 ข้อ เกณฑ์ผ่าน 70% พร้อมเฉลยละเอียด',
+      desc: 'วัดความรู้ความเข้าใจพื้นฐานคอมพิวเตอร์วิทัศน์และ OpenCV แบบปรนัย 4 ตัวเลือก 15 ข้อ เกณฑ์ผ่าน 70% ทำได้ 3 ครั้ง ครั้งละ 30 นาที',
       items: [
         {
           id: 'u2-item-10',
@@ -1008,7 +1007,7 @@ export default function Unit2Page() {
             <button
               type="button"
               className="curr-btn-solid indigo"
-              onClick={() => setActivePortal({ mode: 'posttest' })}
+              onClick={() => { document.documentElement.requestFullscreen?.().catch(() => {}); setActivePortal({ mode: 'posttest' }); }}
             >
               <Icon name="target" size={14} /> เริ่มทำแบบทดสอบ
             </button>

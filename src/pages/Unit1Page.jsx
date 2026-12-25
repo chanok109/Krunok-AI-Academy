@@ -610,7 +610,7 @@ function Unit1Page() {
                   icon: "target",
                   kicker: "วัดผลสัมฤทธิ์",
                   title: "แบบทดสอบหลังเรียน หน่วยที่ 1 (10 ข้อ)",
-                  desc: "วัดความรู้ความเข้าใจหน่วยการเรียนรู้ที่ 1 แบบปรนัย 4 ตัวเลือก 10 ข้อ เกณฑ์ผ่าน 60% (6/10 ข้อ) พร้อมเฉลยละเอียด",
+                  desc: "วัดความรู้ความเข้าใจหน่วยการเรียนรู้ที่ 1 แบบปรนัย 4 ตัวเลือก 10 ข้อ เกณฑ์ผ่าน 60% (6/10 ข้อ) ทำได้ 3 ครั้ง ครั้งละ 30 นาที",
                   items: [
                     {
                       id: "u1-item-6",
@@ -620,14 +620,14 @@ function Unit1Page() {
                       tileTone: "purple",
                       title: "แบบทดสอบวัดผลการเรียนรู้หลังเรียน (Unit 1 Post-Test)",
                       desc: su.quizBest
-                        ? `คะแนนสูงสุดที่ทำได้: ${su.quizBest.correct}/${U1_QUIZ.length} ข้อ (${su.quizBest.percent}%) · สามารถทำซ้ำเพื่อทบทวนความเข้าใจได้`
+                        ? `คะแนนสูงสุดที่ทำได้: ${su.quizBest.correct}/${U1_QUIZ.length} ข้อ (${su.quizBest.percent}%) · นับคะแนนครั้งที่ดีที่สุด (ทำได้ 3 ครั้ง)`
                         : "ทดสอบความเข้าใจครบทั้ง 3 ตอน ผ่านเกณฑ์ 6 ข้อขึ้นไปเพื่อปลดล็อกเหรียญรางวัล AI Explorer",
-                      tags: ["ปรนัย 4 ตัวเลือก", "10 ข้อ", "เกณฑ์ผ่าน 60% (6/10 ข้อ)", "เฉลยละเอียดรายข้อ"],
+                      tags: ["ปรนัย 4 ตัวเลือก", "10 ข้อ", "เกณฑ์ผ่าน 60% (6/10 ข้อ)", "ทำได้ 3 ครั้ง"],
                       actions: (
                         <button
                           type="button"
                           className="curr-btn-solid purple"
-                          onClick={() => setSection("posttest")}
+                          onClick={() => { document.documentElement.requestFullscreen?.().catch(() => {}); setSection("posttest"); }}
                         >
                           <Icon name="target" size={14} /> เริ่มทำแบบทดสอบ
                         </button>
@@ -953,7 +953,7 @@ function Unit1Page() {
                   <button
                     type="button"
                     className="curr-btn-solid indigo"
-                    onClick={() => setSection("posttest")}
+                    onClick={() => { document.documentElement.requestFullscreen?.().catch(() => {}); setSection("posttest"); }}
                   >
                     <Icon name="target" size={14} /> ไปทำแบบทดสอบหลังเรียน
                   </button>

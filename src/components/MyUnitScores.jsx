@@ -16,7 +16,7 @@ export function MyUnitScores({ unitId, columns }) {
   const unit = UNITS.find(u => u.id === unitId);
   const quizMax = unit?.quiz?.questions || 0;
   const qa = up?.quizAttempts || [];
-  const quizAvg = qa.length ? qa.reduce((a, x) => a + (x.correct || 0), 0) / qa.length : null;
+  const quizBest = qa.length ? Math.max(...qa.map(x => x.correct || 0)) : null; // นับครั้งที่ดีที่สุด
 
   const items = columns.map(c => {
     const s = up?.activityScores?.[c.id];
@@ -24,7 +24,7 @@ export function MyUnitScores({ unitId, columns }) {
   });
   items.push({
     key: 'quiz', label: 'แบบทดสอบหลังเรียน', quiz: true,
-    score: quizAvg == null ? null : num(quizAvg), max: quizMax, tries: qa.length
+    score: quizBest == null ? null : num(quizBest), max: quizMax, tries: qa.length
   });
   const total = num(items.reduce((a, x) => a + (x.score || 0), 0));
   const full = items.reduce((a, x) => a + x.max, 0);
@@ -37,7 +37,7 @@ export function MyUnitScores({ unitId, columns }) {
         <div>
           <span className="curr-section-kicker"><Icon name="trophy" size={13} /> MY SCORE</span>
           <h2>คะแนนของฉัน หน่วยที่ {UNITS.indexOf(unit) + 1}</h2>
-          <p>คะแนนเฉลี่ยของทุกครั้งที่ทำ · ทำแล้ว {done}/{items.length} กิจกรรม</p>
+          <p>มินิเกมใช้คะแนนเฉลี่ยทุกครั้ง แบบทดสอบใช้ครั้งที่ดีที่สุด · ทำแล้ว {done}/{items.length} กิจกรรม</p>
         </div>
         <div className="my-scores-total" aria-label={`คะแนนรวม ${total} จาก ${full}`}>
           <b>{total}<small>/{full}</small></b>
@@ -48,7 +48,7 @@ export function MyUnitScores({ unitId, columns }) {
           </Button>
         </div>
       </div>
-      <div className="my-scores-grid">
+      <div className="my-scores-grid" style={{ '--n': items.length }}>
         {items.map(x => (
           <div key={x.key} className={`my-score ${x.score == null ? 'todo' : ''} ${x.quiz ? 'quiz' : ''}`}>
             <span className="my-score-l">{x.quiz ? 'แบบทดสอบ' : x.group}</span>
