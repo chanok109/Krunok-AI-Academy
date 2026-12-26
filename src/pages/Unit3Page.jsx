@@ -2731,7 +2731,7 @@ const U3_CHECK_STORAGE_KEY = 'krunok_u3_timeline_checks_v1';
 const U3_LESSON_OF = { 'u3-item-l1': 'u3-l1', 'u3-item-l2': 'u3-l2', 'u3-item-l3': 'u3-l3', 'u3-item-l4': 'u3-l4', 'u3-item-l5': 'u3-l5' };
 // LAB บันทึกผลเองเมื่อทำเสร็จ ช่องของ LAB จึงติ๊กตามผลจริง ไม่ให้ติ๊กเอง
 // เปิดให้นักเรียนทีละหัวข้อ: ขั้นที่ไม่อยู่ในชุดนี้ขึ้น "เร็วๆ นี้" ครูยังเปิดดูได้ทุกขั้น (null = เปิดทั้งหน่วย)
-const U3_OPEN_STEPS = new Set(['u3-step-t31', 'u3-step-w31']);
+const U3_OPEN_STEPS = new Set(['u3-step-t31', 'u3-step-w31', 'u3-step-quiz']);
 // ใบงานกิจกรรม: นับเป็นกิจกรรมของหน่วยเมื่อเปิดใบงานหรือติ๊ก
 const U3_WORK_OF = { 'u3-item-w1': 'u3-w1' };
 const U3_LAB_OF = { 'u3-item-a1': 'u3-a1', 'u3-item-a2': 'u3-a2', 'u3-item-a3': 'u3-a3', 'u3-item-a4': 'u3-a4', 'u3-item-a5': 'u3-a5', 'u3-item-a6': 'u3-a6' };
