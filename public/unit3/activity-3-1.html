@@ -301,7 +301,7 @@ select:focus{outline:3px solid #A9C1EA;outline-offset:0;border-color:var(--blue)
   </div></div>
   <div class="row"><h4><svg class="ic" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>บันทึก</h4><div>
    <label class="fld">ปัญหาที่ต้องการให้ AI ช่วยจำแนก<input id="pProb" data-f autocomplete="off" placeholder="เช่น แยกขยะในโรงอาหารว่าเป็นขยะประเภทใด"></label>
-   <div class="fld">ป้ายกำกับ (y) 3 ประเภท<div class="split3" style="margin-top:5px"><input id="pL1" data-f autocomplete="off" aria-label="ป้ายกำกับที่ 1" placeholder="ประเภทที่ 1"><input id="pL2" data-f autocomplete="off" aria-label="ป้ายกำกับที่ 2" placeholder="ประเภทที่ 2"><input id="pL3" data-f autocomplete="off" aria-label="ป้ายกำกับที่ 3" placeholder="ประเภทที่ 3"></div></div>
+   <div class="fld">ป้ายกำกับ (Label หรือ y) 3 ประเภท<div class="split3" style="margin-top:5px"><input id="pL1" data-f autocomplete="off" aria-label="ป้ายกำกับที่ 1" placeholder="ประเภทที่ 1"><input id="pL2" data-f autocomplete="off" aria-label="ป้ายกำกับที่ 2" placeholder="ประเภทที่ 2"><input id="pL3" data-f autocomplete="off" aria-label="ป้ายกำกับที่ 3" placeholder="ประเภทที่ 3"></div></div>
   </div></div>
  </div>
  <div class="sheet" id="d2"><h3><span class="no">ข้อ 2</span> คุณลักษณะ (Feature)</h3>
@@ -317,7 +317,7 @@ select:focus{outline:3px solid #A9C1EA;outline-offset:0;border-color:var(--blue)
    <p>เขียนตัวอย่างข้อมูล <b>1 แถว = 1 ตัวอย่าง</b> ให้ค่าในแต่ละช่องตรงกับคุณลักษณะ และป้ายกำกับเป็นหนึ่งใน 3 ประเภทจากข้อ 1</p>
   </div></div>
   <div class="row"><h4><svg class="ic" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>บันทึก</h4><div>
-   <div class="tw"><table class="dtab"><caption class="vh">ตัวอย่างข้อมูล 3 แถว</caption><thead><tr><th scope="col">แถว</th><th scope="col" id="h1">คุณลักษณะที่ 1</th><th scope="col" id="h2">คุณลักษณะที่ 2</th><th scope="col" id="h3">คุณลักษณะที่ 3</th><th scope="col" class="ylab">ป้ายกำกับ (y)</th></tr></thead><tbody><tr><td>1</td><td><input id="r1c1" data-f autocomplete="off" aria-label="แถวที่ 1 คุณลักษณะที่ 1"></td><td><input id="r1c2" data-f autocomplete="off" aria-label="แถวที่ 1 คุณลักษณะที่ 2"></td><td><input id="r1c3" data-f autocomplete="off" aria-label="แถวที่ 1 คุณลักษณะที่ 3"></td><td><input id="r1l" data-f autocomplete="off" aria-label="แถวที่ 1 ป้ายกำกับ"></td></tr><tr><td>2</td><td><input id="r2c1" data-f autocomplete="off" aria-label="แถวที่ 2 คุณลักษณะที่ 1"></td><td><input id="r2c2" data-f autocomplete="off" aria-label="แถวที่ 2 คุณลักษณะที่ 2"></td><td><input id="r2c3" data-f autocomplete="off" aria-label="แถวที่ 2 คุณลักษณะที่ 3"></td><td><input id="r2l" data-f autocomplete="off" aria-label="แถวที่ 2 ป้ายกำกับ"></td></tr><tr><td>3</td><td><input id="r3c1" data-f autocomplete="off" aria-label="แถวที่ 3 คุณลักษณะที่ 1"></td><td><input id="r3c2" data-f autocomplete="off" aria-label="แถวที่ 3 คุณลักษณะที่ 2"></td><td><input id="r3c3" data-f autocomplete="off" aria-label="แถวที่ 3 คุณลักษณะที่ 3"></td><td><input id="r3l" data-f autocomplete="off" aria-label="แถวที่ 3 ป้ายกำกับ"></td></tr></tbody></table></div>
+   <div class="tw"><table class="dtab"><caption class="vh">ตัวอย่างข้อมูล 3 แถว</caption><thead><tr><th scope="col">แถว</th><th scope="col" id="h1">คุณลักษณะที่ 1</th><th scope="col" id="h2">คุณลักษณะที่ 2</th><th scope="col" id="h3">คุณลักษณะที่ 3</th><th scope="col" class="ylab">ป้ายกำกับ (Label หรือ y)</th></tr></thead><tbody><tr><td>1</td><td><input id="r1c1" data-f autocomplete="off" aria-label="แถวที่ 1 คุณลักษณะที่ 1"></td><td><input id="r1c2" data-f autocomplete="off" aria-label="แถวที่ 1 คุณลักษณะที่ 2"></td><td><input id="r1c3" data-f autocomplete="off" aria-label="แถวที่ 1 คุณลักษณะที่ 3"></td><td><input id="r1l" data-f autocomplete="off" aria-label="แถวที่ 1 ป้ายกำกับ"></td></tr><tr><td>2</td><td><input id="r2c1" data-f autocomplete="off" aria-label="แถวที่ 2 คุณลักษณะที่ 1"></td><td><input id="r2c2" data-f autocomplete="off" aria-label="แถวที่ 2 คุณลักษณะที่ 2"></td><td><input id="r2c3" data-f autocomplete="off" aria-label="แถวที่ 2 คุณลักษณะที่ 3"></td><td><input id="r2l" data-f autocomplete="off" aria-label="แถวที่ 2 ป้ายกำกับ"></td></tr><tr><td>3</td><td><input id="r3c1" data-f autocomplete="off" aria-label="แถวที่ 3 คุณลักษณะที่ 1"></td><td><input id="r3c2" data-f autocomplete="off" aria-label="แถวที่ 3 คุณลักษณะที่ 2"></td><td><input id="r3c3" data-f autocomplete="off" aria-label="แถวที่ 3 คุณลักษณะที่ 3"></td><td><input id="r3l" data-f autocomplete="off" aria-label="แถวที่ 3 ป้ายกำกับ"></td></tr></tbody></table></div>
   </div></div>
  </div>
  <div class="sheet" id="d4"><h3><span class="no">ข้อ 4</span> แบ่งชุดข้อมูล</h3>
@@ -413,7 +413,7 @@ function paint(){
  const R=RATIO[v('pRatio')];
  const s=[`กิจกรรมที่ 3.1 นักออกแบบ AI`,`ชื่อ ${v('name')||'-'} ห้อง ม.${v('room')||'-'} เลขที่ ${v('no1')||'-'}`,'',
   `ตอนที่ 1 งานไหนควรใช้ Machine Learning`,...SIT.map(([id,t])=>`${t}: ${TYPE[v(id)]}`),'',
-  `ตอนที่ 2 ออกแบบชุดข้อมูลของฉัน`,`ปัญหา: ${v('pProb')||'-'}`,`ป้ายกำกับ (y): ${[1,2,3].map(i=>v('pL'+i)||'-').join(', ')}`,
+  `ตอนที่ 2 ออกแบบชุดข้อมูลของฉัน`,`ปัญหา: ${v('pProb')||'-'}`,`ป้ายกำกับ (Label หรือ y): ${[1,2,3].map(i=>v('pL'+i)||'-').join(', ')}`,
   ...[1,2,3].map(i=>`คุณลักษณะที่ ${i}: ${v('pF'+i)||'-'} (วัดโดย ${v('pM'+i)||'-'})`),
   ...[1,2,3].map(r=>`ตัวอย่างแถวที่ ${r}: ${rowTxt(r)}`),
   `จำนวนทั้งหมด ${v('pN')||'-'} สัดส่วน ${R?R.join(' : '):'-'} → Training ${v('pTr')||'-'} · Validation ${v('pVa')||'-'} · Testing ${v('pTe')||'-'}`,
@@ -455,7 +455,7 @@ function pages(){
   const R=RATIO[v('pRatio')];
  need(200);sec('ตอนที่ 1  งานไหนควรใช้ Machine Learning','#FFE9B8');SIT.forEach(([id,t])=>field(t,TYPE[v(id)]));
  sec('ตอนที่ 2  ออกแบบชุดข้อมูลของฉัน','#E6DDF7');
- field('ปัญหาที่ต้องการให้ AI ช่วยจำแนก',v('pProb'));field('ป้ายกำกับ (y) 3 ประเภท',[1,2,3].map(i=>v('pL'+i)||'-').join(' · '));
+ field('ปัญหาที่ต้องการให้ AI ช่วยจำแนก',v('pProb'));field('ป้ายกำกับ (Label หรือ y) 3 ประเภท',[1,2,3].map(i=>v('pL'+i)||'-').join(' · '));
  [1,2,3].forEach(i=>field('คุณลักษณะที่ '+i,(v('pF'+i)||'-')+'  ·  วิธีวัด/หน่วย: '+(v('pM'+i)||'-')));
  [1,2,3].forEach(r=>field('ตัวอย่างข้อมูลแถวที่ '+r,rowTxt(r)));
  need(140);const W4=(PW-MX*2-G*3)/4;tile(MX,W4,'ทั้งหมด',v('pN')||'-','#EAF7FC');tile(MX+(W4+G),W4,'Training'+(R?' '+R[0]+'%':''),v('pTr')||'-','#EFEBFF');tile(MX+(W4+G)*2,W4,'Validation'+(R?' '+R[1]+'%':''),v('pVa')||'-','#FFF4D9');tile(MX+(W4+G)*3,W4,'Testing'+(R?' '+R[2]+'%':''),v('pTe')||'-','#FBD0DE');y+=134;
