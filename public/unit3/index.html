@@ -2234,6 +2234,14 @@ table.d5-t{width:100%;border-collapse:separate;border-spacing:0;color:#1B1640;fo
 @media (min-width:821px){#t32 .mq:has(>.c2-bars){display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:8px 14px;align-items:center}#t32 .mq:has(>.c2-bars)>:not(.c2-bars):not(.opts){grid-column:1/-1}#t32 .mq:has(>.c2-bars) .mopts{grid-template-columns:minmax(0,1fr)!important;gap:6px}#t32 .mq:has(>.c2-bars) .mopts button{min-height:38px}}
 .c2-conf .c2-cd>b small{font-weight:500}.c2-conf .c2-bars{background:#fff;border-radius:12px;padding:8px 10px}
 #t32 .mh>p+p{border-top:0;padding-top:0;margin-top:10px}
+.c2-fr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+.c2-fr figure{margin:0;display:flex;flex-direction:column;gap:10px}
+.c2-fr figure>span{display:block;aspect-ratio:1;border-radius:18px;border:1.5px solid #E4E6EE;background:#fff;overflow:hidden}
+.c2-fr img{display:block;width:100%;height:100%;object-fit:contain}
+.c2-fr figcaption{display:flex;flex-direction:column;gap:2px;font-size:1.1em}.c2-fr figcaption b{font-family:var(--f-head);color:#1B1640}.c2-fr figcaption span{color:#16A34A;font-weight:500}
+@media (max-width:520px){.c2-fr{gap:8px}.c2-fr figcaption{font-size:.9em}}
+.c2-fr{max-width:960px}.c2-fr img{padding:6%;box-sizing:border-box}
+.c2-fr{width:100%;margin-inline:auto}
 
 </style>
 
@@ -2517,6 +2525,7 @@ table.d5-t{width:100%;border-collapse:separate;border-spacing:0;color:#1B1640;fo
    <p>กระบวนการใช้ปัญญาประดิษฐ์ (AI) ในการวิเคราะห์และ<b>จำแนกภาพออกเป็นประเภทหรือกลุ่ม (Class) ที่กำหนดไว้</b> โดยโมเดลเรียนรู้ลักษณะและรูปแบบจาก<b>ภาพตัวอย่างที่มีป้ายกำกับ (Label)</b> เช่น สี รูปร่าง พื้นผิว และองค์ประกอบต่าง ๆ ภายในภาพ</p>
    <p>เมื่อได้รับภาพใหม่ที่ไม่เคยเห็นมาก่อน โมเดลจะวิเคราะห์คุณลักษณะของภาพและ<b>ทำนายว่าภาพนั้นอยู่ในประเภทใด</b> พร้อมแสดง<b>ค่าความเชื่อมั่น (Confidence Score)</b> ของผลการทำนาย</p>
   </div></div>
+  <div class="c2-fr"><figure><span><img src="ml/orange.jpg" alt="ภาพส้ม"></span><figcaption><b>Orange (ส้ม)</b><span>Confidence: 98%</span></figcaption></figure><figure><span><img src="ml/apple.jpg" alt="ภาพแอปเปิล"></span><figcaption><b>Apple (แอปเปิล)</b><span>Confidence: 96%</span></figcaption></figure><figure><span><img src="ml/banana.jpg" alt="ภาพกล้วย"></span><figcaption><b>Banana (กล้วย)</b><span>Confidence: 99%</span></figcaption></figure></div>
   <p class="k3-n"><svg class="ic" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"/><path d="M9 18h6"/><path d="M10 22h4"/></svg><span><b>จำง่าย ๆ</b> การจำแนกภาพตอบว่า "ภาพนี้คืออะไร" แต่<b>ไม่บอกว่าวัตถุอยู่ตรงไหนในภาพ</b> การหาตำแหน่งของวัตถุเป็นงานของการตรวจจับวัตถุ (Object Detection) ในหัวข้อ 3.3</span></p>
   <p class="cmd-h"><svg class="ic" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="16" height="16" x="4" y="4" rx="2"/><rect width="6" height="6" x="9" y="9" rx="1"/><path d="M15 2v2"/><path d="M15 20v2"/><path d="M2 15h2"/><path d="M2 9h2"/><path d="M20 15h2"/><path d="M20 9h2"/><path d="M9 2v2"/><path d="M9 20v2"/></svg><span class="sub-n">1.2</span> หลักการทำงาน</p>
   <p class="prose">คอมพิวเตอร์มองภาพเป็น<b>ตารางตัวเลข</b> ภาพสีขนาด 224×224 พิกเซล มีค่าสี R G B ของทุกพิกเซลรวม 224 × 224 × 3 = <b>150,528 ค่า</b> โมเดลจะนำตัวเลขเหล่านี้ผ่านขั้นตอนต่อไปนี้</p>
