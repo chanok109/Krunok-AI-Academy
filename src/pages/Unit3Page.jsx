@@ -2737,7 +2737,7 @@ const U3_WORK_OF = { 'u3-item-w1': 'u3-w1' };
 const U3_LAB_OF = { 'u3-item-a1': 'u3-a1', 'u3-item-a2': 'u3-a2', 'u3-item-a3': 'u3-a3', 'u3-item-a4': 'u3-a4', 'u3-item-a5': 'u3-a5', 'u3-item-a6': 'u3-a6' };
 const U3_SHEETS = [
   { no: 1, sec: 't31', title: 'แนวคิดการเรียนรู้ของเครื่อง', desc: 'ความหมายและประเภทของ ML คุณลักษณะและป้ายกำกับ การแบ่งข้อมูล 3 ชุด กระบวนการฝึกและประเมินโมเดล Underfitting และ Overfitting', pills: ['Supervised Learning', 'Training / Validation / Testing', 'Accuracy'], labs: ['u3-a1', 'u3-a2'], work: { itemId: 'u3-item-w1', href: 'unit3/activity-3-1.html', title: 'กิจกรรมที่ 3.1 นักออกแบบ AI', desc: 'แยกงานที่ควรใช้ Machine Learning ออกแบบชุดข้อมูลของตนเอง และอ่านผลการฝึกเพื่อเลือกโมเดล ใช้ความรู้จากใบความรู้ 3.1' } },
-  { no: 2, sec: 't32', title: 'การจำแนกภาพ (Image Classifier)', desc: 'ใช้โมเดลที่ฝึกไว้แล้ว เตรียมชุดข้อมูลภาพของตัวเอง ฝึกโมเดลด้วย Transfer Learning แล้วทดสอบกับภาพใหม่และกล้อง', pills: ['YOLO("yolo11n-cls.pt")', 'model.train()'], labs: ['u3-a3'] },
+  { no: 2, sec: 't32', title: 'การจำแนกประเภทภาพ (Image Classification)', desc: 'แนวคิดและประเภทของการจำแนกภาพ เตรียมชุดข้อมูลภาพ ฝึกโมเดลด้วย Teachable Machine ทดสอบด้วย Accuracy และ Confusion Matrix แล้วนำไปใช้งาน', pills: ['Teachable Machine', 'Transfer Learning', 'Confusion Matrix'], labs: ['u3-a3'] },
   { no: 3, sec: 't33', title: 'การตรวจจับวัตถุ (Object Detection)', desc: 'ตรวจจับวัตถุด้วย YOLO ปรับเกณฑ์ความมั่นใจ นับวัตถุและเลือกประเภท แล้วตรวจจับจากกล้องแบบเรียลไทม์', pills: ['YOLO("yolo11n.pt")', 'conf='], labs: ['u3-a4'] },
   { no: 4, sec: 't34', title: 'การจำแนกท่าทาง (Pose Classifier)', desc: 'หาจุดสำคัญของร่างกายด้วย YOLO pose แปลงจุดเป็นลักษณะ เก็บข้อมูลและฝึกตัวจำแนก แล้วจำแนกท่าทางแบบเรียลไทม์', pills: ['YOLO("yolo11n-pose.pt")', 'KNeighborsClassifier'], labs: ['u3-a5'] },
   { no: 5, sec: 't35', title: 'การจำแนกท่ามือ (Hand Pose Classifier)', desc: 'หาจุดสำคัญของมือ 21 จุดด้วย MediaPipe แปลงจุดเป็นลักษณะ เก็บข้อมูลและฝึกตัวจำแนก แล้วจำแนกท่ามือแบบเรียลไทม์', pills: ['HandLandmarker', 'KNeighborsClassifier'], labs: ['u3-a6'] }
@@ -2953,7 +2953,7 @@ function Unit3Page() {
       tone: 'blue',
       kicker: 'วัดผลสัมฤทธิ์',
       title: `แบบทดสอบท้ายหน่วยที่ 3 (${U3_QUIZ.length} ข้อ)`,
-      desc: 'วัดความรู้ความเข้าใจการเรียนรู้ของเครื่อง การจำแนกภาพ การตรวจจับวัตถุ และการจำแนกท่าทาง ทำได้ 3 ครั้ง ครั้งละ 30 นาที',
+      desc: 'วัดความรู้ความเข้าใจการเรียนรู้ของเครื่อง การจำแนกภาพ การตรวจจับวัตถุ และการจำแนกท่าทาง ทำได้ 3 ครั้ง ครั้งละ 20 นาที',
       items: [
         {
           id: 'u3-item-quiz',

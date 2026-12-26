@@ -468,7 +468,7 @@ function actorForEditor_() {
  */
 // กติกาแบบทดสอบหลังเรียน: ใช้กับนักเรียน ครู/แอดมินไม่ถูกจำกัด เพื่อให้ทดลองทำได้
 // คะแนนที่นับ = ครั้งที่ดีที่สุด ครูเปิด/ปิดรายหน่วยได้ (ค่าเริ่มต้นเปิด เก็บใน Script Properties)
-const QUIZ_RULES = { maxAttempts: 3, timeLimitMin: 30, graceSec: 120 };
+const QUIZ_RULES = { maxAttempts: 3, timeLimitMin: 20, graceSec: 120 };
 
 function isStaff_(user) { return !!user && (user.role === 'TEACHER' || user.role === 'ADMIN'); }
 function quizIsOpen_(unitId) {
