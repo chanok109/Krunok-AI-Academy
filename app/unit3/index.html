@@ -3751,6 +3751,8 @@ $$('.cpy').forEach(b=>b.addEventListener('click',()=>{const t=document.getElemen
 /* lesson menu + slide mode */
 (function(){const B=document.body,main=document.querySelector('main'),hero=document.querySelector('header.hero'),M=$('#lMenu');if(!main||!M)return;
  const DECKS={a31:['t31'],a32:['t32'],a33:['t33'],a34:['t34'],a35:['t35'],mission:['mission','sum']},NEXT={a31:['a32','ไปเรียน 3.2'],a32:['a33','ไปเรียน 3.3'],a33:['a34','ไปเรียน 3.4'],a34:['a35','ไปเรียน 3.5'],a35:['mission','ไปทำภารกิจ'],mission:[null,'กลับเมนู']};
+ /* ?solo=1: เปิดให้นักเรียนทีละบท สไลด์สุดท้ายจบที่บทนี้ ไม่ต่อไปบทที่ยังปิดอยู่ */
+ if(new URLSearchParams(location.search).has('solo'))Object.keys(NEXT).forEach(k=>{NEXT[k]=[null,'จบบทเรียน']});
  const S0=[];
  [...main.querySelectorAll(':scope>section')].forEach(sec=>{const sid=sec.id;const wrap=sec.querySelector(':scope>.wrap');const kids=[...wrap.children];
   const h=sec.querySelector('.part-h h2,.sec-h h2');const nm=(((sec.querySelector('.part-n')||{}).textContent||'')+' '+(h?h.textContent:'')).trim();
