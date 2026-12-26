@@ -2906,7 +2906,7 @@ function Unit3Page() {
     });
     if (sh.work) timelineSteps.push({
       id: `u3-step-w3${sh.no}`,
-      tone: 'amber',
+      tone: 'orange',
       kicker: 'ลงมือทำ',
       title: sh.work.title,
       desc: sh.work.desc,
