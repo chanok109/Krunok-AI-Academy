@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { sheetUrl } from '../services/sheetUrl.js';
+import { isStaff } from '../data/courseData.js';
 import { useApp } from '../context/AppContext.jsx';
 import { Icon, AIraBot, Button, Badge, DemoBadge, ProgressRing } from '../components/UIPrimitives.jsx';
 import { Callout, Feedback, Modal, CodeBlock } from '../components/UIHelpers.jsx';
@@ -2729,6 +2730,8 @@ const U3_CHECK_STORAGE_KEY = 'krunok_u3_timeline_checks_v1';
 // ติ๊กใบความรู้ = บันทึกว่าเรียนบทนั้นแล้ว
 const U3_LESSON_OF = { 'u3-item-l1': 'u3-l1', 'u3-item-l2': 'u3-l2', 'u3-item-l3': 'u3-l3', 'u3-item-l4': 'u3-l4', 'u3-item-l5': 'u3-l5' };
 // LAB บันทึกผลเองเมื่อทำเสร็จ ช่องของ LAB จึงติ๊กตามผลจริง ไม่ให้ติ๊กเอง
+// เปิดให้นักเรียนทีละหัวข้อ: ขั้นที่ไม่อยู่ในชุดนี้ขึ้น "เร็วๆ นี้" ครูยังเปิดดูได้ทุกขั้น (null = เปิดทั้งหน่วย)
+const U3_OPEN_STEPS = new Set(['u3-step-t31', 'u3-step-w31']);
 // ใบงานกิจกรรม: นับเป็นกิจกรรมของหน่วยเมื่อเปิดใบงานหรือติ๊ก
 const U3_WORK_OF = { 'u3-item-w1': 'u3-w1' };
 const U3_LAB_OF = { 'u3-item-a1': 'u3-a1', 'u3-item-a2': 'u3-a2', 'u3-item-a3': 'u3-a3', 'u3-item-a4': 'u3-a4', 'u3-item-a5': 'u3-a5', 'u3-item-a6': 'u3-a6' };
@@ -2741,7 +2744,10 @@ const U3_SHEETS = [
 ];
 
 function Unit3Page() {
-  const { progress, summary, visitUnit, markItem } = useApp();
+  const { progress, summary, visitUnit, markItem, student } = useApp();
+  const staff = isStaff(student);
+  // นักเรียนเปิดได้บางหัวข้อ: สไลด์จบแล้วไม่ไปบทถัดไปที่ยังปิดอยู่
+  const solo = !staff && U3_OPEN_STEPS !== null;
   const [checkedItems, setCheckedItems] = useState(() => {
     try {
       return JSON.parse(localStorage.getItem(U3_CHECK_STORAGE_KEY) || '{}') || {};
@@ -2861,8 +2867,8 @@ function Unit3Page() {
 
   const openSheet = (mode, sec, deck, title, itemId) =>
     mode === 'read'
-      ? openViewer('read', `unit3/index.html?only=${sec}#${sec}`, title, deck && `unit3/index.html#${deck}-1`, itemId)
-      : openViewer('slide', `unit3/index.html#${deck}-1`, title, null, itemId);
+      ? openViewer('read', `unit3/index.html?only=${sec}#${sec}`, title, deck && `unit3/index.html${solo ? '?solo=1' : ''}#${deck}-1`, itemId)
+      : openViewer('slide', `unit3/index.html${solo ? '?solo=1' : ''}#${deck}-1`, title, null, itemId);
 
   const sheetActions = (sec, deck, title, itemId) => (
     <>
@@ -3059,6 +3065,7 @@ function Unit3Page() {
             {timelineSteps.map((step, idx) => {
               const checkable = step.items.filter(it => !it.noCheck);
               const stepAllDone = checkable.length > 0 && checkable.every(it => checkedItems[it.id]);
+              const locked = !staff && U3_OPEN_STEPS !== null && !U3_OPEN_STEPS.has(step.id);
               return (
                 <div key={step.id} className="curr-step-item">
                   <div className="curr-step-rail">
@@ -3067,11 +3074,14 @@ function Unit3Page() {
                     </div>
                     {idx < timelineSteps.length - 1 && <div className="curr-step-line" />}
                   </div>
-                  <div className={`curr-step-card tone-${step.tone}`}>
+                  <div className={`curr-step-card tone-${step.tone}${locked ? ' is-locked' : ''}`} aria-disabled={locked || undefined}>
                     <div className="curr-card-head">
                       <div className="curr-card-head-top">
                         <span className={`curr-card-kicker tone-${step.tone}`}>{step.kicker}</span>
-                        {stepAllDone && (
+                        {locked && (
+                          <span className="curr-card-lock-badge"><Icon name="lock" size={12} stroke={2.5} /> เร็วๆ นี้</span>
+                        )}
+                        {!locked && stepAllDone && (
                           <span className="curr-card-done-badge"><Icon name="check" size={12} stroke={2.5} /> ครบทุกหัวข้อ</span>
                         )}
                       </div>
@@ -3091,7 +3101,7 @@ function Unit3Page() {
                                 type="checkbox"
                                 className="curr-checkbox-hidden"
                                 checked={isChecked}
-                                disabled={it.lab}
+                                disabled={it.lab || locked}
                                 onChange={() => toggleCheck(it.id)}
                               />
                               <span className={`curr-custom-checkbox ${isChecked ? 'is-checked' : ''}`}>
@@ -3107,7 +3117,7 @@ function Unit3Page() {
                                 </div>
                               )}
                             </div>
-                            <div className="curr-subitem-actions">{it.actions}</div>
+                            <div className="curr-subitem-actions">{locked ? <span className="curr-lock-pill"><Icon name="lock" size={13} /> ยังไม่เปิด</span> : it.actions}</div>
                           </div>
                         );
                       })}

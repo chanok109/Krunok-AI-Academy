@@ -150,9 +150,9 @@ export const ROUTES = {
 export const NAV_ORDER = ["home", "unit1", "unit2", "unit3", "unit4"];
 
 // เนื้อหาที่ยังไม่พร้อม: นักเรียนเข้าไม่ได้ ครู/แอดมินยังเปิดดูได้เพื่อเตรียมเนื้อหา
-export const LOCKED_UNITS = ["unit3", "unit4"];
+export const LOCKED_UNITS = ["unit4"];
 // แบบทดสอบที่ยังปิดสำหรับนักเรียน (ตัวกรอง "ยังไม่ผ่าน" ของครูไม่นับ) ปิดจริงที่ U2_LOCKED_STEPS ใน Unit2Page
-export const LOCKED_QUIZZES = ["unit2"];
+export const LOCKED_QUIZZES = ["unit2", "unit3"];
 export const isStaff = u => !!u && (u.role === "TEACHER" || u.role === "ADMIN");
 export const unitLocked = (unitId, user) => LOCKED_UNITS.includes(unitId) && !isStaff(user);
 
