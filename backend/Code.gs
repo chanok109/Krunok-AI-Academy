@@ -70,7 +70,7 @@ const SCHEMA = {
   },
   QuizAttempts: {
     id: 'attemptId',
-    headers: ['attemptId', 'userId', 'unitId', 'submittedAt', 'score', 'maxScore', 'percentage', 'passed', 'durationSeconds'],
+    headers: ['attemptId', 'userId', 'unitId', 'submittedAt', 'score', 'maxScore', 'percentage', 'passed', 'durationSeconds', 'leaveCount'],
     validations: {}, // passed เก็บเป็น Boolean ของ Sheets (TRUE/FALSE)
   },
   Projects: {
@@ -516,7 +516,7 @@ function checkQuizAttempt_(user, unitId, attemptId) {
   return sec;
 }
 
-function gradeQuizOnServer_(unitId, answers, durationSeconds, attemptId, user) {
+function gradeQuizOnServer_(unitId, answers, durationSeconds, attemptId, user, leaveCount) {
   const userId = user && user.userId;
   const qList = OFFICIAL_QUIZ[unitId];
   if (!qList) throw new Error('ไม่พบข้อสอบสำหรับหน่วย ' + unitId);
@@ -567,7 +567,8 @@ function gradeQuizOnServer_(unitId, answers, durationSeconds, attemptId, user) {
     maxScore: maxScore,
     percentage: percentage,
     passed: passed,
-    durationSeconds: Number(durationSeconds) || 0
+    durationSeconds: Number(durationSeconds) || 0,
+    leaveCount: Math.min(999, Math.max(0, Math.floor(Number(leaveCount) || 0))) // นับจากเครื่องนักเรียน ใช้ประกอบการสังเกต ไม่ใช่หลักฐานเด็ดขาด
   });
 
   // บันทึกลง AuditLogs
@@ -824,7 +825,8 @@ function teacherOverview_() {
         if (!progress[r.unitId]) return;
         progress[r.unitId].quizAttempts.push({
           correct: Number(r.score) || 0, total: Number(r.maxScore) || 0, percent: Number(r.percentage) || 0,
-          passed: r.passed === true || String(r.passed).toUpperCase() === 'TRUE', at: String(r.submittedAt)
+          passed: r.passed === true || String(r.passed).toUpperCase() === 'TRUE', at: String(r.submittedAt),
+          durationSec: Number(r.durationSeconds) || 0, leaves: r.leaveCount === '' || r.leaveCount == null ? null : Number(r.leaveCount)
         });
       });
     const a = assess[k];
@@ -1156,7 +1158,8 @@ function doPost(e) {
         payload.answers,
         payload.durationSeconds,
         payload.attemptId,
-        user
+        user,
+        payload.leaveCount
       );
       if (!result.duplicate) {
         logScore_(user, payload.unitId, 'POSTTEST', 'posttest', result.score, result.maxScore, result.passed);

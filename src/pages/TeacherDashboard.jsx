@@ -132,6 +132,10 @@ export function TeacherDashboard() {
   }, [rows]);
   const classRows = useMemo(() => (selectedClass === 'all' ? rows : rows.filter(r => r.classroom === selectedClass)), [rows, selectedClass]);
   const stats = useMemo(() => groupSummary(classRows), [classRows]);
+  // ทุกครั้งที่ส่งแบบทดสอบ เรียงคนที่ออกจากหน้าแบบทดสอบบ่อยขึ้นก่อน แล้วตามเวลาส่งล่าสุด
+  const quizChecks = useMemo(() => classRows.flatMap(row => QUIZ_UNITS.flatMap(unit =>
+    row.progress[unit.id].quizAttempts.map((a, k) => ({ row, unit, a, n: k + 1 }))
+  )).sort((x, y) => (y.a.leaves ?? -1) - (x.a.leaves ?? -1) || String(y.a.at).localeCompare(String(x.a.at))), [classRows]);
 
   const filteredRows = useMemo(() => {
     const f = STATUS_FILTERS.find(x => x.id === filterStatus) || STATUS_FILTERS[0];
@@ -470,6 +474,34 @@ export function TeacherDashboard() {
           </GlassCard>
 
           <GlassCard className="td-wide td-classbar">{classPicker}</GlassCard>
+
+          <GlassCard className="td-wide">
+            <h3><Icon name="clock" size={18} />ตรวจสอบการทำแบบทดสอบ</h3>
+            <p className="td-note">ทุกครั้งที่นักเรียนส่งแบบทดสอบ: เวลาที่ใช้จับจากเซิร์ฟเวอร์ · จำนวนครั้งที่ออกจากหน้าแบบทดสอบ (ย่อจอ สลับแท็บ หรือสลับแอป) นับจากเครื่องนักเรียน ใช้ประกอบการสังเกต · ครั้งที่ส่งก่อนเริ่มนับขึ้น –</p>
+            {quizChecks.length === 0 ? <p className="td-note">ยังไม่มีการส่งแบบทดสอบ</p> : (
+              <div className="td-table-wrap" style={{ maxHeight: 480, overflowY: 'auto' }}>
+                <table className="td-table">
+                  <thead>
+                    <tr><th className="l">นักเรียน</th><th>ห้อง</th><th>หน่วย</th><th>ครั้งที่</th><th>คะแนน</th><th>เวลาที่ใช้</th><th>ออกจากหน้าแบบทดสอบ</th><th>ส่งเมื่อ</th></tr>
+                  </thead>
+                  <tbody>
+                    {quizChecks.map((c, i) => (
+                      <tr key={i}>
+                        <td className="l"><button type="button" className="td-name" onClick={() => setDetail(c.row)}>{c.row.name}</button></td>
+                        <td>{c.row.classroom} เลขที่ {c.row.no}</td>
+                        <td>{c.unit.no}</td>
+                        <td>{c.n}</td>
+                        <td>{c.a.correct}/{c.a.total}</td>
+                        <td>{c.a.durationSec ? `${Math.floor(c.a.durationSec / 60)} นาที ${c.a.durationSec % 60} วินาที` : '–'}</td>
+                        <td>{c.a.leaves == null ? '–' : c.a.leaves === 0 ? '0' : <Badge tone={c.a.leaves >= 3 ? 'demo' : 'ok'}>{c.a.leaves} ครั้ง</Badge>}</td>
+                        <td>{c.a.at ? thaiDateTime(c.a.at) : '–'}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
+          </GlassCard>
 
           {QUIZ_UNITS.map(u => {
             const bins = quizBins(classRows, u.id);

@@ -37,6 +37,7 @@ function QuizRunner({
   const [starting, setStarting] = useState(false);
   const [left, setLeft] = useState(0); // วินาทีที่เหลือ
   const attemptRef = useRef(null);
+  const leavesRef = useRef(0); // ครั้งที่ออกจากหน้าแบบทดสอบ (ย่อจอ สลับแท็บ หรือสลับแอป)
   const deadlineRef = useRef(0);
   const submitRef = useRef(null);
   const topRef = useRef(null);
@@ -46,6 +47,21 @@ function QuizRunner({
   const toTop = () => setTimeout(() => scrollToEl(topRef.current), 30);
   const loadRules = () => api.quizStatus().then(setRules).catch(() => {});
   useEffect(() => { loadRules(); }, []);
+  useEffect(() => {
+    if (phase !== "run") return;
+    let away = false; // blur กับ hidden มักมาคู่กัน นับครั้งเดียวต่อการออกหนึ่งครั้ง
+    const leave = () => { if (!away) { away = true; leavesRef.current += 1; } };
+    const back = () => { if (document.visibilityState === "visible" && document.hasFocus()) away = false; };
+    const onVis = () => (document.hidden ? leave() : back());
+    window.addEventListener("blur", leave);
+    window.addEventListener("focus", back);
+    document.addEventListener("visibilitychange", onVis);
+    return () => {
+      window.removeEventListener("blur", leave);
+      window.removeEventListener("focus", back);
+      document.removeEventListener("visibilitychange", onVis);
+    };
+  }, [phase]);
   const u = rules?.units?.[unitId];
   const maxTries = rules?.maxAttempts || 0;
   const triesLeft = !u || rules.unlimited ? Infinity : Math.max(0, maxTries - u.used);
@@ -67,6 +83,7 @@ function QuizRunner({
     attemptRef.current = r.attemptId;
     // นับถอยหลังจากเวลาที่เซิร์ฟเวอร์ให้ ไม่อิงนาฬิกาเครื่อง; เซิร์ฟเวอร์ตรวจเวลาซ้ำตอนส่งอยู่แล้ว
     deadlineRef.current = Date.now() + r.timeLimitSec * 1000;
+    leavesRef.current = 0;
     setLeft(r.timeLimitSec);
     setOrder(shuffle(questions).map(q => ({
       ...q,
@@ -91,7 +108,7 @@ function QuizRunner({
     const durationSec = Math.round((Date.now() - startAt) / 1000);
     const attemptId = attemptRef.current;
     try {
-      const r = await api.submitQuiz(unitId, ans, durationSec, attemptId);
+      const r = await api.submitQuiz(unitId, ans, durationSec, attemptId, leavesRef.current);
       const quizRes = {
         correct: r.score,
         total: r.maxScore,

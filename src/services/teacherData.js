@@ -114,7 +114,7 @@ export function demoOverview(today = new Date()) {
           for (let t = 0; t < tries; t++) {
             const correct = Math.min(u.quiz.questions, Math.round((0.35 + keen * 0.55 + t * 0.08 + rnd() * 0.15) * u.quiz.questions));
             const percent = Math.round((correct / u.quiz.questions) * 100);
-            quizAttempts.push({ correct, total: u.quiz.questions, percent, passed: percent >= quizPassPercent(u.id), at: at(10 - t * 2).toISOString() });
+            quizAttempts.push({ correct, total: u.quiz.questions, percent, passed: percent >= quizPassPercent(u.id), at: at(10 - t * 2).toISOString(), durationSec: 240 + Math.floor(rnd() * 900), leaves: Math.floor(rnd() * rnd() * 6) });
           }
         }
         const activityScores = {};

@@ -190,13 +190,14 @@ export const api = {
    * เมื่ออยู่ในโหมด Production: ส่งไปยัง Google Apps Script ให้ตรวจคะแนนที่เซิร์ฟเวอร์
    * เมื่ออยู่ในโหมด Demo: จำลองการตรวจฝั่งไคลเอนต์ด้วยรูปแบบผลลัพธ์เดียวกัน
    */
-  async submitQuiz(unitId, answers, durationSeconds, attemptId) {
+  async submitQuiz(unitId, answers, durationSeconds, attemptId, leaveCount = 0) {
     if (!api.isDemo()) {
       const resp = await api.callGas('quiz/submit', {
         unitId,
         answers,
         durationSeconds,
-        attemptId
+        attemptId,
+        leaveCount
       });
       if (!resp || !resp.success) {
         throw new Error(api.quizError(resp, 'บันทึกคะแนนข้อสอบไม่สำเร็จ'));
