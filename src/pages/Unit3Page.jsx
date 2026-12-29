@@ -1871,104 +1871,6 @@ function Lab31() {
   }, React.createElement("b", null, pct(r.acc))))))))));
 }
 
-// LAB 3.2: นักเรียนฝึกโมเดลบน Teachable Machine จริง แล้วกลับมากรอกผล (เก็บในเบราว์เซอร์นี้)
-const TM_LAB_KEY = 'krunok_u3_tm_lab_v1';
-const TM_LAB_URL = 'https://teachablemachine.withgoogle.com/train/image';
-const TM_BS = ['16', '32', '64', '128', '256', '512'];
-const TM_LR = ['0.0001', '0.001', '0.01', '0.1'];
-const TM_MODEL_RE = /^https:\/\/teachablemachine\.withgoogle\.com\/models\/[\w-]+\/?$/;
-function Lab33() {
-  const [f, setF] = useState(() => {
-    const blank = { c1: '', c2: '', c3: '', imgs: '', ep: '', bs: '16', lr: '0.001', acc: '', ok: '', link: '' };
-    try {
-      return { ...blank, ...(JSON.parse(localStorage.getItem(TM_LAB_KEY) || '{}') || {}) };
-    } catch {
-      return blank;
-    }
-  });
-  useEffect(() => {
-    try {
-      localStorage.setItem(TM_LAB_KEY, JSON.stringify(f));
-    } catch {
-      // ignore storage errors
-    }
-  }, [f]);
-  const set = k => e => setF(s => ({ ...s, [k]: e.target.value }));
-  const setNum = (k, max) => e => {
-    const v = e.target.value.replace(/\D/g, '').slice(0, 4);
-    setF(s => ({ ...s, [k]: v === '' ? '' : String(Math.min(+v, max)) }));
-  };
-  const names = [f.c1, f.c2, f.c3].map(s => s.trim()).filter(Boolean);
-  const classesOk = names.length >= 2 && new Set(names.map(s => s.toLowerCase())).size === names.length;
-  const imgsOk = +f.imgs >= 30;
-  const epOk = +f.ep >= 1;
-  const accOk = f.acc !== '';
-  const okOk = f.ok !== '';
-  const link = f.link.trim();
-  const linkOk = TM_MODEL_RE.test(link);
-  const field = (id, label, input, hint) => (
-    <div className="field" key={id}>
-      <label htmlFor={id}>{label}</label>
-      {input}
-      {hint && <span className="hint">{hint}</span>}
-    </div>
-  );
-  return (
-    <LabShell
-      unitId="unit3"
-      labId="u3-a3"
-      objective="ฝึกโมเดลจำแนกภาพของตัวเองด้วย Teachable Machine ตั้งค่าพารามิเตอร์ อ่านผล Accuracy ทดสอบกับภาพใหม่ และส่งออกโมเดลเป็นลิงก์"
-      steps={[
-        { id: 'cls', text: 'เปิด Teachable Machine สร้าง Image Project แล้วตั้งชื่อ Class อย่างน้อย 2 Class (ชื่อไม่ซ้ำกัน) กรอกชื่อ Class ด้านล่าง', done: classesOk, status: names.length ? `Class: ${names.join(', ')}` : '' },
-        { id: 'img', text: 'เพิ่มภาพด้วย Webcam หรือ Upload ให้แต่ละ Class มีอย่างน้อย 30 ภาพ หลายมุม หลายพื้นหลัง', done: imgsOk, status: f.imgs ? `Class ละ ${f.imgs} ภาพ` : '' },
-        { id: 'train', text: 'เปิด Advanced ตั้งค่า Epochs, Batch Size, Learning Rate แล้วกด Train Model กรอกค่าที่ใช้', done: epOk, status: epOk ? `Epochs ${f.ep} · Batch Size ${f.bs} · Learning Rate ${f.lr}` : '' },
-        { id: 'acc', text: 'กด Under the hood อ่านค่า Accuracy ของชุดทดสอบ (test) แล้วกรอกเป็นเปอร์เซ็นต์', done: accOk, status: accOk ? `Accuracy ${f.acc}%` : '' },
-        { id: 'try', text: 'ทดสอบใน Preview ด้วยภาพใหม่ที่ไม่ได้ใช้ฝึก 10 ภาพ นับว่าโมเดลทายถูกกี่ภาพ', done: okOk, status: okOk ? `ทายถูก ${f.ok}/10 ภาพ` : '' },
-        { id: 'exp', text: 'กด Export Model เลือก Upload my model แล้ววางลิงก์โมเดล (Shareable link)', done: linkOk, status: link && !linkOk ? 'ลิงก์ต้องขึ้นต้นด้วย https://teachablemachine.withgoogle.com/models/' : '' }
-      ]}
-      reflection="เปรียบเทียบ Accuracy ใน Under the hood กับผลทดสอบภาพใหม่ 10 ภาพ ต่างกันหรือไม่ เพราะอะไร และถ้าจะทำให้โมเดลดีขึ้น จะเพิ่มหรือเปลี่ยนภาพฝึกอย่างไร"
-      question={{
-        q: 'โมเดลได้ Accuracy 100% ใน Under the hood แต่เมื่อทดสอบที่บ้านด้วยกล้องคนละตัว พื้นหลังต่างจากตอนฝึก กลับทายผิดบ่อย สาเหตุที่เป็นไปได้มากที่สุดคืออะไร',
-        options: [
-          { id: 'a', text: 'Epochs น้อยเกินไป ต้องเพิ่มเป็น 1,000 รอบ' },
-          { id: 'b', text: 'ภาพฝึกไม่หลากหลาย โมเดลจำพื้นหลังและแสงตอนฝึก แทนที่จะเรียนรู้ลักษณะของวัตถุ' },
-          { id: 'c', text: 'Teachable Machine ใช้ได้กับกล้องตัวที่ฝึกเท่านั้น' },
-          { id: 'd', text: 'ต้องเปลี่ยนชื่อ Class เป็นภาษาอังกฤษ' }
-        ],
-        answer: 'b',
-        explain: 'ชุดทดสอบใน Under the hood แบ่งมาจากภาพชุดเดียวกับที่ฝึก จึงมีพื้นหลังและแสงแบบเดียวกัน แก้ได้ด้วยการเก็บภาพหลายพื้นหลัง หลายแสง หลายมุม ให้ทุก Class',
-        hint: 'ภาพทดสอบใน Under the hood มาจากไหน และต่างจากภาพที่บ้านอย่างไร'
-      }}
-    >
-      <div className="q-card">
-        <div className="act-head">
-          <strong>บันทึกผลการฝึกโมเดล</strong>
-          <a className="btn btn-sm" href={TM_LAB_URL} target="_blank" rel="noopener noreferrer">
-            <Icon name="external" size={14} /> เปิด Teachable Machine
-          </a>
-        </div>
-        <p className="hint">ทำตามใบความรู้ 3.2 หัวข้อ 3.2.3 ในแท็บใหม่ แล้วกลับมากรอกผลที่นี่ ข้อมูลบันทึกไว้ในเบราว์เซอร์นี้</p>
-        <div className="feat-pick">
-          {field('tm-c1', 'ชื่อ Class 1', <input id="tm-c1" className="input" maxLength={40} value={f.c1} onChange={set('c1')} />)}
-          {field('tm-c2', 'ชื่อ Class 2', <input id="tm-c2" className="input" maxLength={40} value={f.c2} onChange={set('c2')} />)}
-          {field('tm-c3', 'ชื่อ Class 3 (ถ้ามี)', <input id="tm-c3" className="input" maxLength={40} value={f.c3} onChange={set('c3')} />)}
-          {field('tm-imgs', 'จำนวนภาพต่อ Class (นับ Class ที่น้อยที่สุด)', <input id="tm-imgs" className="input mono num" inputMode="numeric" value={f.imgs} onChange={setNum('imgs', 9999)} />)}
-          {field('tm-ep', 'Epochs', <input id="tm-ep" className="input mono num" inputMode="numeric" value={f.ep} onChange={setNum('ep', 9999)} />)}
-          {field('tm-bs', 'Batch Size', <select id="tm-bs" className="input" value={f.bs} onChange={set('bs')}>{TM_BS.map(v => <option key={v} value={v}>{v}</option>)}</select>)}
-          {field('tm-lr', 'Learning Rate', <select id="tm-lr" className="input" value={f.lr} onChange={set('lr')}>{TM_LR.map(v => <option key={v} value={v}>{v}</option>)}</select>)}
-          {field('tm-acc', 'Accuracy ชุดทดสอบ (%)', <input id="tm-acc" className="input mono num" inputMode="numeric" value={f.acc} onChange={setNum('acc', 100)} />)}
-          {field('tm-ok', 'ภาพใหม่ที่ทายถูก (จาก 10)', <input id="tm-ok" className="input mono num" inputMode="numeric" value={f.ok} onChange={setNum('ok', 10)} />)}
-        </div>
-        {field('tm-link', 'ลิงก์โมเดล (Shareable link)', <input id="tm-link" className="input mono" type="url" maxLength={200} placeholder="https://teachablemachine.withgoogle.com/models/..." value={f.link} onChange={set('link')} />)}
-        {linkOk && (
-          <a className="hint" href={link} target="_blank" rel="noopener noreferrer">
-            <Icon name="external" size={12} /> เปิดโมเดลของฉัน
-          </a>
-        )}
-      </div>
-    </LabShell>
-  );
-}
 function Lab34() {
   const [seen, setSeen] = useState({});
   const [thMoved, setThMoved] = useState(false);
@@ -2237,7 +2139,6 @@ function Lab36() {
 
 const U3_LABS = {
   "u3-a1": Lab31,
-  "u3-a3": Lab33,
   "u3-a4": Lab34,
   "u3-a5": Lab35,
   "u3-a6": Lab36
@@ -2250,8 +2151,10 @@ const U3_LESSON_OF = { 'u3-item-l1': 'u3-l1', 'u3-item-l2': 'u3-l2', 'u3-item-l3
 // เปิดให้นักเรียนทีละหัวข้อ: ขั้นที่ไม่อยู่ในชุดนี้ขึ้น "เร็วๆ นี้" ครูยังเปิดดูได้ทุกขั้น (null = เปิดทั้งหน่วย)
 const U3_OPEN_STEPS = new Set(['u3-step-t31', 'u3-step-w31', 'u3-step-quiz']);
 // ใบงานกิจกรรม: นับเป็นกิจกรรมของหน่วยเมื่อเปิดใบงานหรือติ๊ก
-const U3_WORK_OF = { 'u3-item-w1': 'u3-w1' };
-const U3_LAB_OF = { 'u3-item-a1': 'u3-a1', 'u3-item-a3': 'u3-a3', 'u3-item-a4': 'u3-a4', 'u3-item-a5': 'u3-a5', 'u3-item-a6': 'u3-a6' };
+// LAB ที่เป็นใบงานแยกหน้า: นับเมื่อเปิดหรือติ๊กเหมือนใบงานกิจกรรม
+const U3_LAB_PAGE = { 'u3-a3': 'unit3/lab-3-2.html' };
+const U3_WORK_OF = { 'u3-item-w1': 'u3-w1', 'u3-item-a3': 'u3-a3' };
+const U3_LAB_OF = { 'u3-item-a1': 'u3-a1', 'u3-item-a4': 'u3-a4', 'u3-item-a5': 'u3-a5', 'u3-item-a6': 'u3-a6' };
 const U3_SHEETS = [
   { no: 1, sec: 't31', title: 'แนวคิดการเรียนรู้ของเครื่อง', desc: 'ความหมายและประเภทของ ML คุณลักษณะและป้ายกำกับ การแบ่งข้อมูล 3 ชุด กระบวนการฝึกและประเมินโมเดล Underfitting และ Overfitting', pills: ['Supervised Learning', 'Training / Validation / Testing', 'Accuracy'], labs: ['u3-a1'], work: { itemId: 'u3-item-w1', href: 'unit3/activity-3-1.html', title: 'กิจกรรมที่ 3.1 นักออกแบบ AI', desc: 'แยกงานที่ควรใช้ Machine Learning ออกแบบชุดข้อมูลของตนเอง และอ่านผลการฝึกเพื่อเลือกโมเดล ใช้ความรู้จากใบความรู้ 3.1' } },
   { no: 2, sec: 't32', title: 'การจำแนกประเภทภาพ (Image Classification)', desc: 'แนวคิดและประเภทของการจำแนกภาพ เตรียมชุดข้อมูลภาพ ฝึกโมเดลด้วย Teachable Machine และ Python กับ YOLO', pills: ['Teachable Machine', 'YOLO', 'Confusion Matrix'], labs: ['u3-a3'] },
@@ -2403,6 +2306,20 @@ function Unit3Page() {
   const labItem = labId => {
     const it = U3_ITEMS[labId];
     const best = up.activityScores?.[labId];
+    const page = U3_LAB_PAGE[labId];
+    if (page) {
+      const itemId = `u3-item-${labId.slice(3)}`;
+      return {
+        id: itemId,
+        title: `${it.tag} ${it.title}`,
+        subtext: `${it.en} · งานเดี่ยว · ส่ง PDF ใน Google Classroom`,
+        actions: (
+          <a href={sheetUrl(page)} target="_blank" rel="noopener noreferrer" className="curr-btn-solid amber" onClick={() => markChecked(itemId)}>
+            <Icon name="external" size={14} /> เปิด LAB
+          </a>
+        )
+      };
+    }
     return {
       id: `u3-item-${labId.slice(3)}`,
       lab: true,
@@ -2449,7 +2366,7 @@ function Unit3Page() {
       tone: 'orange',
       kicker: 'ลงมือทำ',
       title: sh.labs.length > 1 ? `LAB ${sh.labs.map(id => U3_ITEMS[id].tag.slice(4)).join(' และ ')}` : `${U3_ITEMS[sh.labs[0]].tag} ${U3_ITEMS[sh.labs[0]].title}`,
-      desc: `ทดลองในหน้าเว็บตามใบความรู้ 3.${sh.no} ผลจะบันทึกเมื่อทำ LAB เสร็จ`,
+      desc: sh.labs.every(id => U3_LAB_PAGE[id]) ? `ทำตามใบความรู้ 3.${sh.no} บันทึกผลในใบงาน แล้วดาวน์โหลด PDF ส่งใน Google Classroom` : `ทดลองในหน้าเว็บตามใบความรู้ 3.${sh.no} ผลจะบันทึกเมื่อทำ LAB เสร็จ`,
       items: sh.labs.map(labItem)
     });
   });

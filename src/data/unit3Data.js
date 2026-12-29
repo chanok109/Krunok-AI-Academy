@@ -240,9 +240,9 @@ const U3_ITEMS = {
     no: 3,
     tag: "LAB 3.2",
     title: "Image Classifier",
-    en: "ฝึกโมเดลจำแนกภาพด้วย Teachable Machine",
-    mins: 30,
-    tip: "เก็บภาพหลายมุม หลายพื้นหลัง หลายแสง ให้ทุก Class แล้วทดสอบด้วยภาพใหม่ที่ไม่ได้ใช้ฝึก"
+    en: "สร้างระบบจำแนกรูปภาพ 3 Class ด้วย Teachable Machine",
+    mins: 50,
+    tip: "จับภาพหน้าจอเก็บไว้ทุก Step ตั้งแต่เก็บข้อมูลจนถึงหน้า Under the hood แล้วแนบในใบงานเพื่อดาวน์โหลด PDF"
   },
   "u3-l3": {
     kind: "lesson",

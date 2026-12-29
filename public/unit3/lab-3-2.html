@@ -1,0 +1,424 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>KruNok LAB 3.2 Image Classifier</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Prompt:wght@500;600;700&family=Sarabun:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* ใบงานห้องปฏิบัติการ: สารบัญซ้าย ใบงานขวา แคบกว่า 1080px สารบัญเป็นแถบบน */
+:root{--bg:#F4F7FB;--paper:#fff;--ink:#17263C;--soft:#4A5A72;--line:#D5DDE8;--blue:#2454A4;--blue-d:#1B4183;--tint:#EAF0F9;
+ --orange:#B4530A;--red:#B3261E;--green:#1F7A3D;
+ --f-head:'Prompt','Sarabun','Noto Sans Thai','Leelawadee UI',system-ui,sans-serif;
+ --f-body:'Sarabun','Noto Sans Thai','Leelawadee UI',system-ui,sans-serif;
+ --f-code:'JetBrains Mono','Cascadia Mono',Consolas,monospace;color-scheme:light}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{scroll-behavior:smooth;scroll-padding-top:92px;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.65 var(--f-body)}
+h1,h2,h3,h4{font-family:var(--f-head);margin:0;line-height:1.35;text-wrap:balance}
+p,ol,ul{margin:0}ol,ul{padding-left:1.4em}li+li{margin-top:4px}
+a{color:var(--blue)}
+code{font-family:var(--f-code);font-size:.86em;background:var(--tint);padding:1px 5px;border-radius:4px;overflow-wrap:anywhere}
+kbd{font-family:var(--f-code);font-size:.86em;border:1px solid #AAB7C9;border-bottom-width:2px;border-radius:4px;padding:0 6px;background:#fff}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.page{max-width:1160px;margin:0 auto;padding:0 max(16px,env(safe-area-inset-right,0px)) 40px max(16px,env(safe-area-inset-left,0px))}
+.top{padding:22px 0 18px}
+.top h1{font-size:clamp(22px,3vw,29px);font-weight:700}
+.top p{margin-top:4px}.top .meta{font-weight:600;color:var(--soft)}
+/* สารบัญ */
+.toc{position:sticky;top:0;z-index:5;background:var(--paper);border:1px solid var(--line);border-width:1px 0;margin:0 -16px;padding:env(safe-area-inset-top,0px) 8px 0}
+.toc ol{list-style:none;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+.toc li{margin:0}
+.toc .st{display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;min-height:58px;padding:6px 4px;text-align:center;text-decoration:none;color:var(--ink);font:600 14px/1.3 var(--f-head);border-bottom:3px solid transparent}
+.toc .st small{font:400 13px/1.3 var(--f-body);color:var(--soft)}
+.toc .st[aria-current=true]{color:var(--blue);border-color:var(--blue)}
+.toc .sub,.toc .all{display:none}
+@media (min-width:1080px){
+ html{scroll-padding-top:20px}
+ .cols{display:grid;grid-template-columns:232px minmax(0,1fr);gap:28px;align-items:start}
+ .toc{top:20px;margin:0;border-width:1px;border-radius:10px;padding:12px;max-height:calc(100vh - 40px);overflow:auto}
+ .toc ol{display:block}
+ .toc .st{flex-direction:row;justify-content:space-between;gap:8px;height:auto;min-height:44px;padding:6px 10px;text-align:left;font-size:15.5px;border-bottom:0;border-radius:6px}
+ .toc .st:hover,.toc .sub a:hover{background:var(--bg)}
+ .toc .st[aria-current=true]{background:var(--tint)}
+ .toc .sub{display:block;margin:0 0 6px}
+ .toc .sub a{display:block;padding:4px 10px 4px 22px;color:var(--soft);text-decoration:none;font-size:15px;line-height:1.45;border-radius:6px}
+ .toc .all{display:block;border-top:1px solid var(--line);margin-top:8px;padding:10px 10px 2px;font-size:15px;color:var(--soft)}
+}
+.bar{height:6px;border-radius:3px;background:#DDE5F0;margin-top:6px;overflow:hidden}.bar i{display:block;height:100%;width:0;background:var(--blue)}
+/* ใบงาน */
+.stage{padding-top:22px}
+@media (min-width:1080px){.stage:first-child{padding-top:0}}
+.stage>h2{font-size:23px;font-weight:700}
+.stage>.lead{color:var(--soft);margin:2px 0 12px}
+.sheet{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:18px}
+.sheet+.sheet{margin-top:14px}
+.sheet>h3{font-size:19px;font-weight:600;margin-bottom:12px}
+.row{padding-top:14px;margin-top:14px;border-top:1px solid var(--line)}
+h3+.row,.row:first-child{padding-top:0;margin-top:0;border-top:0}
+.row>h4{font-size:15.5px;font-weight:600;color:var(--blue);margin-bottom:6px}
+.row>div>*+*{margin-top:12px}
+.two{display:grid;gap:14px}.two>*{min-width:0;margin-top:0!important}
+@media (min-width:700px){
+ .sheet{padding:20px 22px}
+ .row{display:grid;grid-template-columns:112px minmax(0,1fr);gap:18px}.row>h4{margin:1px 0 0}
+ .two{grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+}
+.fld{display:block;font-weight:600;font-size:16px;line-height:1.5}
+.fld small{display:block;font-weight:400;font-size:15px;color:var(--soft)}
+input:not([type=checkbox],[type=file]),textarea{display:block;width:100%;min-height:46px;margin-top:5px;padding:9px 12px;font:400 17px/1.5 var(--f-body);color:var(--ink);background:#fff;border:1px solid #8293AB;border-radius:6px}
+textarea{min-height:92px;resize:vertical;field-sizing:content}
+input::placeholder{color:#6A7A91}
+input:focus,textarea:focus{outline:3px solid #A9C1EA;outline-offset:0;border-color:var(--blue)}
+.num{max-width:240px}
+.who{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.who>*{margin-top:0!important}.who>:first-child{grid-column:1/-1}
+@media (min-width:700px){.who{grid-template-columns:2fr 1fr 1fr}.who>:first-child{grid-column:auto}}
+.hsv{width:100%;max-width:520px;border-collapse:collapse;table-layout:fixed}
+.hsv th{font:600 16px/1.4 var(--f-body);text-align:left;padding:0 0 4px}.hsv thead th+th{text-align:center;padding-left:8px;font-family:var(--f-code)}
+.hsv th:first-child{width:30%}.hsv td{padding:4px 0 4px 8px}.hsv td input{margin:0;padding:9px 4px;text-align:center}
+.note{font-size:16px;background:var(--bg);border-radius:6px;padding:10px 14px}
+.hint{border:1px solid var(--line);border-radius:6px}
+.hint summary{cursor:pointer;min-height:46px;padding:9px 14px;font-weight:600;color:var(--blue)}
+.hint>:not(summary){padding:0 14px 12px}
+.hint.flat{border:0}.hint.flat summary,.hint.flat>div{padding-left:0;padding-right:0}
+.tone{border:1px solid var(--line);border-top:4px solid var(--c);border-radius:8px;padding:12px 14px}.tone>*+*{margin-top:12px}
+.tag{display:flex;align-items:center;gap:8px;font:600 16.5px/1.4 var(--f-head);color:var(--c)}
+.tag::before{content:"";width:14px;height:14px;border-radius:3px;background:var(--c)}
+h3 .tag{display:inline-flex;margin-left:8px;font-size:15.5px;white-space:nowrap}
+/* ปุ่มและช่องแนบภาพ */
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:8px 16px;font:600 16px/1.35 var(--f-head);color:var(--blue);background:#fff;border:1px solid var(--blue);border-radius:6px;cursor:pointer;text-decoration:none;text-align:center}
+.btn:hover{background:var(--tint)}.btn.main{background:var(--blue);color:#fff}.btn.main:hover{background:var(--blue-d)}.btn:disabled{opacity:.6;cursor:default}
+.btn.del{color:var(--red);border-color:#D9A5A1}.btn.del:hover{background:#FCF1F0}
+label.btn{position:relative}
+label.btn:focus-within{outline:3px solid var(--blue);outline-offset:2px}
+.acts{display:flex;flex-wrap:wrap;gap:10px}
+.slot{border:1px dashed #8293AB;border-radius:8px;padding:12px;background:#FBFCFE}
+.slot.has{border-style:solid;border-color:var(--line);background:#fff}
+.slot>p{font-weight:600;font-size:16px;margin-bottom:8px;line-height:1.5}
+.slot img{display:block;width:100%;max-width:260px;height:150px;object-fit:contain;object-position:left center;margin-bottom:8px}
+.slot .nm{display:block;font-size:15px;color:var(--soft);overflow-wrap:anywhere;margin-bottom:8px}
+.err,.slot>.err{color:var(--red);font-size:15.5px;margin:8px 0 0}.slot>.err:empty{display:none}
+/* โค้ดตั้งต้น */
+.code{border:1px solid #22344F;border-radius:8px;overflow:hidden}
+.code .cap{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;padding:8px 10px 8px 14px;background:#22344F;color:#fff}
+.code .cap b{flex:1 1 200px;font:600 14.5px/1.4 var(--f-code);overflow-wrap:anywhere}
+.code .btn{min-height:44px;border-color:#fff}.code .btn.ghost{background:transparent;color:#fff}
+.code .btn:focus-visible{outline-color:#FFC98A}
+.code pre{margin:0;padding:14px;max-width:100%;overflow-x:auto;background:#17263C;color:#E8EEF7;font:400 14.5px/1.65 var(--f-code)}
+.kw{color:#F2A7C3}.fn{color:#8FD3F5}.str{color:#B8E6A0}.nu{color:#FFC98A}.cm{color:#B4C3D8}
+/* ส่งงาน */
+.checks{display:grid;gap:2px}
+.checks label{display:flex;gap:12px;align-items:flex-start;min-height:44px;padding:8px 0;cursor:pointer}
+.checks input{flex:none;width:22px;height:22px;margin:3px 0 0;accent-color:var(--blue)}
+.ok{color:var(--green);font-weight:600}
+.miss{list-style:none;padding:0;display:flex;flex-wrap:wrap;gap:8px}.miss li{margin:0}
+.miss a{display:inline-flex;align-items:center;min-height:44px;padding:6px 12px;border:1px solid var(--line);border-radius:6px;background:#fff;font-size:15.5px}
+.sum-box{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;font:400 15.5px/1.65 var(--f-body)}
+.score{width:100%;border-collapse:collapse;font-size:16px}
+.score th{text-align:left;font-family:var(--f-head);font-weight:600;padding:12px 0 4px}
+.score td{padding:7px 0;border-top:1px solid var(--line);vertical-align:top}.score td:last-child{width:44px;text-align:right;font-weight:600}
+.files{display:grid;gap:14px}.files li{margin:0}.files b{display:block}.files .btn{margin-top:8px}
+footer{border-top:1px solid var(--line);margin-top:28px;padding-top:14px;font-size:15px;color:var(--soft)}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+/* ตกแต่ง */
+.page{padding-top:18px}
+.top{position:relative;overflow:hidden;display:flex;gap:28px;align-items:center;justify-content:space-between;background:#fff;border:1px solid var(--line);border-radius:14px;padding:20px 24px 26px;margin-bottom:20px}
+.top::after{content:"";position:absolute;inset:auto 0 0;height:7px;background:linear-gradient(90deg,#E5352B,#F0A01E,#E6D72A,#45B649,#2BB5C9,#2F5FD0,#8A3FC4,#D9379A,#E5352B)}
+.top h1 span{display:block;color:var(--blue)}.top h1{font-size:clamp(22px,2.7vw,30px)}
+.trio{display:none}
+@media (min-width:760px){.trio{display:flex;gap:14px;flex:none}.trio figure{margin:0;text-align:center}.trio img{display:block;width:112px;height:112px;object-fit:cover;border-radius:10px;border:1px solid var(--line)}.trio figcaption{font-size:15px;line-height:1.3;margin-top:5px;color:var(--soft)}}
+.dl{display:grid;gap:10px}
+@media (min-width:700px){.dl{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.dl a{position:relative;display:flex;align-items:center;gap:12px;padding:10px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink);text-decoration:none;transition:border-color .15s,background .15s}
+.dl a:hover{border-color:var(--blue);background:var(--tint)}
+.dl img{flex:none;width:84px;height:63px;object-fit:cover;border-radius:6px}.dl span:not(.vh){flex:1;min-width:0}
+.dl b{display:block;font:600 16px/1.3 var(--f-head);color:var(--blue);overflow-wrap:anywhere}.dl small{display:block;font-size:15px;line-height:1.35;color:var(--soft)}
+.dl .ic{flex:none;width:22px;height:22px;color:var(--blue)}
+@media (min-width:700px){.dl a{flex-direction:column;align-items:stretch;gap:8px}.dl img{width:100%;height:104px}.dl .ic{position:absolute;right:10px;bottom:12px}.dl span:not(.vh){padding-right:26px}}
+.row>h4{display:flex;gap:7px;align-items:flex-start}.row>h4 .ic{flex:none;width:19px;height:19px;margin-top:1px}
+@media (min-width:700px){.row{grid-template-columns:136px minmax(0,1fr);gap:16px}}
+.stage>h2{display:flex;align-items:center;gap:10px}
+.stage>h2 i,.toc .st i{flex:none;display:grid;place-items:center;border-radius:50%;font-style:normal;font-family:var(--f-head);font-weight:600}
+.stage>h2 i{width:36px;height:36px;font-size:18px;background:var(--blue);color:#fff}.stage>.lead{margin-left:46px}
+.toc .st i{display:none}
+@media (min-width:1080px){.toc .st i{display:grid;width:26px;height:26px;font-size:14px;background:var(--tint);color:var(--blue)}.toc .st span{flex:1}.toc .st[aria-current=true] i{background:var(--blue);color:#fff}.toc .sub a{padding-left:44px}}
+.toc .st.done small{color:var(--green);font-weight:600}.toc .st.done i,.toc .st.done[aria-current=true] i{background:var(--green);color:#fff}
+.no{display:inline-block;margin-right:6px;padding:1px 11px;border-radius:7px;background:var(--tint);color:var(--blue)}
+.sheet{box-shadow:0 1px 3px rgba(23,38,60,.05)}
+.tone{background:color-mix(in srgb,var(--c) 4%,#fff)}
+.bar i{border-radius:3px}
+@media (max-width:699px){.top{padding:16px 16px 22px;margin-bottom:14px}.stage>.lead{margin-left:0}}
+/* สีประจำช่วง */
+#p1,.toc [href="#p1"]{--k:#B4530A;--kt:#FDF0E4;--kl:#F0CFAE}
+#plan,.toc [href="#plan"]{--k:#2454A4;--kt:#E6EEFA;--kl:#C3D4EF}
+#p2,.toc [href="#p2"],.toc .sub{--k:#6A3DB0;--kt:#F0EAFA;--kl:#D8C9F0}
+#p3,.toc [href="#p3"]{--k:#0B6F80;--kt:#E0F3F5;--kl:#B4DDE3}
+#send,.toc [href="#send"]{--k:#A8246A;--kt:#FBE8F1;--kl:#EFC3D8}
+.stage{--blue:var(--k);--tint:var(--kt);--line:var(--kl)}
+.btn.main{background:#2454A4;border-color:#2454A4}.btn.main:hover{background:#1B4183}
+.stage>h2{background:var(--k);color:#fff;border-radius:12px 12px 0 0;padding:12px 18px 0}
+.stage>h2 i{background:#fff;color:var(--k)}
+.stage>.lead{background:var(--k);color:#fff;border-radius:0 0 12px 12px;margin:0 0 14px;padding:2px 18px 13px 64px}
+.sheet>h3{background:var(--kt);border-bottom:1px solid var(--kl);border-radius:9px 9px 0 0;margin:-18px -18px 16px;padding:12px 18px}
+.no{background:var(--k);color:#fff}
+.note{background:var(--kt)}
+#plan .sheet,#p1 .sheet:has(>.row),#p2 .sheet:has(>.row){padding:0;overflow:hidden}
+#p1 .sheet:has(>.row)>h3,#p2 .sheet:has(>.row)>h3{margin:0}
+#plan .row,#p2 .row,#p1 .row{margin:0;padding:0}
+#plan .row>h4,#p2 .row>h4,#p1 .row>h4{margin:0;padding:10px 18px;background:color-mix(in srgb,var(--kt) 55%,#fff)}
+#plan .row>div,#p2 .row>div,#p1 .row>div{padding:12px 18px 18px;min-width:0}
+.toc .st[aria-current=true]{color:var(--k);border-color:var(--k);background:var(--kt)}
+@media (min-width:700px){
+ .sheet>h3{margin:-20px -22px 18px;padding:13px 22px}
+ #plan .row,#p2 .row,#p1 .row{grid-template-columns:158px minmax(0,1fr);gap:0}
+ #plan .row>h4,#p2 .row>h4,#p1 .row>h4{padding:18px 12px 18px 18px;border-right:1px solid var(--kl)}
+ #plan .row>div,#p2 .row>div,#p1 .row>div{padding:17px 22px 20px}
+}
+@media (min-width:1080px){
+ .toc .st i{background:var(--kt);color:var(--k)}.toc .st[aria-current=true] i{background:var(--k)}
+ .toc .sub a:hover{background:var(--kt);color:var(--k)}
+}
+@media (max-width:699px){.stage>.lead{padding-left:18px;padding-top:4px}}
+
+/* LAB 3.2 */
+.top::after{background:linear-gradient(90deg,#2454A4,#B4530A,#6A3DB0,#0B6F80,#1F7A3D,#A8246A)}
+.toc ol{grid-template-columns:repeat(6,minmax(0,1fr))}
+.toc .st{padding:6px 2px;font-size:13px}
+html{scroll-padding-top:104px}
+@media (min-width:1080px){html{scroll-padding-top:20px}.toc .st{padding:6px 10px;font-size:15.5px}}
+#p4,.toc [href="#p4"]{--k:#1F7A3D;--kt:#E5F4EA;--kl:#BFE0CA}
+select{display:block;width:100%;min-height:46px;margin-top:5px;padding:9px 12px;font:400 17px/1.5 var(--f-body);color:var(--ink);background:#fff;border:1px solid #8293AB;border-radius:6px}
+.split3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.split3>*{margin-top:0!important}
+.slots{display:grid;gap:12px}
+@media (min-width:700px){.slots.c2{grid-template-columns:repeat(2,minmax(0,1fr))}.slots.c3{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width:699px){.split3{grid-template-columns:minmax(0,1fr)}}
+.slots>.slot{margin-top:0!important}
+.ev{display:grid;gap:12px}@media (min-width:860px){.ev{grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);align-items:start}}
+.ev>*{margin-top:0!important}
+.cn{color:var(--k)}
+.tm{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.top .art{display:none}
+:is(#p3,#p4) .sheet:has(>.row){padding:0;overflow:hidden}:is(#p3,#p4) .sheet:has(>.row)>h3{margin:0}
+:is(#p3,#p4) .row{margin:0;padding:0}
+:is(#p3,#p4) .row>h4{margin:0;padding:10px 18px;background:color-mix(in srgb,var(--kt) 55%,#fff)}
+:is(#p3,#p4) .row>div{padding:12px 18px 18px;min-width:0}
+@media (min-width:700px){:is(#p3,#p4) .row{grid-template-columns:158px minmax(0,1fr);gap:0}:is(#p3,#p4) .row>h4{padding:18px 12px 18px 18px;border-right:1px solid var(--kl)}:is(#p3,#p4) .row>div{padding:17px 22px 20px}}
+@media (min-width:760px){.top .art{display:block;flex:none;width:280px;height:auto;border-radius:10px;border:1px solid var(--line)}}
+</style>
+</head>
+<body>
+<div class="page">
+<header class="top"><div class="tt">
+ <h1>LAB 3.2 <span>Image Classifier ด้วย Teachable Machine</span></h1>
+ <p>ใช้ Teachable Machine สร้างระบบจำแนกรูปภาพในเรื่องที่นักเรียนสนใจ จำนวน 3 Class บันทึกผลการฝึกสอนโมเดล และประเมินผล</p>
+ <p class="meta">งานเดี่ยว · ใช้ความรู้จากใบความรู้ 3.2 หัวข้อ 3.2.3 · ส่ง PDF ใน Google Classroom</p></div>
+ <img class="art" src="ml/tm-6-preview.jpg" width="1200" height="675" alt="หน้าจอ Teachable Machine ขณะทดสอบโมเดลใน Preview">
+</header>
+<div class="cols">
+<nav class="toc" aria-label="ขั้นตอน LAB">
+ <ol>
+  <li><a class="st" href="#plan"><i>1</i><span>เตรียมก่อนเริ่ม</span><small data-n="plan"></small></a></li>
+  <li><a class="st" href="#p1"><i>2</i><span>เก็บและเตรียมข้อมูล</span><small data-n="p1"></small></a><div class="sub"><a href="#st1">Step 1 Collect Data</a><a href="#st2">Step 2 Data Preparation</a></div></li>
+  <li><a class="st" href="#p2"><i>3</i><span>ฝึกและทดสอบโมเดล</span><small data-n="p2"></small></a><div class="sub"><a href="#st3">Step 3 Train Model</a><a href="#st4">Step 4 ทดสอบโมเดล</a></div></li>
+  <li><a class="st" href="#p3"><i>4</i><span>ประเมินผลโมเดล</span><small data-n="p3"></small></a><div class="sub"><a href="#st5">Step 5 Evaluate Model</a></div></li>
+  <li><a class="st" href="#p4"><i>5</i><span>ส่งลิงก์และภาพทดสอบ</span><small data-n="p4"></small></a></li>
+  <li><a class="st" href="#send"><i>6</i><span>ตรวจและส่งงาน</span><small data-n="send"></small></a></li>
+ </ol>
+ <div class="all"><span id="count"></span><div class="bar"><i id="fill"></i></div></div>
+</nav>
+<main>
+<section id="plan" class="stage">
+ <h2><i>1</i>เตรียมก่อนเริ่ม</h2>
+ <p class="lead">กรอกชื่อ และเลือกเรื่องที่จะให้ AI จำแนก</p>
+ <div class="sheet">
+  <div class="row"><h4><svg class="ic" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>ข้อมูลนักเรียน</h4><div><div class="who"><label class="fld">ชื่อ-สกุล<input id="name" data-f autocomplete="off"></label><label class="fld">ห้อง<input id="room" data-f autocomplete="off" placeholder="เช่น 5/1"></label><label class="fld">เลขที่<input id="no1" data-f inputmode="numeric" autocomplete="off"></label></div>
+   <p id="saveMsg" role="status">สิ่งที่กรอกและภาพที่แนบเก็บไว้ในเบราว์เซอร์เครื่องนี้เท่านั้น ครูจะไม่เห็นจนกว่านักเรียนจะส่งไฟล์ PDF</p></div></div>
+  <div class="row"><h4><svg class="ic" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8Z"/><circle cx="7.5" cy="7.5" r="1.5"/></svg>ระบบของฉัน</h4><div><label class="fld">ระบบจำแนกรูปภาพเรื่องที่สนใจ<input id="topic" data-f autocomplete="off" placeholder="เช่น แยกประเภทขยะ แยกพันธุ์แมว แยกชนิดใบไม้"></label>
+   <div class="fld">ชื่อ Class ทั้ง 3 Class<div class="split3" style="margin-top:5px"><input id="c1" data-f autocomplete="off" aria-label="ชื่อ Class 1" placeholder="Class 1"><input id="c2" data-f autocomplete="off" aria-label="ชื่อ Class 2" placeholder="Class 2"><input id="c3" data-f autocomplete="off" aria-label="ชื่อ Class 3" placeholder="Class 3"></div></div></div></div>
+  <div class="row"><h4><svg class="ic" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5Z"/><path d="M4 19.5V21h16"/></svg>สิ่งที่ต้องใช้</h4><div><p>เปิด Teachable Machine ในแท็บใหม่ แล้วทำตามขั้นตอนใน<b>ใบความรู้ 3.2 หัวข้อ 3.2.3</b> ระหว่างทำให้<b>จับภาพหน้าจอ</b> (Windows กด <kbd>Win</kbd>+<kbd>Shift</kbd>+<kbd>S</kbd>) เก็บไว้แนบในแต่ละ Step</p>
+   <div class="tm"><a class="btn main" href="https://teachablemachine.withgoogle.com/train/image" target="_blank" rel="noopener">เปิด Teachable Machine</a></div>
+   <p><b>งานเดี่ยว:</b> ปรึกษาเพื่อนได้ แต่นักเรียนแต่ละคนต้องฝึกโมเดลและอธิบายผลด้วยตนเอง ภาพบุคคลต้องเป็นภาพของตนเองหรือได้รับความยินยอมแล้ว</p></div></div>
+ </div>
+</section>
+
+<section id="p1" class="stage">
+ <h2><i>2</i>เก็บและเตรียมข้อมูล</h2>
+ <p class="lead">Step 1 และ Step 2</p>
+ <div class="sheet" id="st1"><h3><span class="no">Step 1</span> การเก็บรวบรวมข้อมูล (Collect Data)</h3>
+  <div class="row"><h4><svg class="ic" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>อธิบาย</h4><div><label class="fld">นักเรียนเก็บภาพจากที่ใด ด้วยวิธีใด ได้ภาพ Class ละกี่ภาพ<small>เช่น ถ่ายด้วย Webcam หรือโทรศัพท์ ดาวน์โหลดจากเว็บที่อนุญาตให้ใช้ ถ่ายหลายมุม หลายแสง หลายพื้นหลัง</small><textarea id="d1" data-f></textarea></label></div></div>
+  <div class="row"><h4><svg class="ic" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-4-4L5 21"/></svg>แนบหลักฐาน</h4><div><div class="slot" id="s-col" data-img="col"><p id="l-col">ภาพหลักฐานการเก็บรวบรวมข้อมูล 1 ภาพ</p><img alt="ภาพที่แนบ" hidden><span class="nm" hidden></span><div class="acts"><label class="btn"><input class="vh" type="file" accept="image/*" aria-describedby="l-col"><span>เลือกภาพ</span></label><button type="button" class="btn del" hidden>ลบภาพ</button></div><p class="err" role="alert"></p></div></div></div>
+ </div>
+ <div class="sheet" id="st2"><h3><span class="no">Step 2</span> จัดเตรียมข้อมูล (Data Preparation)</h3>
+  <div class="row"><h4><svg class="ic" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>อธิบาย</h4><div><label class="fld">นักเรียนจัดเตรียมข้อมูลอย่างไร<small>เช่น แยกโฟลเดอร์ตาม Class คัดภาพที่เบลอหรือไม่เกี่ยวข้องออก ทำให้แต่ละ Class มีจำนวนภาพใกล้เคียงกัน</small><textarea id="d2" data-f></textarea></label></div></div>
+  <div class="row"><h4><svg class="ic" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-4-4L5 21"/></svg>แนบภาพ</h4><div><div class="slots"><div class="slot" id="s-fold" data-img="fold"><p id="l-fold">ภาพตัวอย่างโฟลเดอร์รูปภาพ</p><img alt="ภาพที่แนบ" hidden><span class="nm" hidden></span><div class="acts"><label class="btn"><input class="vh" type="file" accept="image/*" aria-describedby="l-fold"><span>เลือกภาพ</span></label><button type="button" class="btn del" hidden>ลบภาพ</button></div><p class="err" role="alert"></p></div></div><div class="slots c3"><div class="slot" id="s-x1" data-img="x1"><p id="l-x1">ภาพตัวอย่าง Class 1 <span class="cn" data-cn="1"></span></p><img alt="ภาพที่แนบ" hidden><span class="nm" hidden></span><div class="acts"><label class="btn"><input class="vh" type="file" accept="image/*" aria-describedby="l-x1"><span>เลือกภาพ</span></label><button type="button" class="btn del" hidden>ลบภาพ</button></div><p class="err" role="alert"></p></div><div class="slot" id="s-x2" data-img="x2"><p id="l-x2">ภาพตัวอย่าง Class 2 <span class="cn" data-cn="2"></span></p><img alt="ภาพที่แนบ" hidden><span class="nm" hidden></span><div class="acts"><label class="btn"><input class="vh" type="file" accept="image/*" aria-describedby="l-x2"><span>เลือกภาพ</span></label><button type="button" class="btn del" hidden>ลบภาพ</button></div><p class="err" role="alert"></p></div><div class="slot" id="s-x3" data-img="x3"><p id="l-x3">ภาพตัวอย่าง Class 3 <span class="cn" data-cn="3"></span></p><img alt="ภาพที่แนบ" hidden><span class="nm" hidden></span><div class="acts"><label class="btn"><input class="vh" type="file" accept="image/*" aria-describedby="l-x3"><span>เลือกภาพ</span></label><button type="button" class="btn del" hidden>ลบภาพ</button></div><p class="err" role="alert"></p></div></div></div></div>
+ </div>
+</section>
+
+<section id="p2" class="stage">
+ <h2><i>3</i>ฝึกและทดสอบโมเดล</h2>
+ <p class="lead">Step 3 และ Step 4</p>
+ <div class="sheet" id="st3"><h3><span class="no">Step 3</span> ฝึกโมเดล (Train Model)</h3>
+  <div class="row"><h4><svg class="ic" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-4-4L5 21"/></svg>แนบภาพ</h4><div><div class="slot" id="s-train" data-img="train"><p id="l-train">ภาพหน้าเทรนโมเดล</p><img alt="ภาพที่แนบ" hidden><span class="nm" hidden></span><div class="acts"><label class="btn"><input class="vh" type="file" accept="image/*" aria-describedby="l-train"><span>เลือกภาพ</span></label><button type="button" class="btn del" hidden>ลบภาพ</button></div><p class="err" role="alert"></p></div></div></div>
+ </div>
+ <div class="sheet" id="st4"><h3><span class="no">Step 4</span> ทดสอบโมเดล</h3>
+  <div class="row"><h4><svg class="ic" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-4-4L5 21"/></svg>แนบภาพ</h4><div><p>ภาพหน้าจอ Preview ขณะทดสอบภาพใหม่ของแต่ละ Class</p><div class="slots c3"><div class="slot" id="s-t1" data-img="t1"><p id="l-t1">ภาพทดสอบ Class 1 <span class="cn" data-cn="1"></span></p><img alt="ภาพที่แนบ" hidden><span class="nm" hidden></span><div class="acts"><label class="btn"><input class="vh" type="file" accept="image/*" aria-describedby="l-t1"><span>เลือกภาพ</span></label><button type="button" class="btn del" hidden>ลบภาพ</button></div><p class="err" role="alert"></p></div><div class="slot" id="s-t2" data-img="t2"><p id="l-t2">ภาพทดสอบ Class 2 <span class="cn" data-cn="2"></span></p><img alt="ภาพที่แนบ" hidden><span class="nm" hidden></span><div class="acts"><label class="btn"><input class="vh" type="file" accept="image/*" aria-describedby="l-t2"><span>เลือกภาพ</span></label><button type="button" class="btn del" hidden>ลบภาพ</button></div><p class="err" role="alert"></p></div><div class="slot" id="s-t3" data-img="t3"><p id="l-t3">ภาพทดสอบ Class 3 <span class="cn" data-cn="3"></span></p><img alt="ภาพที่แนบ" hidden><span class="nm" hidden></span><div class="acts"><label class="btn"><input class="vh" type="file" accept="image/*" aria-describedby="l-t3"><span>เลือกภาพ</span></label><button type="button" class="btn del" hidden>ลบภาพ</button></div><p class="err" role="alert"></p></div></div></div></div>
+ </div>
+</section>
+
+<section id="p3" class="stage">
+ <h2><i>4</i>ประเมินผลโมเดล</h2>
+ <p class="lead">Step 5 กด Advanced แล้วกด Under the hood</p>
+ <div class="sheet" id="st5"><h3><span class="no">Step 5</span> ประเมินผลโมเดล (Evaluate Model)</h3>
+  <div class="row"><h4><svg class="ic" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-4-4L5 21"/></svg>Accuracy per class</h4><div><div class="ev"><div class="slot" id="s-apc" data-img="apc"><p id="l-apc">ภาพ Accuracy per class</p><img alt="ภาพที่แนบ" hidden><span class="nm" hidden></span><div class="acts"><label class="btn"><input class="vh" type="file" accept="image/*" aria-describedby="l-apc"><span>เลือกภาพ</span></label><button type="button" class="btn del" hidden>ลบภาพ</button></div><p class="err" role="alert"></p></div><label class="fld">อธิบายผล<small>Class ใดแม่นยำที่สุดและน้อยที่สุด เพราะอะไร</small><textarea id="eapc" data-f></textarea></label></div></div></div><div class="row"><h4><svg class="ic" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-4-4L5 21"/></svg>Confusion Matrix</h4><div><div class="ev"><div class="slot" id="s-cm" data-img="cm"><p id="l-cm">ภาพ Confusion Matrix</p><img alt="ภาพที่แนบ" hidden><span class="nm" hidden></span><div class="acts"><label class="btn"><input class="vh" type="file" accept="image/*" aria-describedby="l-cm"><span>เลือกภาพ</span></label><button type="button" class="btn del" hidden>ลบภาพ</button></div><p class="err" role="alert"></p></div><label class="fld">อธิบายผล<small>โมเดลสับสน Class ใดกับ Class ใด กี่ภาพ</small><textarea id="ecm" data-f></textarea></label></div></div></div><div class="row"><h4><svg class="ic" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-4-4L5 21"/></svg>Accuracy per epoch</h4><div><div class="ev"><div class="slot" id="s-ape" data-img="ape"><p id="l-ape">ภาพ Accuracy per epoch</p><img alt="ภาพที่แนบ" hidden><span class="nm" hidden></span><div class="acts"><label class="btn"><input class="vh" type="file" accept="image/*" aria-describedby="l-ape"><span>เลือกภาพ</span></label><button type="button" class="btn del" hidden>ลบภาพ</button></div><p class="err" role="alert"></p></div><label class="fld">อธิบายผล<small>Accuracy ของชุดฝึกกับชุดทดสอบเปลี่ยนไปอย่างไร</small><textarea id="eape" data-f></textarea></label></div></div></div><div class="row"><h4><svg class="ic" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-4-4L5 21"/></svg>Loss per epoch</h4><div><div class="ev"><div class="slot" id="s-lpe" data-img="lpe"><p id="l-lpe">ภาพ Loss per epoch</p><img alt="ภาพที่แนบ" hidden><span class="nm" hidden></span><div class="acts"><label class="btn"><input class="vh" type="file" accept="image/*" aria-describedby="l-lpe"><span>เลือกภาพ</span></label><button type="button" class="btn del" hidden>ลบภาพ</button></div><p class="err" role="alert"></p></div><label class="fld">อธิบายผล<small>Loss ลดลงหรือไม่ มีสัญญาณ Overfitting หรือไม่</small><textarea id="elpe" data-f></textarea></label></div></div></div>
+ </div>
+</section>
+
+<section id="p4" class="stage">
+ <h2><i>5</i>ส่งลิงก์และภาพทดสอบ</h2>
+ <p class="lead">Export Model แล้วส่งลิงก์ พร้อมภาพที่ใช้ทดสอบ</p>
+ <div class="sheet">
+  <div class="row"><h4><svg class="ic" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg>ส่งลิงก์โมเดล</h4><div><label class="fld">ลิงก์โมเดล<small>กด Export Model เลือก Upload my model แล้วคัดลอก Your shareable link</small><input id="link" data-f type="url" autocomplete="off" placeholder="https://teachablemachine.withgoogle.com/models/..."></label><p class="err" id="linkErr" role="alert"></p></div></div>
+  <div class="row"><h4><svg class="ic" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-4-4L5 21"/></svg>ส่งภาพตัวอย่างทดสอบ</h4><div><p>ไฟล์ภาพที่นักเรียนใช้ทดสอบโมเดล ไม่ใช่ภาพที่ใช้ฝึก</p><div class="slots c3"><div class="slot" id="s-s1" data-img="s1"><p id="l-s1">ภาพ Class 1 <span class="cn" data-cn="1"></span></p><img alt="ภาพที่แนบ" hidden><span class="nm" hidden></span><div class="acts"><label class="btn"><input class="vh" type="file" accept="image/*" aria-describedby="l-s1"><span>เลือกภาพ</span></label><button type="button" class="btn del" hidden>ลบภาพ</button></div><p class="err" role="alert"></p></div><div class="slot" id="s-s2" data-img="s2"><p id="l-s2">ภาพ Class 2 <span class="cn" data-cn="2"></span></p><img alt="ภาพที่แนบ" hidden><span class="nm" hidden></span><div class="acts"><label class="btn"><input class="vh" type="file" accept="image/*" aria-describedby="l-s2"><span>เลือกภาพ</span></label><button type="button" class="btn del" hidden>ลบภาพ</button></div><p class="err" role="alert"></p></div><div class="slot" id="s-s3" data-img="s3"><p id="l-s3">ภาพ Class 3 <span class="cn" data-cn="3"></span></p><img alt="ภาพที่แนบ" hidden><span class="nm" hidden></span><div class="acts"><label class="btn"><input class="vh" type="file" accept="image/*" aria-describedby="l-s3"><span>เลือกภาพ</span></label><button type="button" class="btn del" hidden>ลบภาพ</button></div><p class="err" role="alert"></p></div></div></div></div>
+ </div>
+</section>
+
+<section id="send" class="stage">
+ <h2><i>6</i>ตรวจและส่งงาน</h2>
+ <p class="lead">ตรวจให้ครบ ดาวน์โหลด PDF แล้วส่งใน Google Classroom</p>
+ <div class="sheet"><h3>ตรวจก่อนส่ง <span id="ckN"></span></h3>
+  <div class="checks"><label><input type="checkbox" id="k0" data-chk><span>ฝึกโมเดล 3 Class ใน Teachable Machine และทดสอบแล้ว</span></label><label><input type="checkbox" id="k1" data-chk><span>แนบภาพครบทุกช่อง (16 ภาพ) และอธิบายครบทุกช่อง</span></label><label><input type="checkbox" id="k2" data-chk><span>วางลิงก์โมเดลแล้ว และเปิดลิงก์ได้</span></label><label><input type="checkbox" id="k3" data-chk><span>ภาพบุคคลเป็นภาพของตนเองหรือได้รับความยินยอมแล้ว</span></label><label><input type="checkbox" id="k4" data-chk><span>ดาวน์โหลดไฟล์ PDF และตั้งชื่อไฟล์ถูกต้องแล้ว</span></label></div>
+  <p class="ok" id="finish" role="status" hidden>ตรวจครบแล้ว พร้อมส่งงาน</p>
+  <div class="row" style="display:block"><p><b id="imgN"></b> <span id="ansN"></span></p><div id="missBox" style="margin-top:8px"><p style="margin-bottom:6px">ภาพที่ยังขาด กดชื่อเพื่อไปที่ช่องแนบ</p><ul class="miss" id="miss"></ul></div></div>
+ </div>
+ <div class="sheet"><h3>บันทึกผลการดำเนินงาน</h3>
+  <p style="margin-bottom:12px">ระบบรวมคำอธิบายและภาพให้ กรอกครบแล้วดาวน์โหลดเป็นไฟล์ PDF</p>
+  <div class="acts"><button type="button" class="btn main" id="pdfBtn">ดาวน์โหลด PDF</button><button type="button" class="btn" id="sumCopy">คัดลอกบันทึก</button></div>
+  <p id="pdfMsg" role="status" style="margin:8px 0"></p>
+  <details class="hint"><summary>ดูบันทึกที่รวมไว้</summary><pre class="sum-box" id="sum"></pre></details>
+ </div>
+ <div class="sheet"><h3>ไฟล์ที่ต้องส่งใน Google Classroom</h3>
+  <ol class="files">
+   <li><b>PDF บันทึกผลการดำเนินงาน</b><code data-pfile="lab3-2.pdf"></code><br><button type="button" class="btn" data-copy="" data-pfile-btn="lab3-2.pdf">คัดลอกชื่อไฟล์ PDF</button></li>
+  </ol>
+  <p style="margin-top:12px">แนบไฟล์ PDF แล้วกดส่งงาน (Turn in)</p>
+ </div>
+</section>
+</main></div>
+<footer><p>ว32281 ปัญญาประดิษฐ์เบื้องต้น · ม.5 · หน่วยที่ 3</p><p>KruNok AI Academy · ครูผู้สอน นางมนัสชนก ตามวงค์ (Kru Nok) · โรงเรียนวิทยาศาสตร์จุฬาภรณราชวิทยาลัย เชียงราย</p></footer>
+</div>
+<script>(function(){'use strict';
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const KEY='krunok-lab-32';let st={};try{st=JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch(e){st={}}
+const fields=$$('[data-f]');let curPdf='lab3-2.pdf';
+function save(){try{localStorage.setItem(KEY,JSON.stringify(st));return true}catch(e){return false}}
+fields.forEach(f=>{if(st[f.id]!=null)f.value=st[f.id];f.addEventListener('input',()=>{st[f.id]=f.value;if(!save()){const m=$('#saveMsg');m.textContent='เบราว์เซอร์เก็บคำตอบไม่ได้ ให้ดาวน์โหลด PDF หรือคัดลอกบันทึกไว้ก่อนปิดหน้านี้';m.className='err'}paint()})});
+const IMG={col:'ภาพหลักฐานการเก็บรวบรวมข้อมูล 1 ภาพ',fold:'ภาพตัวอย่างโฟลเดอร์รูปภาพ',x1:'ภาพตัวอย่าง Class 1 ',x2:'ภาพตัวอย่าง Class 2 ',x3:'ภาพตัวอย่าง Class 3 ',train:'ภาพหน้าเทรนโมเดล',t1:'ภาพทดสอบ Class 1 ',t2:'ภาพทดสอบ Class 2 ',t3:'ภาพทดสอบ Class 3 ',apc:'ภาพ Accuracy per class',cm:'ภาพ Confusion Matrix',ape:'ภาพ Accuracy per epoch',lpe:'ภาพ Loss per epoch',s1:'ภาพ Class 1 ',s2:'ภาพ Class 2 ',s3:'ภาพ Class 3 '},IM={},PIC={};
+/* ภาพ 16 ภาพเกินพื้นที่ localStorage จึงเก็บใน IndexedDB แยกจากคำตอบ */
+const db=new Promise(ok=>{try{const r=indexedDB.open('krunok-lab-32',1);r.onupgradeneeded=()=>r.result.createObjectStore('img');r.onsuccess=()=>ok(r.result);r.onerror=()=>ok(null)}catch(e){ok(null)}});
+const tx=(mode,fn)=>db.then(d=>d?new Promise((ok,no)=>{const t=d.transaction('img',mode),s=t.objectStore('img'),r=fn(s);t.oncomplete=()=>ok(r&&r.result);t.onerror=t.onabort=()=>no(t.error)}):Promise.reject(new Error('no db')));
+function shrink(file){return new Promise((ok,no)=>{const u=URL.createObjectURL(file),i=new Image();i.onload=()=>{const sc=Math.min(1,1400/Math.max(i.naturalWidth,i.naturalHeight)),c=document.createElement('canvas');c.width=Math.round(i.naturalWidth*sc);c.height=Math.round(i.naturalHeight*sc);const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(i,0,0,c.width,c.height);URL.revokeObjectURL(u);ok(c.toDataURL('image/jpeg',.85))};i.onerror=()=>{URL.revokeObjectURL(u);no()};i.src=u})}
+function showImg(k){const p=PIC[k],l=$('#s-'+k),im=l.querySelector('img'),nm=l.querySelector('.nm');im.hidden=nm.hidden=l.querySelector('.del').hidden=!p;l.classList.toggle('has',!!p);l.querySelector('label span').textContent=p?'เปลี่ยนภาพ':'เลือกภาพ';
+ if(p){im.src=p.data;nm.textContent='แนบแล้ว: '+(p.name||'');const o=new Image();o.src=p.data;IM[k]=o}else{im.removeAttribute('src');delete IM[k]}}
+Object.keys(IMG).forEach(k=>{const l=$('#s-'+k),inp=l.querySelector('input'),er=l.querySelector('.err');
+ inp.addEventListener('change',async()=>{const fl=inp.files[0];inp.value='';if(!fl)return;er.textContent='';let d;try{d=await shrink(fl)}catch(e){er.textContent='เปิดไฟล์ภาพนี้ไม่ได้ ลองใช้ไฟล์ .jpg หรือ .png';return}
+  const p={data:d,name:fl.name};try{await tx('readwrite',s=>s.put(p,k));PIC[k]=p}catch(e){er.textContent='เบราว์เซอร์เก็บภาพไม่ได้ ภาพนี้จะหายเมื่อปิดหน้า ให้ดาวน์โหลด PDF ก่อนปิด';PIC[k]=p}showImg(k);paint()});
+ l.querySelector('.del').addEventListener('click',async()=>{try{await tx('readwrite',s=>s.delete(k))}catch(e){}delete PIC[k];er.textContent='';showImg(k);paint();inp.focus()})});
+const v=id=>{const e=document.getElementById(id);return e?(e.value||'').trim():''};
+const cn=n=>v('c'+n);
+const LINK_RE=/^https:\/\/teachablemachine\.withgoogle\.com\/models\/[\w-]+\/?$/;
+const mark=id=>{const n=$('[data-n='+id+']'),[x,y]=n.textContent.split('/');n.closest('.st').classList.toggle('done',x===y)};
+function paint(){
+ $$('[data-cn]').forEach(e=>{const t=cn(e.dataset.cn);e.textContent=t?'('+t+')':''});
+ const lk=v('link');$('#linkErr').textContent=lk&&!LINK_RE.test(lk)?'ลิงก์ต้องขึ้นต้นด้วย https://teachablemachine.withgoogle.com/models/':'';
+ const miss=Object.keys(IMG).filter(k=>!PIC[k]),all=Object.keys(IMG).length,ni=all-miss.length;
+ const room=v('room').replace(/\D/g,'').replace(/^(\d)(\d)$/,'$10$2')||'ห้อง',a=(v('no1')||'เลขที่').padStart(2,'0'),pre=`${room}_${a}`;
+ $$('[data-pfile]').forEach(e=>e.textContent=pre+'_'+e.dataset.pfile);$$('[data-pfile-btn]').forEach(e=>e.dataset.copy=pre+'_'+e.dataset.pfileBtn);
+ const lab=k=>IMG[k].replace(/Class (\d)/,(m,n)=>m+(cn(n)?' ('+cn(n)+')':''));
+ const s=[`LAB 3.2 Image Classifier ด้วย Teachable Machine`,`ชื่อ ${v('name')||'-'} ห้อง ม.${v('room')||'-'} เลขที่ ${v('no1')||'-'}`,`ระบบจำแนกรูปภาพเรื่อง: ${v('topic')||'-'}`,`Class: ${[1,2,3].map(n=>cn(n)||'-').join(', ')}`,'',
+  `Step 1 การเก็บรวบรวมข้อมูล (Collect Data): ${v('d1')||'-'}`,`Step 2 จัดเตรียมข้อมูล (Data Preparation): ${v('d2')||'-'}`,`Step 5 ประเมินผลโมเดล (Evaluate Model)`,`Accuracy per class: ${v('eapc')||'-'}`,`Confusion Matrix: ${v('ecm')||'-'}`,`Accuracy per epoch: ${v('eape')||'-'}`,`Loss per epoch: ${v('elpe')||'-'}`,'',`ลิงก์โมเดล: ${lk||'-'}`,`ภาพที่แนบ ${ni}/${all}: `+Object.keys(IMG).map(k=>lab(k)+(PIC[k]?' ✓':' -')).join(', ')].join('\n');
+ $('#sum').textContent=s;
+ curPdf=pre+'_lab3-2.pdf';
+ const ans=fields.filter(f=>f.value.trim()).length,done=ans+ni,tot=fields.length+all;$('#count').textContent=`กรอกแล้ว ${done} จาก ${tot} รายการ`;$('#fill').style.width=(done/tot*100)+'%';
+ ['plan','p1','p2','p3','p4'].forEach(id=>{const f=$$('#'+id+' [data-f]'),g=$$('#'+id+' .slot');$('[data-n='+id+']').textContent=f.filter(x=>x.value.trim()).length+g.filter(x=>PIC[x.dataset.img]).length+'/'+(f.length+g.length);mark(id)});
+ $('#imgN').textContent=`แนบแล้ว ${ni} จาก ${all} ภาพ`;$('#ansN').textContent=`· กรอกแล้ว ${ans} จาก ${fields.length} ช่อง`;
+ $('#missBox').hidden=!miss.length;$('#miss').innerHTML=miss.map(k=>`<li><a href="#s-${k}">${lab(k).replace(/</g,'&lt;')}</a></li>`).join('');
+}
+paint();
+Promise.all(Object.keys(IMG).map(k=>tx('readonly',s=>s.get(k)).then(p=>{if(p&&p.data)PIC[k]=p}).catch(()=>{}))).then(()=>{Object.keys(IMG).forEach(showImg);paint()});
+const oldCopy=t=>{const e=document.createElement('textarea');e.value=t;e.style.position='fixed';document.body.appendChild(e);e.select();const ok=document.execCommand('copy');e.remove();return ok};
+async function copyText(t,b){const lab=b.dataset.lab||(b.dataset.lab=b.textContent);let ok=true;try{await navigator.clipboard.writeText(t)}catch(e){ok=oldCopy(t);b.focus()}b.textContent=ok?'คัดลอกแล้ว':'คัดลอกไม่ได้';setTimeout(()=>b.textContent=lab,1800)}
+document.addEventListener('click',e=>{const c=e.target.closest('[data-copy]');if(c)copyText(c.dataset.copy,c)});
+$('#sumCopy').addEventListener('click',e=>copyText($('#sum').textContent,e.currentTarget));
+$('#sumCopy').addEventListener('click',e=>copyText($('#sum').textContent,e.currentTarget));
+
+/* PDF: text drawn on A4 canvases so Thai renders correctly, then wrapped as JPEG pages */
+const PW=1240,PH=1754,MX=96,SC=1.5;
+function wrap(c,t,max){const seg=window.Intl&&Intl.Segmenter?[...new Intl.Segmenter('th',{granularity:'word'}).segment(t)].map(x=>x.segment):[...t];const out=[];let l='';
+ for(const w of seg){if(c.measureText(l+w).width>max&&l){out.push(l.trimEnd());l=w.trimStart()}else l+=w;
+  while(c.measureText(l).width>max){let k=l.length-1;while(k>1&&c.measureText(l.slice(0,k)).width>max)k--;out.push(l.slice(0,k));l=l.slice(k)}}
+ out.push(l);return out}
+function pages(){
+ const fam='Sarabun,"Noto Sans Thai","Leelawadee UI",sans-serif',cs=[],B=PH-110,NAVY='#1E1B5A';let c,y;
+ const rr=(x,yy,w,h,r,fill,line)=>{c.beginPath();c.moveTo(x+r,yy);c.arcTo(x+w,yy,x+w,yy+h,r);c.arcTo(x+w,yy+h,x,yy+h,r);c.arcTo(x,yy+h,x,yy,r);c.arcTo(x,yy,x+w,yy,r);c.closePath();if(fill){c.fillStyle=fill;c.fill()}if(line){c.strokeStyle=line;c.lineWidth=2;c.stroke()}};
+ const T=(t,x,yy,sz,col,w,al)=>{c.font=(w||400)+' '+sz+'px '+fam;c.fillStyle=col;c.textAlign=al||'left';c.fillText(t,x,yy);c.textAlign='left'};
+ const fit=(t,max,sz,w)=>{c.font=(w||400)+' '+sz+'px '+fam;if(c.measureText(t).width<=max)return t;while(t.length>1&&c.measureText(t+'…').width>max)t=t.slice(0,-1);return t+'…'};
+ const robot=(x,yy,s)=>{c.save();c.translate(x,yy);c.scale(s,s);c.strokeStyle='#C9BBFF';c.lineWidth=4;c.beginPath();c.moveTo(50,4);c.lineTo(50,22);c.stroke();c.fillStyle='#57E3F5';c.beginPath();c.arc(50,6,7,0,6.3);c.fill();rr(8,22,84,60,24,'#3D34A5','#C9BBFF');rr(20,34,60,36,16,'#0B1026');c.fillStyle='#57E3F5';[37,63].forEach(q=>{c.beginPath();c.ellipse(q,51,7,9,0,0,6.3);c.fill()});rr(26,86,48,22,10,'#3D34A5','#C9BBFF');c.restore()};
+ const next=()=>{const k=document.createElement('canvas');k.width=PW*SC;k.height=PH*SC;c=k.getContext('2d');c.scale(SC,SC);c.textBaseline='top';c.fillStyle='#fff';c.fillRect(0,0,PW,PH);cs.push(k);
+  if(cs.length===1){const g=c.createLinearGradient(0,0,PW,0);g.addColorStop(0,NAVY);g.addColorStop(1,'#2F6F9E');c.fillStyle=g;c.fillRect(0,0,PW,300);T('KruNok AI Academy · ว32281 ปัญญาประดิษฐ์เบื้องต้น · ม.5',MX,48,24,'#CDEFFA',500);T('LAB 3.2',MX,86,58,'#FFFFFF',700);T('Image Classifier ด้วย Teachable Machine',MX,164,44,'#FFE1A3',700);T('บันทึกผลการดำเนินงาน หน่วยที่ 3 พื้นฐานการเรียนรู้ของเครื่อง',MX,232,26,'#FFFFFF',400);robot(PW-MX-132,78,1.4);y=334}
+  else{c.fillStyle=NAVY;c.fillRect(0,0,PW,16);y=70}};next();
+ const need=h=>{if(y+h>B)next()};
+ const sec=(t,col)=>{need(150);rr(MX,y,PW-MX*2,62,14,col);T(t,MX+22,y+14,31,NAVY,700);y+=80};
+ const field=(lab,val)=>{c.font='400 28px '+fam;const ls=wrap(c,val||'-',PW-MX*2-44);need(120);T(lab,MX+4,y,25,'#4A4596',700);y+=38;let i=0;while(i<ls.length){let n=Math.floor((B-y-28)/44);if(n<1){next();n=Math.floor((B-y-28)/44)}const part=ls.slice(i,i+n),h=part.length*44+26;rr(MX,y,PW-MX*2,h,12,'#FBFAF5','#E8E3D0');part.forEach((l,q)=>T(l,MX+22,y+13+q*44,28,'#1A1A2E'));y+=h+18;i+=n}};
+ const tile=(x,w,lab,val,col)=>{rr(x,y,w,108,14,col);T(lab,x+18,y+14,23,'#4A4596',600);c.font='700 40px '+fam;let fs=40;while(fs>22&&c.measureText(val).width>w-36){fs-=2;c.font='700 '+fs+'px '+fam}T(fit(val,w-36,fs,700),x+18,y+48+(40-fs)/2,fs,NAVY,700)};
+ const G=16,W1=220,FW=PW-MX*2;tile(MX,W1,'ห้อง',v('room')?'ม.'+v('room'):'-','#EAF7FC');tile(MX+W1+G,W1,'เลขที่',v('no1')||'-','#FFF4D9');tile(MX+(W1+G)*2,FW-(W1+G)*2,'ชื่อ-สกุล',v('name')||'-','#EFEBFF');y+=134;
+ const lab=k=>IMG[k].replace(/Class (\d)/,(m,n)=>m+(cn(n)?' ('+cn(n)+')':''));
+ // ภาพเรียงแถวละ n ช่อง ความสูงตามจำนวนช่อง
+ const pics=(keys,h)=>{const n=keys.length,cw=(FW-24*(n-1))/n,H=h||(n===1?560:n===2?360:280);need(H+50);
+  keys.forEach((k,i)=>{const x=MX+i*(cw+24),im=IM[k];rr(x,y,cw,H,12,'#F4F2FB','#E0DCEF');
+   if(im&&im.complete&&im.naturalWidth){const sc=Math.min((cw-16)/im.naturalWidth,(H-16)/im.naturalHeight),w=im.naturalWidth*sc,hh=im.naturalHeight*sc;c.drawImage(im,x+(cw-w)/2,y+(H-hh)/2,w,hh)}
+   else T('ยังไม่ได้แนบภาพ',x+cw/2,y+H/2-12,22,'#9A96B8',400,'center');
+   T(fit(lab(k),cw-8,21,600),x+cw/2,y+H+8,21,'#4A4596',600,'center')});y+=H+56};
+ const sub=t=>{need(60);T(t,MX+4,y,27,NAVY,700);y+=46};
+ sec('ระบบจำแนกรูปภาพของฉัน','#CFE0F7');field('เรื่องที่สนใจ',v('topic'));
+ {const W3=(FW-G*2)/3;need(130);[1,2,3].forEach(n=>tile(MX+(W3+G)*(n-1),W3,'Class '+n,cn(n)||'-',['#EAF7FC','#FFF4D9','#EFEBFF'][n-1]));y+=134}
+ sec('Step 1  การเก็บรวบรวมข้อมูล (Collect Data)','#FBDDBF');field('คำอธิบาย',v('d1'));pics(['col']);
+ sec('Step 2  จัดเตรียมข้อมูล (Data Preparation)','#E2D6F5');field('คำอธิบาย',v('d2'));pics(['fold']);pics(['x1','x2','x3']);
+ sec('Step 3  ฝึกโมเดล (Train Model)','#C9E8EC');pics(['train']);
+ sec('Step 4  ทดสอบโมเดล','#C9E8EC');pics(['t1','t2','t3']);
+ sec('Step 5  ประเมินผลโมเดล (Evaluate Model)','#C9EBD4');
+ [['apc','Accuracy per class'],['cm','Confusion Matrix'],['ape','Accuracy per epoch'],['lpe','Loss per epoch']].forEach(([k,t])=>{need(520);sub(t);pics([k],380);field('อธิบายผล',v('e'+k))});
+ sec('ส่งลิงก์โมเดล','#FBD0DE');field('ลิงก์โมเดล',v('link'));
+ sec('ส่งภาพตัวอย่างทดสอบ','#FBD0DE');pics(['s1','s2','s3']);
+ cs.forEach((k,i)=>{c=k.getContext('2d');c.strokeStyle='#D9D6E8';c.lineWidth=2;c.beginPath();c.moveTo(MX,PH-82);c.lineTo(PW-MX,PH-82);c.stroke();T('โรงเรียนวิทยาศาสตร์จุฬาภรณราชวิทยาลัย เชียงราย',MX,PH-66,21,'#6B6888');T('หน้า '+(i+1)+' / '+cs.length,PW-MX,PH-66,21,'#6B6888',400,'right')});
+ return cs}
+function pdfBytes(cs){const te=new TextEncoder(),parts=[],off=[];let len=0;const put=b=>{const u=typeof b==='string'?te.encode(b):b;parts.push(u);len+=u.length};
+ const n=3+cs.length*3,kids=cs.map((_,i)=>(3+i*3)+' 0 R').join(' ');put('%PDF-1.4\n');
+ const obj=(id,fn)=>{off[id]=len;put(id+' 0 obj\n');fn();put('\nendobj\n')};
+ obj(1,()=>put('<</Type/Catalog/Pages 2 0 R>>'));obj(2,()=>put(`<</Type/Pages/Count ${cs.length}/Kids[${kids}]>>`));
+ cs.forEach((k,i)=>{const p=3+i*3,im=p+1,ct=p+2,b=atob(k.toDataURL('image/jpeg',.9).split(',')[1]),u=new Uint8Array(b.length);for(let q=0;q<b.length;q++)u[q]=b.charCodeAt(q);
+  obj(p,()=>put(`<</Type/Page/Parent 2 0 R/MediaBox[0 0 595.28 841.89]/Resources<</XObject<</I ${im} 0 R>>>>/Contents ${ct} 0 R>>`));
+  obj(im,()=>{put(`<</Type/XObject/Subtype/Image/Width ${PW*SC}/Height ${PH*SC}/ColorSpace/DeviceRGB/BitsPerComponent 8/Filter/DCTDecode/Length ${u.length}>>\nstream\n`);put(u);put('\nendstream')});
+  const s='q 595.28 0 0 841.89 0 0 cm /I Do Q';obj(ct,()=>put(`<</Length ${s.length}>>\nstream\n${s}\nendstream`))});
+ const x=len;let t=`xref\n0 ${n}\n0000000000 65535 f \n`;for(let i=1;i<n;i++)t+=String(off[i]).padStart(10,'0')+' 00000 n \n';put(t+`trailer\n<</Size ${n}/Root 1 0 R>>\nstartxref\n${x}\n%%EOF\n`);
+ const o=new Uint8Array(len);let a=0;parts.forEach(u=>{o.set(u,a);a+=u.length});return o}
+const pb=$('#pdfBtn'),pm=$('#pdfMsg');
+async function getDl(){try{return window.claude&&claude.use?await claude.use('downloads'):null}catch(e){return null}}
+pb.addEventListener('click',async()=>{pb.disabled=true;pm.textContent='กำลังสร้างไฟล์ PDF';pm.className='';
+ try{const dl=await getDl();if(!dl){try{await Promise.race([Promise.all([document.fonts.load('400 30px Sarabun','ก'),document.fonts.load('700 34px Sarabun','ก')]),new Promise(r=>setTimeout(r,3000))])}catch(e){}const u=URL.createObjectURL(new Blob([pdfBytes(pages())],{type:'application/pdf'}));const a=document.createElement('a');a.href=u;a.download=curPdf;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);pm.textContent='ดาวน์โหลดแล้ว ตรวจในโฟลเดอร์ Downloads';pm.className='ok';return}
+  try{await Promise.race([Promise.all([document.fonts.load('400 30px Sarabun','ก'),document.fonts.load('700 34px Sarabun','ก')]),new Promise(r=>setTimeout(r,3000))])}catch(e){}
+  const bytes=pdfBytes(pages());await dl.save({filename:curPdf,data:new Blob([bytes],{type:'application/pdf'})});pm.textContent='ส่งไฟล์ให้เบราว์เซอร์ดาวน์โหลดแล้ว';pm.className='ok'}
+ catch(e){const c=e&&e.code;pm.textContent=c==='declined'?'ยกเลิกการดาวน์โหลดแล้ว':c==='rate_limited'?'รอสักครู่แล้วกดอีกครั้ง':'ดาวน์โหลดไม่สำเร็จ ให้กดคัดลอกบันทึกแทน';pm.className='err'}
+ finally{pb.disabled=false}});
+const CK='krunok-lab-32-check';let ck={};try{ck=JSON.parse(localStorage.getItem(CK)||'{}')||{}}catch(e){ck={}}
+$$('[data-chk]').forEach(b=>{b.checked=!!ck[b.id];b.addEventListener('change',()=>{ck[b.id]=b.checked;try{localStorage.setItem(CK,JSON.stringify(ck))}catch(e){}chk()})});
+function chk(){const a=$$('[data-chk]'),c=a.filter(x=>x.checked).length;$('#ckN').textContent=$('[data-n=send]').textContent=c+'/'+a.length;mark('send');$('#finish').hidden=c!==a.length}chk();
+function spy(){const y=innerHeight*.35,S=$$('.stage'),end=innerHeight+scrollY>=document.documentElement.scrollHeight-2,c=end?S[S.length-1]:S.filter(x=>x.getBoundingClientRect().top<=y).pop()||S[0];$$('.toc .st').forEach(l=>l.setAttribute('aria-current',l.getAttribute('href')==='#'+c.id))}
+addEventListener('scroll',spy,{passive:true});addEventListener('resize',spy);spy();
+})();
+</script>
+</body>
+</html>
