@@ -386,13 +386,13 @@ function pages(){
  sec('ระบบจำแนกรูปภาพของฉัน','#CFE0F7');field('เรื่องที่สนใจ',v('topic'));
  {const W3=(FW-G*2)/3;need(130);[1,2,3].forEach(n=>tile(MX+(W3+G)*(n-1),W3,'Class '+n,cn(n)||'-',['#EAF7FC','#FFF4D9','#EFEBFF'][n-1]));y+=134}
  sec('Step 1  การเก็บรวบรวมข้อมูล (Collect Data)','#FBDDBF');field('คำอธิบาย',v('d1'));pics(['col']);
- sec('Step 2  จัดเตรียมข้อมูล (Data Preparation)','#E2D6F5');field('คำอธิบาย',v('d2'));pics(['fold']);pics(['x1','x2','x3']);
+ sec('Step 2  จัดเตรียมข้อมูล (Data Preparation)','#E2D6F5');field('คำอธิบาย',v('d2'));pics(['fold']);['x1','x2','x3'].forEach(k=>pics([k]));
  sec('Step 3  ฝึกโมเดล (Train Model)','#C9E8EC');pics(['train']);
- sec('Step 4  ทดสอบโมเดล','#C9E8EC');pics(['t1','t2','t3']);
+ sec('Step 4  ทดสอบโมเดล','#C9E8EC');['t1','t2','t3'].forEach(k=>pics([k]));
  sec('Step 5  ประเมินผลโมเดล (Evaluate Model)','#C9EBD4');
  [['apc','Accuracy per class'],['cm','Confusion Matrix'],['ape','Accuracy per epoch'],['lpe','Loss per epoch']].forEach(([k,t])=>{need(520);sub(t);pics([k],380);field('อธิบายผล',v('e'+k))});
  sec('ส่งลิงก์โมเดล','#FBD0DE');field('ลิงก์โมเดล',v('link'));
- sec('ส่งภาพตัวอย่างทดสอบ','#FBD0DE');pics(['s1','s2','s3']);
+ sec('ส่งภาพตัวอย่างทดสอบ','#FBD0DE');['s1','s2','s3'].forEach(k=>pics([k]));
  cs.forEach((k,i)=>{c=k.getContext('2d');c.strokeStyle='#D9D6E8';c.lineWidth=2;c.beginPath();c.moveTo(MX,PH-82);c.lineTo(PW-MX,PH-82);c.stroke();T('โรงเรียนวิทยาศาสตร์จุฬาภรณราชวิทยาลัย เชียงราย',MX,PH-66,21,'#6B6888');T('หน้า '+(i+1)+' / '+cs.length,PW-MX,PH-66,21,'#6B6888',400,'right')});
  return cs}
 function pdfBytes(cs){const te=new TextEncoder(),parts=[],off=[];let len=0;const put=b=>{const u=typeof b==='string'?te.encode(b):b;parts.push(u);len+=u.length};
