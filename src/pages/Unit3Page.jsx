@@ -10,9 +10,6 @@ import { QuizRunner } from '../components/QuizRunner.jsx';
 import { HoloStage } from '../components/BackgroundEffects.jsx';
 import { SAMPLES, RECORDED, ROBOT_ART, ROBOT_PAL } from '../data/unit2Data.js';
 import {
-  FRUIT_FEATURES,
-  FRUIT_CLASSES,
-  FRUIT_SPEC,
   POSE_CLASSES,
   POSE_PRESETS,
   HAND_CLASSES,
@@ -405,30 +402,6 @@ const ML = {
   }
 };
 
-function makeFruits(perClass = 20, seed = 32281) {
-  const r = ML.rng(seed),
-    out = [];
-  FRUIT_CLASSES.forEach(c => {
-    for (let i = 0; i < perClass; i++) {
-      const s = FRUIT_SPEC[c.id],
-        g = (lo, hi) => lo + (hi - lo) * (0.5 * r() + 0.5 * r());
-      const v = {
-        mass: Math.round(g(...s.mass)),
-        width: +g(...s.width).toFixed(1),
-        height: +g(...s.height).toFixed(1),
-        color: +g(...s.color).toFixed(2)
-      };
-      out.push({
-        id: `${c.id}-${i + 1}`,
-        label: c.id,
-        trueLabel: c.id,
-        v
-      });
-    }
-  });
-  return out;
-}
-const fruitX = (f, feats) => feats.map(k => f.v[k]);
 const pct = v => v === null || v === undefined ? "–" : Math.round(v * 100) + "%";
 const clsName = (list, id) => (list.find(c => c.id === id) || {
   name: id
@@ -436,181 +409,6 @@ const clsName = (list, id) => (list.find(c => c.id === id) || {
 const clsColor = (list, id) => (list.find(c => c.id === id) || {
   color: "#9B87F5"
 }).color;
-function ScatterPlot({
-  items,
-  feats,
-  classes,
-  model,
-  k,
-  query,
-  pred,
-  onPick,
-  highlight,
-  onPoint,
-  showRegions = true
-}) {
-  const W = 360,
-    H = 260,
-    P = 36;
-  const fx = FRUIT_FEATURES.find(f => f.id === feats[0]),
-    fy = FRUIT_FEATURES.find(f => f.id === feats[1]);
-  const sx = v => P + (v - fx.min) / (fx.max - fx.min) * (W - P - 10),
-    sy = v => H - P - (v - fy.min) / (fy.max - fy.min) * (H - P - 10);
-  const inv = (px, py) => [fx.min + (px - P) / (W - P - 10) * (fx.max - fx.min), fy.min + (H - P - py) / (H - P - 10) * (fy.max - fy.min)];
-  const cells = useMemo(() => {
-    if (!model || !showRegions) return [];
-    const out = [],
-      nx = 36,
-      ny = 22,
-      cw = (W - P - 10) / nx,
-      ch = (H - P - 10) / ny;
-    for (let i = 0; i < nx; i++) for (let j = 0; j < ny; j++) {
-      const [vx, vy] = inv(P + (i + 0.5) * cw, 10 + (j + 0.5) * ch);
-      const p = ML.predict(model, [vx, vy], k);
-      out.push({
-        x: P + i * cw,
-        y: 10 + j * ch,
-        w: cw + 0.5,
-        h: ch + 0.5,
-        c: clsColor(classes, p.label)
-      });
-    }
-    return out;
-  }, [model, k, feats, showRegions]);
-  const ticks = (f, n = 4) => Array.from({
-    length: n + 1
-  }, (_, i) => f.min + (f.max - f.min) * i / n);
-  const click = e => {
-    if (!onPick) return;
-    const svg = e.currentTarget,
-      r = svg.getBoundingClientRect();
-    const px = (e.clientX - r.left) / r.width * W,
-      py = (e.clientY - r.top) / r.height * H;
-    if (px < P || py > H - P) return;
-    const [vx, vy] = inv(px, py);
-    onPick([+vx.toFixed(fx.id === "color" ? 2 : fx.id === "mass" ? 0 : 1), +vy.toFixed(fy.id === "color" ? 2 : fy.id === "mass" ? 0 : 1)]);
-  };
-  const fmt = (f, v) => f.id === "color" ? v.toFixed(1) : Math.round(v);
-  return React.createElement("svg", {
-    viewBox: `0 0 ${W} ${H}`,
-    className: "scatter",
-    onClick: click,
-    role: "img",
-    "aria-label": `กราฟกระจาย ${fx.name} กับ ${fy.name}`,
-    style: {
-      cursor: onPick ? "crosshair" : "default"
-    }
-  }, React.createElement("rect", {
-    x: P,
-    y: "10",
-    width: W - P - 10,
-    height: H - P - 10,
-    fill: "#FFFDF6",
-    stroke: "#D6D0E6"
-  }), cells.map((c, i) => React.createElement("rect", {
-    key: i,
-    x: c.x,
-    y: c.y,
-    width: c.w,
-    height: c.h,
-    fill: c.c,
-    opacity: ".13"
-  })), ticks(fx).map(v => React.createElement("g", {
-    key: "x" + v
-  }, React.createElement("line", {
-    x1: sx(v),
-    x2: sx(v),
-    y1: "10",
-    y2: H - P,
-    stroke: "#E2DCEC"
-  }), React.createElement("text", {
-    x: sx(v),
-    y: H - P + 14,
-    textAnchor: "middle",
-    fontSize: "10",
-    fill: "#474D7A"
-  }, fmt(fx, v)))), ticks(fy).map(v => React.createElement("g", {
-    key: "y" + v
-  }, React.createElement("line", {
-    x1: P,
-    x2: W - 10,
-    y1: sy(v),
-    y2: sy(v),
-    stroke: "#E2DCEC"
-  }), React.createElement("text", {
-    x: P - 5,
-    y: sy(v) + 3,
-    textAnchor: "end",
-    fontSize: "10",
-    fill: "#474D7A"
-  }, fmt(fy, v)))), React.createElement("text", {
-    x: (W + P) / 2,
-    y: H - 4,
-    textAnchor: "middle",
-    fontSize: "11",
-    fill: "#00105B"
-  }, fx.name, fx.unit ? ` (${fx.unit})` : ""), React.createElement("text", {
-    x: "10",
-    y: (H - P) / 2,
-    textAnchor: "middle",
-    fontSize: "11",
-    fill: "#00105B",
-    transform: `rotate(-90 10 ${(H - P) / 2})`
-  }, fy.name.replace(/ \(.+\)/, ""), fy.unit ? ` (${fy.unit})` : ""), pred && query && model && pred.neighbors.map((n, i) => {
-    const e = model.ex[n.i];
-    return React.createElement("line", {
-      key: "n" + i,
-      x1: sx(query[0]),
-      y1: sy(query[1]),
-      x2: sx(e.x[0]),
-      y2: sy(e.x[1]),
-      stroke: "#2E3566",
-      strokeDasharray: "3 3",
-      opacity: ".7"
-    });
-  }), items.map(it => {
-    const x = sx(it.x[0]),
-      y = sy(it.x[1]),
-      hl = highlight && highlight.includes(it.id);
-    return React.createElement("g", {
-      key: it.id,
-      onClick: onPoint ? e => {
-        e.stopPropagation();
-        onPoint(it);
-      } : undefined,
-      style: {
-        cursor: onPoint ? "pointer" : undefined
-      }
-    }, it.role === "test" ? React.createElement("rect", {
-      x: x - 4.5,
-      y: y - 4.5,
-      width: "9",
-      height: "9",
-      fill: "none",
-      stroke: clsColor(classes, it.label),
-      strokeWidth: "2"
-    }) : React.createElement("circle", {
-      cx: x,
-      cy: y,
-      r: hl ? 7 : 4.5,
-      fill: clsColor(classes, it.label),
-      stroke: hl ? "#00105B" : "#FFFFFF",
-      strokeWidth: hl ? 2.5 : 1
-    }));
-  }), query && React.createElement("g", null, React.createElement("circle", {
-    cx: sx(query[0]),
-    cy: sy(query[1]),
-    r: "9",
-    fill: "none",
-    stroke: "#00105B",
-    strokeWidth: "2.5"
-  }), React.createElement("circle", {
-    cx: sx(query[0]),
-    cy: sy(query[1]),
-    r: "3",
-    fill: "#00105B"
-  })));
-}
 function ConfBars({
   votes,
   classes,
@@ -635,352 +433,6 @@ function ConfBars({
     }, Math.round(v / total * 100), "%"));
   }));
 }
-function ConfusionMatrix({
-  ev,
-  classes
-}) {
-  return React.createElement("div", {
-    className: "table-wrap"
-  }, React.createElement("table", {
-    className: "hist cm"
-  }, React.createElement("thead", null, React.createElement("tr", null, React.createElement("th", null, "\u0E08\u0E23\u0E34\u0E07 \u2193 / \u0E17\u0E33\u0E19\u0E32\u0E22 \u2192"), classes.map(c => React.createElement("th", {
-    key: c.id
-  }, c.name)))), React.createElement("tbody", null, classes.map(r => React.createElement("tr", {
-    key: r.id
-  }, React.createElement("td", null, React.createElement("b", {
-    style: {
-      color: r.color
-    }
-  }, r.name)), classes.map(c => {
-    const v = ev.cm[r.id] && ev.cm[r.id][c.id] || 0;
-    return React.createElement("td", {
-      key: c.id,
-      className: "mono " + (v ? r.id === c.id ? "cm-ok" : "cm-no" : "")
-    }, v);
-  }))))));
-}
-function MLStudio({
-  data,
-  setData,
-  onTrained,
-  defaultFeats = ["mass", "color"],
-  lockFeats,
-  onPoint,
-  highlight,
-  extraDataset
-}) {
-  const [feats, setFeats] = useState(defaultFeats);
-  const [incl, setIncl] = useState(FRUIT_CLASSES.map(c => c.id));
-  const [perClass, setPerClass] = useState(20);
-  const [ratio, setRatio] = useState(0.7);
-  const [k, setK] = useState(3);
-  const [model, setModel] = useState(null);
-  const [training, setTraining] = useState(false);
-  const [query, setQuery] = useState(null);
-  const [showAll, setShowAll] = useState(false);
-  const classes = FRUIT_CLASSES.filter(c => incl.includes(c.id));
-  const pool = useMemo(() => {
-    const by = {};
-    return data.filter(d => incl.includes(d.label) && !d.removed).filter(d => {
-      by[d.label] = (by[d.label] || 0) + 1;
-      return by[d.label] <= perClass;
-    });
-  }, [data, incl, perClass]);
-  const stale = model && model.sig !== JSON.stringify([feats, incl, perClass, ratio, data.map(d => d.label + (d.removed ? "x" : ""))]);
-  const doTrain = () => {
-    setTraining(true);
-    setQuery(null);
-    setTimeout(() => {
-      const items = pool.map(d => ({
-        ...d,
-        x: fruitX(d, feats)
-      }));
-      const {
-        train,
-        test
-      } = ML.split(items, ratio, 7);
-      const m = ML.train(train);
-      const ev = ML.evaluate(m, test, k, classes.map(c => c.id));
-      const res = {
-        m,
-        train,
-        test,
-        ev,
-        feats: [...feats],
-        k,
-        sig: JSON.stringify([feats, incl, perClass, ratio, data.map(d => d.label + (d.removed ? "x" : ""))])
-      };
-      setModel(res);
-      setTraining(false);
-      onTrained && onTrained({
-        acc: ev.acc,
-        feats: [...feats],
-        k,
-        nTrain: train.length,
-        nTest: test.length,
-        perClass,
-        cm: ev.cm
-      });
-    }, 900);
-  };
-  useEffect(() => {
-    if (model && !stale && model.k !== k) {
-      const ev = ML.evaluate(model.m, model.test, k, classes.map(c => c.id));
-      setModel({
-        ...model,
-        ev,
-        k
-      });
-      onTrained && onTrained({
-        acc: ev.acc,
-        feats: model.feats,
-        k,
-        nTrain: model.train.length,
-        nTest: model.test.length,
-        perClass
-      });
-    }
-  }, [k]);
-  const pred = model && !stale && query ? ML.predict(model.m, query, k) : null;
-  const cycle = id => setData && setData(ds => ds.map(d => d.id === id ? {
-    ...d,
-    label: FRUIT_CLASSES[(FRUIT_CLASSES.findIndex(c => c.id === d.label) + 1) % FRUIT_CLASSES.length].id
-  } : d));
-  const plotItems = model && !stale ? [...model.train.map(t => ({
-    ...t,
-    role: "train"
-  })), ...model.test.map(t => ({
-    ...t,
-    role: "test"
-  }))] : pool.map(d => ({
-    ...d,
-    x: fruitX(d, feats),
-    role: "train"
-  }));
-  const counts = FRUIT_CLASSES.map(c => [c, data.filter(d => d.label === c.id && !d.removed).length]);
-  const wrong = model && !stale ? model.ev.preds.filter(p => !p.ok) : [];
-  return React.createElement("div", {
-    className: "studio"
-  }, React.createElement(Callout, {
-    tone: "info",
-    icon: "cpu",
-    title: "Simulator \u0E19\u0E35\u0E49\u0E04\u0E33\u0E19\u0E27\u0E13\u0E08\u0E23\u0E34\u0E07 \u0E41\u0E15\u0E48\u0E40\u0E1B\u0E47\u0E19\u0E42\u0E21\u0E40\u0E14\u0E25\u0E2D\u0E22\u0E48\u0E32\u0E07\u0E07\u0E48\u0E32\u0E22"
-  }, "\u0E43\u0E0A\u0E49\u0E2D\u0E31\u0E25\u0E01\u0E2D\u0E23\u0E34\u0E17\u0E36\u0E21 k-Nearest Neighbors (kNN) \u0E40\u0E02\u0E35\u0E22\u0E19\u0E14\u0E49\u0E27\u0E22 JavaScript \u0E01\u0E31\u0E1A\u0E02\u0E49\u0E2D\u0E21\u0E39\u0E25\u0E1C\u0E25\u0E44\u0E21\u0E49\u0E08\u0E33\u0E25\u0E2D\u0E07 60 \u0E15\u0E31\u0E27\u0E2D\u0E22\u0E48\u0E32\u0E07 \u0E40\u0E1E\u0E37\u0E48\u0E2D\u0E40\u0E23\u0E35\u0E22\u0E19\u0E23\u0E39\u0E49\u0E2B\u0E25\u0E31\u0E01\u0E01\u0E32\u0E23 \u0E44\u0E21\u0E48\u0E43\u0E0A\u0E48\u0E42\u0E21\u0E40\u0E14\u0E25\u0E08\u0E33\u0E41\u0E19\u0E01\u0E23\u0E30\u0E14\u0E31\u0E1A\u0E2D\u0E38\u0E15\u0E2A\u0E32\u0E2B\u0E01\u0E23\u0E23\u0E21"), React.createElement("div", {
-    className: "studio-grid"
-  }, React.createElement("section", {
-    className: "st-panel",
-    "aria-labelledby": "st1"
-  }, React.createElement("h3", {
-    className: "st-h",
-    id: "st1"
-  }, React.createElement("span", {
-    className: "st-no"
-  }, "1"), "Dataset"), !lockFeats && React.createElement("div", {
-    className: "feat-pick"
-  }, [0, 1].map(ax => React.createElement("div", {
-    className: "field",
-    key: ax
-  }, React.createElement("label", {
-    htmlFor: "ft" + ax
-  }, "Feature \u0E41\u0E01\u0E19 ", ax ? "Y" : "X"), React.createElement("select", {
-    id: "ft" + ax,
-    className: "input",
-    value: feats[ax],
-    onChange: e => {
-      const f = [...feats];
-      f[ax] = e.target.value;
-      if (f[0] === f[1]) f[1 - ax] = FRUIT_FEATURES.find(x => x.id !== e.target.value && x.id !== f[ax]).id;
-      setFeats(f);
-    }
-  }, FRUIT_FEATURES.map(f => React.createElement("option", {
-    key: f.id,
-    value: f.id
-  }, f.name)))))), React.createElement("div", {
-    className: "opts",
-    role: "group",
-    "aria-label": "\u0E04\u0E25\u0E32\u0E2A\u0E17\u0E35\u0E48\u0E43\u0E0A\u0E49"
-  }, counts.map(([c, n]) => React.createElement("button", {
-    key: c.id,
-    type: "button",
-    className: "opt chip",
-    "aria-pressed": incl.includes(c.id),
-    onClick: () => setIncl(s => s.includes(c.id) ? s.length > 2 ? s.filter(x => x !== c.id) : s : [...s, c.id])
-  }, React.createElement("span", {
-    className: "dot-c",
-    style: {
-      background: c.color
-    }
-  }), c.name, " ", React.createElement("span", {
-    className: "mono hint"
-  }, n)))), extraDataset, React.createElement("div", {
-    className: "ds-list",
-    role: "region",
-    "aria-label": "\u0E15\u0E31\u0E27\u0E2D\u0E22\u0E48\u0E32\u0E07\u0E02\u0E49\u0E2D\u0E21\u0E39\u0E25",
-    tabIndex: 0
-  }, (showAll ? data : data.slice(0, 9)).filter(d => !d.removed).map(d => React.createElement("div", {
-    key: d.id,
-    className: "ds-row " + (highlight && highlight.includes(d.id) ? "hl" : "")
-  }, React.createElement("span", {
-    className: "mono hint"
-  }, d.id), React.createElement("span", {
-    className: "mono"
-  }, d.v.mass, "g \xB7 ", d.v.width, "\xD7", d.v.height, " \xB7 ", d.v.color), React.createElement("button", {
-    type: "button",
-    className: "lbl-chip",
-    style: {
-      "--c": clsColor(FRUIT_CLASSES, d.label)
-    },
-    onClick: () => cycle(d.id),
-    disabled: !setData,
-    "aria-label": `Label ${clsName(FRUIT_CLASSES, d.label)}${setData ? " กดเพื่อเปลี่ยน" : ""}`
-  }, clsName(FRUIT_CLASSES, d.label))))), React.createElement("button", {
-    type: "button",
-    className: "link-btn",
-    onClick: () => setShowAll(v => !v)
-  }, showAll ? "แสดงบางส่วน" : `ดูทั้งหมด ${data.filter(d => !d.removed).length} ตัวอย่าง`), setData && React.createElement("span", {
-    className: "hint"
-  }, "\u0E01\u0E14\u0E17\u0E35\u0E48\u0E1B\u0E49\u0E32\u0E22 Label \u0E40\u0E1E\u0E37\u0E48\u0E2D\u0E40\u0E1B\u0E25\u0E35\u0E48\u0E22\u0E19\u0E04\u0E33\u0E15\u0E2D\u0E1A\u0E02\u0E2D\u0E07\u0E15\u0E31\u0E27\u0E2D\u0E22\u0E48\u0E32\u0E07\u0E19\u0E31\u0E49\u0E19")), React.createElement("section", {
-    className: "st-panel",
-    "aria-labelledby": "st2"
-  }, React.createElement("h3", {
-    className: "st-h",
-    id: "st2"
-  }, React.createElement("span", {
-    className: "st-no"
-  }, "2"), "Training"), React.createElement("div", {
-    className: "ctl wide"
-  }, React.createElement("label", {
-    htmlFor: "st-pc"
-  }, "\u0E15\u0E31\u0E27\u0E2D\u0E22\u0E48\u0E32\u0E07\u0E15\u0E48\u0E2D\u0E04\u0E25\u0E32\u0E2A"), React.createElement("input", {
-    id: "st-pc",
-    type: "range",
-    min: "2",
-    max: "20",
-    value: perClass,
-    onChange: e => setPerClass(+e.target.value)
-  }), React.createElement("output", {
-    className: "mono"
-  }, perClass)), React.createElement("div", {
-    className: "ctl wide"
-  }, React.createElement("label", {
-    htmlFor: "st-ratio"
-  }, "\u0E02\u0E49\u0E2D\u0E21\u0E39\u0E25\u0E1D\u0E36\u0E01"), React.createElement("input", {
-    id: "st-ratio",
-    type: "range",
-    min: "0.5",
-    max: "0.9",
-    step: "0.1",
-    value: ratio,
-    onChange: e => setRatio(+e.target.value)
-  }), React.createElement("output", {
-    className: "mono"
-  }, Math.round(ratio * 100), "%")), React.createElement("div", {
-    className: "ctl wide"
-  }, React.createElement("label", null, "\u0E04\u0E48\u0E32 k"), React.createElement("div", {
-    className: "opts"
-  }, [1, 3, 5, 7].map(v => React.createElement("button", {
-    key: v,
-    type: "button",
-    className: "opt chip",
-    "aria-pressed": k === v,
-    onClick: () => setK(v)
-  }, v)))), React.createElement("span", {
-    className: "hint"
-  }, "\u0E02\u0E49\u0E2D\u0E21\u0E39\u0E25\u0E17\u0E35\u0E48\u0E43\u0E0A\u0E49 ", pool.length, " \u0E15\u0E31\u0E27\u0E2D\u0E22\u0E48\u0E32\u0E07 \u2192 \u0E1D\u0E36\u0E01\u0E1B\u0E23\u0E30\u0E21\u0E32\u0E13 ", Math.round(pool.length * ratio), " \xB7 \u0E17\u0E14\u0E2A\u0E2D\u0E1A\u0E1B\u0E23\u0E30\u0E21\u0E32\u0E13 ", pool.length - Math.round(pool.length * ratio)), React.createElement(Button, {
-    className: "btn-glow",
-    icon: "cpu",
-    onClick: doTrain,
-    disabled: training || pool.length < 4
-  }, training ? "กำลังฝึก…" : model ? "ฝึกโมเดลใหม่" : "เริ่มฝึกโมเดล"), training && React.createElement("div", {
-    className: "train-anim",
-    role: "status"
-  }, React.createElement("span", {
-    className: "scanline",
-    "aria-hidden": "true"
-  }), React.createElement(ProcessingBadge, {
-    text: "kNN \u0E01\u0E33\u0E25\u0E31\u0E07\u0E08\u0E14\u0E08\u0E33\u0E15\u0E31\u0E27\u0E2D\u0E22\u0E48\u0E32\u0E07\u0E1D\u0E36\u0E01\u0E41\u0E25\u0E30\u0E1B\u0E23\u0E31\u0E1A\u0E2A\u0E40\u0E01\u0E25 Feature"
-  })), stale && React.createElement(Feedback, {
-    tone: "mid",
-    title: "\u0E15\u0E31\u0E49\u0E07\u0E04\u0E48\u0E32\u0E40\u0E1B\u0E25\u0E35\u0E48\u0E22\u0E19\u0E41\u0E25\u0E49\u0E27"
-  }, "\u0E01\u0E14\u0E1D\u0E36\u0E01\u0E42\u0E21\u0E40\u0E14\u0E25\u0E43\u0E2B\u0E21\u0E48\u0E40\u0E1E\u0E37\u0E48\u0E2D\u0E43\u0E0A\u0E49\u0E01\u0E32\u0E23\u0E15\u0E31\u0E49\u0E07\u0E04\u0E48\u0E32\u0E25\u0E48\u0E32\u0E2A\u0E38\u0E14"), React.createElement("p", {
-    className: "hint"
-  }, "kNN \u0E44\u0E21\u0E48\u0E44\u0E14\u0E49\u0E2A\u0E23\u0E49\u0E32\u0E07\u0E2A\u0E39\u0E15\u0E23 \u0E41\u0E15\u0E48\u0E08\u0E14\u0E08\u0E33\u0E15\u0E31\u0E27\u0E2D\u0E22\u0E48\u0E32\u0E07\u0E1D\u0E36\u0E01 \u0E40\u0E21\u0E37\u0E48\u0E2D\u0E21\u0E35\u0E02\u0E49\u0E2D\u0E21\u0E39\u0E25\u0E43\u0E2B\u0E21\u0E48\u0E08\u0E30\u0E2B\u0E32 k \u0E15\u0E31\u0E27\u0E2D\u0E22\u0E48\u0E32\u0E07\u0E17\u0E35\u0E48\u0E43\u0E01\u0E25\u0E49\u0E17\u0E35\u0E48\u0E2A\u0E38\u0E14 \u0E41\u0E25\u0E49\u0E27\u0E42\u0E2B\u0E27\u0E15\u0E04\u0E33\u0E15\u0E2D\u0E1A\u0E15\u0E32\u0E21\u0E40\u0E2A\u0E35\u0E22\u0E07\u0E02\u0E49\u0E32\u0E07\u0E21\u0E32\u0E01")), React.createElement("section", {
-    className: "st-panel",
-    "aria-labelledby": "st3"
-  }, React.createElement("h3", {
-    className: "st-h",
-    id: "st3"
-  }, React.createElement("span", {
-    className: "st-no"
-  }, "3"), "Testing"), !model ? React.createElement("p", {
-    className: "hint"
-  }, "\u0E22\u0E31\u0E07\u0E44\u0E21\u0E48\u0E44\u0E14\u0E49\u0E1D\u0E36\u0E01\u0E42\u0E21\u0E40\u0E14\u0E25") : React.createElement(React.Fragment, null, React.createElement("div", {
-    className: "acc-big"
-  }, React.createElement(ProgressRing, {
-    value: Math.round(model.ev.acc * 100),
-    size: 72,
-    stroke: 8,
-    label: "\u0E04\u0E27\u0E32\u0E21\u0E41\u0E21\u0E48\u0E19\u0E22\u0E33"
-  }), React.createElement("div", null, React.createElement("b", {
-    className: "mono",
-    style: {
-      fontSize: 20
-    }
-  }, model.ev.correct, "/", model.ev.total), React.createElement("span", {
-    className: "hint",
-    style: {
-      display: "block"
-    }
-  }, "\u0E17\u0E33\u0E19\u0E32\u0E22\u0E16\u0E39\u0E01\u0E43\u0E19\u0E02\u0E49\u0E2D\u0E21\u0E39\u0E25\u0E17\u0E14\u0E2A\u0E2D\u0E1A (k = ", model.k, ")"))), React.createElement(ConfusionMatrix, {
-    ev: model.ev,
-    classes: classes
-  }), wrong.length > 0 ? React.createElement("div", {
-    className: "wrong-list"
-  }, React.createElement("b", {
-    style: {
-      fontSize: 13.5
-    }
-  }, "\u0E15\u0E31\u0E27\u0E2D\u0E22\u0E48\u0E32\u0E07\u0E17\u0E35\u0E48\u0E17\u0E33\u0E19\u0E32\u0E22\u0E1C\u0E34\u0E14"), wrong.slice(0, 4).map(w => React.createElement("span", {
-    key: w.item.id,
-    className: "hint"
-  }, w.item.id, ": \u0E08\u0E23\u0E34\u0E07\u0E04\u0E37\u0E2D ", clsName(FRUIT_CLASSES, w.item.label), " \u0E41\u0E15\u0E48\u0E17\u0E32\u0E22\u0E27\u0E48\u0E32 ", clsName(FRUIT_CLASSES, w.pred.label), " \u0E40\u0E1E\u0E23\u0E32\u0E30\u0E40\u0E1E\u0E37\u0E48\u0E2D\u0E19\u0E1A\u0E49\u0E32\u0E19\u0E43\u0E01\u0E25\u0E49\u0E2A\u0E38\u0E14\u0E40\u0E1B\u0E47\u0E19 ", w.pred.neighbors.map(n => clsName(FRUIT_CLASSES, n.label)).join(", ")))) : React.createElement("span", {
-    className: "hint"
-  }, "\u0E17\u0E33\u0E19\u0E32\u0E22\u0E16\u0E39\u0E01\u0E17\u0E38\u0E01\u0E15\u0E31\u0E27\u0E2D\u0E22\u0E48\u0E32\u0E07\u0E17\u0E14\u0E2A\u0E2D\u0E1A \u0E25\u0E2D\u0E07\u0E25\u0E14\u0E02\u0E49\u0E2D\u0E21\u0E39\u0E25\u0E1D\u0E36\u0E01 \u0E2B\u0E23\u0E37\u0E2D\u0E40\u0E25\u0E37\u0E2D\u0E01 Feature \u0E2D\u0E37\u0E48\u0E19\u0E14\u0E39\u0E27\u0E48\u0E32\u0E40\u0E01\u0E34\u0E14\u0E2D\u0E30\u0E44\u0E23\u0E02\u0E36\u0E49\u0E19"))), React.createElement("section", {
-    className: "st-panel",
-    "aria-labelledby": "st4"
-  }, React.createElement("h3", {
-    className: "st-h",
-    id: "st4"
-  }, React.createElement("span", {
-    className: "st-no"
-  }, "4"), "Prediction"), React.createElement(ScatterPlot, {
-    items: plotItems,
-    feats: model && !stale ? model.feats : feats,
-    classes: FRUIT_CLASSES,
-    model: model && !stale ? model.m : null,
-    k: k,
-    query: model && !stale ? query : null,
-    pred: pred,
-    onPick: model && !stale ? setQuery : null,
-    onPoint: onPoint,
-    highlight: highlight
-  }), React.createElement("span", {
-    className: "hint"
-  }, "\u25CF \u0E02\u0E49\u0E2D\u0E21\u0E39\u0E25\u0E1D\u0E36\u0E01 \u25A2 \u0E02\u0E49\u0E2D\u0E21\u0E39\u0E25\u0E17\u0E14\u0E2A\u0E2D\u0E1A \xB7 \u0E2A\u0E35\u0E1E\u0E37\u0E49\u0E19\u0E2B\u0E25\u0E31\u0E07\u0E04\u0E37\u0E2D\u0E04\u0E33\u0E15\u0E2D\u0E1A\u0E17\u0E35\u0E48\u0E42\u0E21\u0E40\u0E14\u0E25\u0E08\u0E30\u0E17\u0E32\u0E22", model && !stale ? " · คลิกบนกราฟเพื่อวางผลไม้ใหม่" : ""), pred && React.createElement("div", {
-    className: "pred-box"
-  }, React.createElement("b", null, "\u0E1C\u0E25\u0E44\u0E21\u0E49\u0E43\u0E2B\u0E21\u0E48 (", query.join(", "), ") \u2192 ", React.createElement("span", {
-    style: {
-      color: clsColor(FRUIT_CLASSES, pred.label)
-    }
-  }, clsName(FRUIT_CLASSES, pred.label))), React.createElement(ConfBars, {
-    votes: pred.votes,
-    classes: classes,
-    total: pred.neighbors.length
-  }), React.createElement("span", {
-    className: "hint"
-  }, "Confidence = \u0E2A\u0E31\u0E14\u0E2A\u0E48\u0E27\u0E19\u0E40\u0E2A\u0E35\u0E22\u0E07\u0E42\u0E2B\u0E27\u0E15\u0E08\u0E32\u0E01\u0E40\u0E1E\u0E37\u0E48\u0E2D\u0E19\u0E1A\u0E49\u0E32\u0E19 ", pred.neighbors.length, " \u0E15\u0E31\u0E27 (\u0E40\u0E2A\u0E49\u0E19\u0E1B\u0E23\u0E30)")))));
-}
-
 function poseKeypoints(p) {
   const arm = (sx, s, a, b) => {
     const t = a * Math.PI / 180,
@@ -1780,97 +1232,6 @@ function DetectionAnalysis({
     className: "field-err"
   }, err))));
 }
-function Lab31() {
-  const [data] = useState(() => makeFruits(20));
-  const [log, setLog] = useState([]);
-  const [fl, setFl] = useState({});
-  const onTrained = r => setLog(l => [...l.filter(x => !(x.feats.join() === r.feats.join() && x.k === r.k)), r]);
-  const pairs = [...new Set(log.map(r => r.feats.join("+")))];
-  const best = log.reduce((b, r) => !b || r.acc > b.acc ? r : b, null);
-  const FL = [["mass", "น้ำหนัก (กรัม)", "f"], ["color", "ค่าสี", "f"], ["width", "ความกว้าง", "f"], ["label", "ชนิดผลไม้", "l"]];
-  const flOk = FL.every(([id,, ans]) => fl[id] === ans);
-  return React.createElement(LabShell, {
-    unitId: "unit3",
-    labId: "u3-a1",
-    objective: "\u0E23\u0E30\u0E1A\u0E38 Feature \u0E41\u0E25\u0E30 Label \u0E02\u0E2D\u0E07\u0E0A\u0E38\u0E14\u0E02\u0E49\u0E2D\u0E21\u0E39\u0E25 \u0E41\u0E25\u0E30\u0E40\u0E1B\u0E23\u0E35\u0E22\u0E1A\u0E40\u0E17\u0E35\u0E22\u0E1A\u0E1C\u0E25\u0E02\u0E2D\u0E07\u0E01\u0E32\u0E23\u0E40\u0E25\u0E37\u0E2D\u0E01 Feature \u0E15\u0E48\u0E2D\u0E04\u0E27\u0E32\u0E21\u0E41\u0E21\u0E48\u0E19\u0E22\u0E33\u0E02\u0E2D\u0E07\u0E42\u0E21\u0E40\u0E14\u0E25\u0E44\u0E14\u0E49",
-    steps: [{
-      id: "fl",
-      text: "ระบุว่าคอลัมน์ใดเป็น Feature และคอลัมน์ใดเป็น Label",
-      done: flOk
-    }, {
-      id: "three",
-      text: "ฝึกโมเดลด้วย Feature อย่างน้อย 3 คู่ที่ต่างกัน",
-      done: pairs.length >= 3,
-      status: `ทดลองแล้ว ${pairs.length} คู่`
-    }, {
-      id: "best",
-      text: "หาคู่ Feature ที่ได้ Accuracy ตั้งแต่ 90% ขึ้นไป",
-      done: !!best && best.acc >= 0.9,
-      status: best ? `ดีที่สุดตอนนี้ ${best.feats.map(f => FRUIT_FEATURES.find(x => x.id === f).name).join(" + ")} = ${pct(best.acc)}` : ""
-    }],
-    reflection: "\u0E17\u0E33\u0E44\u0E21 Feature \u0E1A\u0E32\u0E07\u0E04\u0E39\u0E48\u0E08\u0E36\u0E07\u0E17\u0E33\u0E43\u0E2B\u0E49\u0E42\u0E21\u0E40\u0E14\u0E25\u0E41\u0E21\u0E48\u0E19\u0E22\u0E33\u0E01\u0E27\u0E48\u0E32\u0E04\u0E39\u0E48\u0E2D\u0E37\u0E48\u0E19 \u0E22\u0E01\u0E15\u0E31\u0E27\u0E2D\u0E22\u0E48\u0E32\u0E07\u0E08\u0E32\u0E01\u0E1C\u0E25\u0E01\u0E32\u0E23\u0E17\u0E14\u0E25\u0E2D\u0E07\u0E02\u0E2D\u0E07\u0E40\u0E18\u0E2D",
-    question: {
-      q: "ถ้าต้องการสร้างโมเดลทำนายว่านักเรียนจะสอบผ่านหรือไม่ จากชั่วโมงอ่านหนังสือและคะแนนเก็บ ข้อใดถูกต้อง",
-      options: [{
-        id: "a",
-        text: "Feature คือ ผ่าน/ไม่ผ่าน และ Label คือ ชั่วโมงอ่านหนังสือ"
-      }, {
-        id: "b",
-        text: "Feature คือ ชั่วโมงอ่านหนังสือและคะแนนเก็บ ส่วน Label คือ ผ่าน/ไม่ผ่าน"
-      }, {
-        id: "c",
-        text: "ทุกคอลัมน์เป็น Label"
-      }, {
-        id: "d",
-        text: "ไม่ต้องมี Label เพราะเป็น Unsupervised Learning"
-      }],
-      answer: "b",
-      explain: "Feature คือข้อมูลที่ใช้ทำนาย ส่วน Label คือคำตอบที่ต้องการทำนาย งานนี้มีคำตอบในข้อมูลฝึก จึงเป็น Supervised Learning",
-      hint: "ถามตัวเองว่าอะไรคือสิ่งที่ 'อยากรู้' และอะไรคือข้อมูลที่ 'มีอยู่แล้ว'"
-    }
-  }, React.createElement("div", {
-    className: "q-card"
-  }, React.createElement("strong", null, "\u0E23\u0E30\u0E1A\u0E38\u0E0A\u0E19\u0E34\u0E14\u0E02\u0E2D\u0E07\u0E41\u0E15\u0E48\u0E25\u0E30\u0E04\u0E2D\u0E25\u0E31\u0E21\u0E19\u0E4C"), React.createElement("div", {
-    className: "fl-grid"
-  }, FL.map(([id, name]) => React.createElement("div", {
-    key: id,
-    className: "fl-row"
-  }, React.createElement("span", null, name), React.createElement("div", {
-    className: "mini-opts"
-  }, [["f", "Feature"], ["l", "Label"]].map(([v, l]) => React.createElement("button", {
-    key: v,
-    type: "button",
-    "aria-pressed": fl[id] === v,
-    onClick: () => setFl(s => ({
-      ...s,
-      [id]: v
-    })),
-    style: {
-      "--c": v === "f" ? "#57CCF2" : "#FFD66D"
-    }
-  }, l))), fl[id] && React.createElement("span", {
-    className: fl[id] === FL.find(x => x[0] === id)[2] ? "ok-t" : "no-t"
-  }, fl[id] === FL.find(x => x[0] === id)[2] ? "✓" : "✗"))))), React.createElement(MLStudio, {
-    data: data,
-    onTrained: onTrained,
-    defaultFeats: ["width", "height"]
-  }), log.length > 0 && React.createElement("div", {
-    className: "q-card"
-  }, React.createElement("strong", null, "\u0E1A\u0E31\u0E19\u0E17\u0E36\u0E01\u0E1C\u0E25\u0E01\u0E32\u0E23\u0E17\u0E14\u0E25\u0E2D\u0E07"), React.createElement("div", {
-    className: "table-wrap"
-  }, React.createElement("table", {
-    className: "hist"
-  }, React.createElement("thead", null, React.createElement("tr", null, React.createElement("th", null, "Feature X"), React.createElement("th", null, "Feature Y"), React.createElement("th", null, "k"), React.createElement("th", null, "\u0E02\u0E49\u0E2D\u0E21\u0E39\u0E25\u0E1D\u0E36\u0E01/\u0E17\u0E14\u0E2A\u0E2D\u0E1A"), React.createElement("th", null, "Accuracy"))), React.createElement("tbody", null, log.map((r, i) => React.createElement("tr", {
-    key: i
-  }, React.createElement("td", null, FRUIT_FEATURES.find(f => f.id === r.feats[0]).name), React.createElement("td", null, FRUIT_FEATURES.find(f => f.id === r.feats[1]).name), React.createElement("td", {
-    className: "mono"
-  }, r.k), React.createElement("td", {
-    className: "mono"
-  }, r.nTrain, "/", r.nTest), React.createElement("td", {
-    className: "mono"
-  }, React.createElement("b", null, pct(r.acc))))))))));
-}
-
 function Lab34() {
   const [seen, setSeen] = useState({});
   const [thMoved, setThMoved] = useState(false);
@@ -2138,7 +1499,6 @@ function Lab36() {
 }
 
 const U3_LABS = {
-  "u3-a1": Lab31,
   "u3-a4": Lab34,
   "u3-a5": Lab35,
   "u3-a6": Lab36
@@ -2149,14 +1509,14 @@ const U3_CHECK_STORAGE_KEY = 'krunok_u3_timeline_checks_v1';
 const U3_LESSON_OF = { 'u3-item-l1': 'u3-l1', 'u3-item-l2': 'u3-l2', 'u3-item-l3': 'u3-l3', 'u3-item-l4': 'u3-l4', 'u3-item-l5': 'u3-l5' };
 // LAB บันทึกผลเองเมื่อทำเสร็จ ช่องของ LAB จึงติ๊กตามผลจริง ไม่ให้ติ๊กเอง
 // เปิดให้นักเรียนทีละหัวข้อ: ขั้นที่ไม่อยู่ในชุดนี้ขึ้น "เร็วๆ นี้" ครูยังเปิดดูได้ทุกขั้น (null = เปิดทั้งหน่วย)
-const U3_OPEN_STEPS = new Set(['u3-step-t31', 'u3-step-w31', 'u3-step-quiz']);
+const U3_OPEN_STEPS = new Set(['u3-step-t31', 'u3-step-w31', 'u3-step-t32', 'u3-step-lab32', 'u3-step-quiz']);
 // ใบงานกิจกรรม: นับเป็นกิจกรรมของหน่วยเมื่อเปิดใบงานหรือติ๊ก
 // LAB ที่เป็นใบงานแยกหน้า: นับเมื่อเปิดหรือติ๊กเหมือนใบงานกิจกรรม
 const U3_LAB_PAGE = { 'u3-a3': 'unit3/lab-3-2.html' };
 const U3_WORK_OF = { 'u3-item-w1': 'u3-w1', 'u3-item-a3': 'u3-a3' };
-const U3_LAB_OF = { 'u3-item-a1': 'u3-a1', 'u3-item-a4': 'u3-a4', 'u3-item-a5': 'u3-a5', 'u3-item-a6': 'u3-a6' };
+const U3_LAB_OF = { 'u3-item-a4': 'u3-a4', 'u3-item-a5': 'u3-a5', 'u3-item-a6': 'u3-a6' };
 const U3_SHEETS = [
-  { no: 1, sec: 't31', title: 'แนวคิดการเรียนรู้ของเครื่อง', desc: 'ความหมายและประเภทของ ML คุณลักษณะและป้ายกำกับ การแบ่งข้อมูล 3 ชุด กระบวนการฝึกและประเมินโมเดล Underfitting และ Overfitting', pills: ['Supervised Learning', 'Training / Validation / Testing', 'Accuracy'], labs: ['u3-a1'], work: { itemId: 'u3-item-w1', href: 'unit3/activity-3-1.html', title: 'กิจกรรมที่ 3.1 นักออกแบบ AI', desc: 'แยกงานที่ควรใช้ Machine Learning ออกแบบชุดข้อมูลของตนเอง และอ่านผลการฝึกเพื่อเลือกโมเดล ใช้ความรู้จากใบความรู้ 3.1' } },
+  { no: 1, sec: 't31', title: 'แนวคิดการเรียนรู้ของเครื่อง', desc: 'ความหมายและประเภทของ ML คุณลักษณะและป้ายกำกับ การแบ่งข้อมูล 3 ชุด กระบวนการฝึกและประเมินโมเดล Underfitting และ Overfitting', pills: ['Supervised Learning', 'Training / Validation / Testing', 'Accuracy'], labs: [], work: { itemId: 'u3-item-w1', href: 'unit3/activity-3-1.html', title: 'กิจกรรมที่ 3.1 นักออกแบบ AI', desc: 'แยกงานที่ควรใช้ Machine Learning ออกแบบชุดข้อมูลของตนเอง และอ่านผลการฝึกเพื่อเลือกโมเดล ใช้ความรู้จากใบความรู้ 3.1' } },
   { no: 2, sec: 't32', title: 'การจำแนกประเภทภาพ (Image Classification)', desc: 'แนวคิดและประเภทของการจำแนกภาพ เตรียมชุดข้อมูลภาพ ฝึกโมเดลด้วย Teachable Machine และ Python กับ YOLO', pills: ['Teachable Machine', 'YOLO', 'Confusion Matrix'], labs: ['u3-a3'] },
   { no: 3, sec: 't33', title: 'การตรวจจับวัตถุ (Object Detection)', desc: 'ตรวจจับวัตถุด้วย YOLO ปรับเกณฑ์ความมั่นใจ นับวัตถุและเลือกประเภท แล้วตรวจจับจากกล้องแบบเรียลไทม์', pills: ['YOLO("yolo11n.pt")', 'conf='], labs: ['u3-a4'] },
   { no: 4, sec: 't34', title: 'การจำแนกท่าทาง (Pose Classifier)', desc: 'หาจุดสำคัญของร่างกายด้วย YOLO pose แปลงจุดเป็นลักษณะ เก็บข้อมูลและฝึกตัวจำแนก แล้วจำแนกท่าทางแบบเรียลไทม์', pills: ['YOLO("yolo11n-pose.pt")', 'KNeighborsClassifier'], labs: ['u3-a5'] },
@@ -2361,7 +1721,7 @@ function Unit3Page() {
         )
       }]
     });
-    timelineSteps.push({
+    if (sh.labs.length) timelineSteps.push({
       id: `u3-step-lab3${sh.no}`,
       tone: 'orange',
       kicker: 'ลงมือทำ',
@@ -2423,7 +1783,7 @@ function Unit3Page() {
       ]
     }
   );
-  // ใบความรู้ 3.2 ต่อจากกิจกรรมที่ 3.1 ก่อน LAB 3.1
+  // ใบความรู้ 3.2 ต่อจากกิจกรรมที่ 3.1
   const t32Step = timelineSteps.splice(timelineSteps.findIndex(s => s.id === 'u3-step-t32'), 1)[0];
   timelineSteps.splice(timelineSteps.findIndex(s => s.id === 'u3-step-w31') + 1, 0, t32Step);
   timelineSteps.forEach((s, i) => { s.stepNum = i + 1; });

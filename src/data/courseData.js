@@ -96,7 +96,6 @@ export const UNITS = [
       { id: "u3-l5", title: "Hand Pose Classifier" }
     ],
     activities: [
-      { id: "u3-a1", title: "LAB 3.1 Feature & Label Explorer" },
       { id: "u3-w1", title: "กิจกรรมที่ 3.1 นักออกแบบ AI" },
       { id: "u3-a3", title: "LAB 3.2 Image Classifier" },
       { id: "u3-a4", title: "LAB 3.4 Object Detection" },

@@ -1,64 +1,5 @@
 import React from 'react';
 
-const FRUIT_FEATURES = [{
-  id: "mass",
-  name: "น้ำหนัก",
-  unit: "กรัม",
-  min: 60,
-  max: 280
-}, {
-  id: "width",
-  name: "ความกว้าง",
-  unit: "ซม.",
-  min: 5,
-  max: 10
-}, {
-  id: "height",
-  name: "ความสูง",
-  unit: "ซม.",
-  min: 5,
-  max: 10
-}, {
-  id: "color",
-  name: "ค่าสี (0 เขียว – 1 แดง)",
-  unit: "",
-  min: 0.4,
-  max: 1
-}];
-const FRUIT_CLASSES = [{
-  id: "apple",
-  name: "แอปเปิล",
-  color: "#FF7A90"
-}, {
-  id: "orange",
-  name: "ส้ม",
-  color: "#FFB547"
-}, {
-  id: "lemon",
-  name: "เลมอน",
-  color: "#E8E26A"
-}];
-const FRUIT_SPEC = {
-  apple: {
-    mass: [130, 215],
-    width: [6.8, 8.8],
-    height: [6.6, 8.4],
-    color: [0.7, 0.95]
-  },
-  orange: {
-    mass: [140, 245],
-    width: [7, 9.4],
-    height: [6.8, 9],
-    color: [0.6, 0.8]
-  },
-  lemon: {
-    mass: [95, 160],
-    width: [5.8, 7.4],
-    height: [7.2, 8.8],
-    color: [0.52, 0.7]
-  }
-};
-
 const POSE_CLASSES = [{
   id: "raise",
   name: "ยกมือ",
@@ -217,15 +158,6 @@ const U3_ITEMS = {
     mins: 25,
     tip: "กดแต่ละขั้นในแผนภาพ ML แล้วลองใช้ Simulator ท้ายบท ฝึกโมเดลด้วย Feature ต่างคู่กันดูว่า Accuracy เปลี่ยนอย่างไร"
   },
-  "u3-a1": {
-    kind: "activity",
-    no: 1,
-    tag: "LAB 3.1",
-    title: "Feature & Label Explorer",
-    en: "เลือก Feature ที่ช่วยให้ทายแม่น",
-    mins: 12,
-    tip: "Feature ที่ดีคือข้อมูลที่ 'ต่างกันชัด' ระหว่างคลาส ลองคิดว่าแอปเปิลกับส้มต่างกันที่น้ำหนักหรือสีมากกว่ากัน"
-  },
   "u3-l2": {
     kind: "lesson",
     no: 2,
@@ -308,10 +240,10 @@ const U3_ITEMS = {
     tip: "ข้อที่ถามเรื่องผลลัพธ์ ให้คิดว่าข้อมูลที่ใช้ฝึกเป็นอย่างไร และทดสอบกับข้อมูลชุดไหน"
   }
 };
-const U3_SEQ = ["u3-l1", "u3-a1", "u3-l2", "u3-a3", "u3-l3", "u3-a4", "u3-l4", "u3-a5", "u3-l5", "u3-a6", "u3-quiz"];
+const U3_SEQ = ["u3-l1", "u3-l2", "u3-a3", "u3-l3", "u3-a4", "u3-l4", "u3-a5", "u3-l5", "u3-a6", "u3-quiz"];
 const U3_GROUPS = [{
   label: "Part A · หลักการ Machine Learning",
-  ids: ["u3-l1", "u3-a1"]
+  ids: ["u3-l1"]
 }, {
   label: "Part B · จำแนกภาพและตรวจจับวัตถุ",
   ids: ["u3-l2", "u3-a3", "u3-l3", "u3-a4"]
@@ -639,9 +571,6 @@ const U3_QUIZ = [{
 
 
 export {
-  FRUIT_FEATURES,
-  FRUIT_CLASSES,
-  FRUIT_SPEC,
   POSE_CLASSES,
   KP_NAMES,
   POSE_PRESETS,
