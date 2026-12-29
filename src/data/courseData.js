@@ -98,8 +98,7 @@ export const UNITS = [
     activities: [
       { id: "u3-a1", title: "LAB 3.1 Feature & Label Explorer" },
       { id: "u3-w1", title: "กิจกรรมที่ 3.1 นักออกแบบ AI" },
-      { id: "u3-a2", title: "LAB 3.2 Dataset Preparation" },
-      { id: "u3-a3", title: "LAB 3.3 Image Classifier" },
+      { id: "u3-a3", title: "LAB 3.2 Image Classifier" },
       { id: "u3-a4", title: "LAB 3.4 Object Detection" },
       { id: "u3-a5", title: "LAB 3.5 Pose Classifier" },
       { id: "u3-a6", title: "LAB 3.6 Hand Pose Classifier" }

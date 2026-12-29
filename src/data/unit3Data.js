@@ -59,20 +59,6 @@ const FRUIT_SPEC = {
   }
 };
 
-const IMG_CLASSES = [{
-  id: "apple",
-  name: "แอปเปิล",
-  color: "#FF7A90"
-}, {
-  id: "banana",
-  name: "กล้วย",
-  color: "#E8E26A"
-}, {
-  id: "orange",
-  name: "ส้ม",
-  color: "#FFB547"
-}];
-
 const POSE_CLASSES = [{
   id: "raise",
   name: "ยกมือ",
@@ -240,15 +226,6 @@ const U3_ITEMS = {
     mins: 12,
     tip: "Feature ที่ดีคือข้อมูลที่ 'ต่างกันชัด' ระหว่างคลาส ลองคิดว่าแอปเปิลกับส้มต่างกันที่น้ำหนักหรือสีมากกว่ากัน"
   },
-  "u3-a2": {
-    kind: "activity",
-    no: 2,
-    tag: "LAB 3.2",
-    title: "Dataset Preparation",
-    en: "เตรียมชุดข้อมูลให้พร้อมฝึก",
-    mins: 15,
-    tip: "จุดสีที่อยู่ผิดกลุ่มในกราฟ มักเป็นตัวอย่างที่ติด Label ผิด กดที่จุดเพื่อดูว่าเป็นตัวอย่างไหน"
-  },
   "u3-l2": {
     kind: "lesson",
     no: 2,
@@ -261,11 +238,11 @@ const U3_ITEMS = {
   "u3-a3": {
     kind: "activity",
     no: 3,
-    tag: "LAB 3.3",
+    tag: "LAB 3.2",
     title: "Image Classifier",
-    en: "ติดป้าย ฝึก ทดสอบ และหาสาเหตุที่ผิด",
-    mins: 15,
-    tip: "ติดป้ายให้ถูกทุกภาพก่อน แล้วค่อยลองชุดข้อมูลลำเอียง เปรียบเทียบ Accuracy ทั้งสองแบบ"
+    en: "ฝึกโมเดลจำแนกภาพด้วย Teachable Machine",
+    mins: 30,
+    tip: "เก็บภาพหลายมุม หลายพื้นหลัง หลายแสง ให้ทุก Class แล้วทดสอบด้วยภาพใหม่ที่ไม่ได้ใช้ฝึก"
   },
   "u3-l3": {
     kind: "lesson",
@@ -331,10 +308,10 @@ const U3_ITEMS = {
     tip: "ข้อที่ถามเรื่องผลลัพธ์ ให้คิดว่าข้อมูลที่ใช้ฝึกเป็นอย่างไร และทดสอบกับข้อมูลชุดไหน"
   }
 };
-const U3_SEQ = ["u3-l1", "u3-a1", "u3-a2", "u3-l2", "u3-a3", "u3-l3", "u3-a4", "u3-l4", "u3-a5", "u3-l5", "u3-a6", "u3-quiz"];
+const U3_SEQ = ["u3-l1", "u3-a1", "u3-l2", "u3-a3", "u3-l3", "u3-a4", "u3-l4", "u3-a5", "u3-l5", "u3-a6", "u3-quiz"];
 const U3_GROUPS = [{
   label: "Part A · หลักการ Machine Learning",
-  ids: ["u3-l1", "u3-a1", "u3-a2"]
+  ids: ["u3-l1", "u3-a1"]
 }, {
   label: "Part B · จำแนกภาพและตรวจจับวัตถุ",
   ids: ["u3-l2", "u3-a3", "u3-l3", "u3-a4"]
@@ -387,14 +364,6 @@ const U3_REFS = [{
   url: "https://colab.research.google.com/"
 }];
 
-const PREP_ERRORS = {
-  "apple-3": "orange",
-  "apple-11": "lemon",
-  "orange-5": "apple",
-  "orange-14": "apple",
-  "lemon-2": "orange",
-  "lemon-9": "apple"
-};
 
 const U3_QUIZ = [{
   id: "q1",
@@ -673,7 +642,6 @@ export {
   FRUIT_FEATURES,
   FRUIT_CLASSES,
   FRUIT_SPEC,
-  IMG_CLASSES,
   POSE_CLASSES,
   KP_NAMES,
   POSE_PRESETS,
@@ -687,6 +655,5 @@ export {
   U3_SEQ,
   U3_GROUPS,
   U3_REFS,
-  PREP_ERRORS,
   U3_QUIZ
 };

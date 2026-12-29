@@ -13,7 +13,6 @@ import {
   FRUIT_FEATURES,
   FRUIT_CLASSES,
   FRUIT_SPEC,
-  IMG_CLASSES,
   POSE_CLASSES,
   POSE_PRESETS,
   HAND_CLASSES,
@@ -23,7 +22,6 @@ import {
   U3_OBJECTIVES,
   U3_ITEMS,
   U3_REFS,
-  PREP_ERRORS,
   U3_QUIZ
 } from '../data/unit3Data.js';
 
@@ -431,42 +429,6 @@ function makeFruits(perClass = 20, seed = 32281) {
   return out;
 }
 const fruitX = (f, feats) => feats.map(k => f.v[k]);
-function imageFeatures(img) {
-  const {
-      width: w,
-      height: h,
-      data: d
-    } = img,
-    hue = Array(12).fill(0),
-    lum = Array(4).fill(0),
-    grid = Array(16).fill(0),
-    gc = Array(16).fill(0);
-  let n = 0;
-  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
-    const o = (y * w + x) * 4,
-      r = d[o] / 255,
-      g = d[o + 1] / 255,
-      b = d[o + 2] / 255;
-    const mx = Math.max(r, g, b),
-      mn = Math.min(r, g, b),
-      c = mx - mn,
-      L = 0.299 * r + 0.587 * g + 0.114 * b;
-    let hh = 0;
-    if (c > 0) {
-      hh = mx === r ? (g - b) / c % 6 : mx === g ? (b - r) / c + 2 : (r - g) / c + 4;
-      hh = (hh * 60 + 360) % 360;
-    }
-    const sat = mx > 0 ? c / mx : 0;
-    hue[Math.floor(hh / 30) % 12] += sat;
-    lum[Math.min(3, Math.floor(L * 4))] += 1;
-    const gi = Math.min(3, Math.floor(y / h * 4)) * 4 + Math.min(3, Math.floor(x / w * 4));
-    grid[gi] += L;
-    gc[gi]++;
-    n++;
-  }
-  const hs = hue.reduce((a, b) => a + b, 0) || 1;
-  return [...hue.map(v => v / hs), ...lum.map(v => v / n), ...grid.map((v, i) => v / (gc[i] || 1))];
-}
 const pct = v => v === null || v === undefined ? "–" : Math.round(v * 100) + "%";
 const clsName = (list, id) => (list.find(c => c.id === id) || {
   name: id
@@ -1019,373 +981,6 @@ function MLStudio({
   }, "Confidence = \u0E2A\u0E31\u0E14\u0E2A\u0E48\u0E27\u0E19\u0E40\u0E2A\u0E35\u0E22\u0E07\u0E42\u0E2B\u0E27\u0E15\u0E08\u0E32\u0E01\u0E40\u0E1E\u0E37\u0E48\u0E2D\u0E19\u0E1A\u0E49\u0E32\u0E19 ", pred.neighbors.length, " \u0E15\u0E31\u0E27 (\u0E40\u0E2A\u0E49\u0E19\u0E1B\u0E23\u0E30)")))));
 }
 
-function drawFruitImage(cls, seed, bg) {
-  const r = ML.rng(seed),
-    S = 64,
-    c = document.createElement("canvas");
-  c.width = S;
-  c.height = S;
-  const g = c.getContext("2d");
-  const bgs = {
-    light: [`hsl(${Math.round(r() * 360)},25%,${86 + Math.round(r() * 8)}%)`],
-    blue: [`hsl(${205 + Math.round(r() * 15)},70%,${55 + Math.round(r() * 10)}%)`],
-    wood: [`hsl(${25 + Math.round(r() * 10)},45%,${42 + Math.round(r() * 10)}%)`]
-  };
-  g.fillStyle = bgs[bg || "light"][0];
-  g.fillRect(0, 0, S, S);
-  const cx = 32 + (r() - 0.5) * 14,
-    cy = 34 + (r() - 0.5) * 12,
-    sc = 0.8 + r() * 0.35,
-    rot = (r() - 0.5) * 1.2,
-    lt = Math.round((r() - 0.5) * 14);
-  g.save();
-  g.translate(cx, cy);
-  g.rotate(rot);
-  g.scale(sc, sc);
-  g.fillStyle = "rgba(0,0,0,.18)";
-  g.beginPath();
-  g.ellipse(2, 18, 16, 4, 0, 0, Math.PI * 2);
-  g.fill();
-  if (cls === "apple") {
-    g.fillStyle = `hsl(${352 + Math.round(r() * 14)},${70 + Math.round(r() * 15)}%,${42 + lt}%)`;
-    g.beginPath();
-    g.arc(-6, 0, 13, 0, Math.PI * 2);
-    g.arc(6, 0, 13, 0, Math.PI * 2);
-    g.fill();
-    g.strokeStyle = "#5a3b1c";
-    g.lineWidth = 2.5;
-    g.beginPath();
-    g.moveTo(0, -11);
-    g.lineTo(2, -19);
-    g.stroke();
-    g.fillStyle = "#4caf50";
-    g.beginPath();
-    g.ellipse(7, -17, 6, 3, -0.5, 0, Math.PI * 2);
-    g.fill();
-  } else if (cls === "banana") {
-    g.strokeStyle = `hsl(${50 + Math.round(r() * 8)},${85 + Math.round(r() * 10)}%,${55 + lt}%)`;
-    g.lineWidth = 11;
-    g.lineCap = "round";
-    g.beginPath();
-    g.arc(0, -16, 26, 0.35 * Math.PI, 0.85 * Math.PI);
-    g.stroke();
-    g.strokeStyle = "#6b4f1d";
-    g.lineWidth = 3;
-    g.beginPath();
-    g.arc(0, -16, 26, 0.33 * Math.PI, 0.35 * Math.PI);
-    g.stroke();
-  } else {
-    g.fillStyle = `hsl(${28 + Math.round(r() * 8)},${88 + Math.round(r() * 10)}%,${52 + lt}%)`;
-    g.beginPath();
-    g.arc(0, 0, 15, 0, Math.PI * 2);
-    g.fill();
-    g.fillStyle = "rgba(255,255,255,.18)";
-    for (let i = 0; i < 10; i++) {
-      g.beginPath();
-      g.arc((r() - 0.5) * 20, (r() - 0.5) * 20, 1, 0, Math.PI * 2);
-      g.fill();
-    }
-    g.fillStyle = "#3e7d2c";
-    g.beginPath();
-    g.arc(0, -14, 2.5, 0, Math.PI * 2);
-    g.fill();
-  }
-  g.restore();
-  const d = g.getImageData(0, 0, S, S);
-  return {
-    url: c.toDataURL(),
-    img: {
-      width: S,
-      height: S,
-      data: d.data
-    }
-  };
-}
-function makeImageSet(perClass, seed, biased) {
-  const out = [];
-  IMG_CLASSES.forEach((c, ci) => {
-    for (let i = 0; i < perClass; i++) {
-      const s = seed + ci * 1000 + i * 7,
-        bg = biased ? c.id === "banana" ? "blue" : "light" : "light";
-      const im = drawFruitImage(c.id, s, bg);
-      out.push({
-        id: `${c.id}-${i + 1}`,
-        label: c.id,
-        trueLabel: c.id,
-        bg,
-        url: im.url,
-        x: imageFeatures(im.img)
-      });
-    }
-  });
-  return out;
-}
-function ImageClassifierLab({
-  onEvent
-}) {
-  const [biased, setBiased] = useState(false);
-  const [set, setSet] = useState(() => makeImageSet(10, 500, false));
-  const UNL = useMemo(() => new Set(["apple-2", "apple-5", "apple-8", "banana-3", "banana-6", "banana-9", "orange-1", "orange-4", "orange-7"]), []);
-  const [labels, setLabels] = useState({});
-  const [ratio, setRatio] = useState(0.7);
-  const [k, setK] = useState(3);
-  const [res, setRes] = useState(null);
-  const [busy, setBusy] = useState(false);
-  const [sel, setSel] = useState(null);
-  const unlabeled = biased ? [] : set.filter(s => UNL.has(s.id) && !labels[s.id]);
-  const effLabel = s => UNL.has(s.id) && !biased ? labels[s.id] : s.label;
-  const setLabel = (id, l) => {
-    setLabels(m => {
-      const n = {
-        ...m,
-        [id]: l
-      };
-      onEvent && onEvent({
-        type: "label",
-        done: Object.keys(n).length,
-        correct: Object.entries(n).filter(([i, v]) => i.split("-")[0] === v).length
-      });
-      return n;
-    });
-    setRes(null);
-  };
-  const toggleBias = b => {
-    setBiased(b);
-    setRes(null);
-    setSel(null);
-    setSet(b ? makeImageSet(10, 900, true) : makeImageSet(10, 500, false));
-  };
-  const train = () => {
-    setBusy(true);
-    setTimeout(() => {
-      const items = set.filter(s => effLabel(s)).map(s => ({
-        ...s,
-        label: effLabel(s)
-      }));
-      let {
-        train,
-        test
-      } = ML.split(items, ratio, 11);
-      if (biased) {
-        test = [];
-        IMG_CLASSES.forEach((c, ci) => {
-          for (let i = 0; i < 4; i++) {
-            const im = drawFruitImage(c.id, 7000 + ci * 50 + i, c.id === "banana" ? "light" : "blue");
-            test.push({
-              id: `test-${c.id}-${i + 1}`,
-              label: c.id,
-              url: im.url,
-              x: imageFeatures(im.img),
-              bg: c.id === "banana" ? "light" : "blue"
-            });
-          }
-        });
-      }
-      const m = ML.train(train, {
-        scale: false
-      });
-      const ev = ML.evaluate(m, test, k, IMG_CLASSES.map(c => c.id));
-      const r = {
-        m,
-        train,
-        test,
-        ev,
-        k,
-        biased
-      };
-      setRes(r);
-      setBusy(false);
-      setSel(null);
-      onEvent && onEvent({
-        type: "train",
-        acc: ev.acc,
-        biased,
-        nTrain: train.length,
-        nTest: test.length,
-        mislabeled: items.filter(i => i.label !== i.trueLabel).length
-      });
-    }, 700);
-  };
-  const wrong = res ? res.ev.preds.filter(p => !p.ok) : [];
-  const selP = sel && res ? res.ev.preds.find(p => p.item.id === sel) : null;
-  return React.createElement("div", {
-    className: "lab-tool"
-  }, React.createElement("div", {
-    className: "panel-head"
-  }, React.createElement("span", {
-    className: "panel-title"
-  }, React.createElement(Icon, {
-    name: "eye",
-    size: 16
-  }), "Image Classification Lab"), React.createElement(Badge, {
-    tone: biased ? "demo" : "cyan"
-  }, biased ? "ชุดข้อมูลลำเอียง" : "ชุดข้อมูลปกติ")), React.createElement(Callout, {
-    tone: "info",
-    icon: "cpu",
-    title: "\u0E1D\u0E36\u0E01\u0E41\u0E25\u0E30\u0E17\u0E33\u0E19\u0E32\u0E22\u0E08\u0E23\u0E34\u0E07\u0E43\u0E19\u0E40\u0E1A\u0E23\u0E32\u0E27\u0E4C\u0E40\u0E0B\u0E2D\u0E23\u0E4C"
-  }, "\u0E20\u0E32\u0E1E\u0E1C\u0E25\u0E44\u0E21\u0E49 30 \u0E20\u0E32\u0E1E\u0E40\u0E1B\u0E47\u0E19\u0E20\u0E32\u0E1E\u0E2A\u0E31\u0E07\u0E40\u0E04\u0E23\u0E32\u0E30\u0E2B\u0E4C\u0E17\u0E35\u0E48\u0E27\u0E32\u0E14\u0E14\u0E49\u0E27\u0E22\u0E42\u0E1B\u0E23\u0E41\u0E01\u0E23\u0E21 (\u0E2A\u0E35\u0E41\u0E25\u0E30\u0E15\u0E33\u0E41\u0E2B\u0E19\u0E48\u0E07\u0E15\u0E48\u0E32\u0E07\u0E01\u0E31\u0E19\u0E17\u0E38\u0E01\u0E20\u0E32\u0E1E) \u0E15\u0E31\u0E27\u0E08\u0E33\u0E41\u0E19\u0E01\u0E43\u0E0A\u0E49 kNN \u0E01\u0E31\u0E1A\u0E04\u0E38\u0E13\u0E25\u0E31\u0E01\u0E29\u0E13\u0E30\u0E2A\u0E35\u0E41\u0E25\u0E30\u0E04\u0E27\u0E32\u0E21\u0E2A\u0E27\u0E48\u0E32\u0E07 32 \u0E04\u0E48\u0E32\u0E15\u0E48\u0E2D\u0E20\u0E32\u0E1E \u0E44\u0E21\u0E48\u0E43\u0E0A\u0E48 Deep Learning \u0E08\u0E36\u0E07\u0E40\u0E2B\u0E47\u0E19\u0E44\u0E14\u0E49\u0E0A\u0E31\u0E14\u0E27\u0E48\u0E32\u0E42\u0E21\u0E40\u0E14\u0E25\u0E40\u0E23\u0E35\u0E22\u0E19\u0E23\u0E39\u0E49\u0E08\u0E32\u0E01 \"\u0E2D\u0E30\u0E44\u0E23\" \u0E43\u0E19\u0E20\u0E32\u0E1E"), React.createElement("div", {
-    className: "seg",
-    role: "tablist",
-    "aria-label": "\u0E40\u0E25\u0E37\u0E2D\u0E01\u0E0A\u0E38\u0E14\u0E02\u0E49\u0E2D\u0E21\u0E39\u0E25"
-  }, React.createElement("button", {
-    type: "button",
-    role: "tab",
-    "aria-selected": !biased,
-    onClick: () => toggleBias(false)
-  }, "\u0E0A\u0E38\u0E14\u0E02\u0E49\u0E2D\u0E21\u0E39\u0E25\u0E1B\u0E01\u0E15\u0E34"), React.createElement("button", {
-    type: "button",
-    role: "tab",
-    "aria-selected": biased,
-    onClick: () => toggleBias(true)
-  }, "\u0E17\u0E14\u0E25\u0E2D\u0E07: \u0E0A\u0E38\u0E14\u0E02\u0E49\u0E2D\u0E21\u0E39\u0E25\u0E25\u0E33\u0E40\u0E2D\u0E35\u0E22\u0E07")), biased && React.createElement(Callout, {
-    tone: "warn",
-    icon: "alert",
-    title: "\u0E02\u0E49\u0E2D\u0E21\u0E39\u0E25\u0E1D\u0E36\u0E01\u0E0A\u0E38\u0E14\u0E19\u0E35\u0E49\u0E21\u0E35\u0E2D\u0E04\u0E15\u0E34\u0E0B\u0E48\u0E2D\u0E19\u0E2D\u0E22\u0E39\u0E48"
-  }, "\u0E20\u0E32\u0E1E\u0E01\u0E25\u0E49\u0E27\u0E22\u0E17\u0E38\u0E01\u0E20\u0E32\u0E1E\u0E43\u0E19\u0E02\u0E49\u0E2D\u0E21\u0E39\u0E25\u0E1D\u0E36\u0E01\u0E16\u0E48\u0E32\u0E22\u0E1A\u0E19\u0E1E\u0E37\u0E49\u0E19\u0E2B\u0E25\u0E31\u0E07\u0E2A\u0E35\u0E1F\u0E49\u0E32 \u0E2A\u0E48\u0E27\u0E19\u0E41\u0E2D\u0E1B\u0E40\u0E1B\u0E34\u0E25\u0E41\u0E25\u0E30\u0E2A\u0E49\u0E21\u0E2D\u0E22\u0E39\u0E48\u0E1A\u0E19\u0E1E\u0E37\u0E49\u0E19\u0E2A\u0E35\u0E2D\u0E48\u0E2D\u0E19 \u0E0A\u0E38\u0E14\u0E17\u0E14\u0E2A\u0E2D\u0E1A\u0E43\u0E2B\u0E21\u0E48\u0E2A\u0E25\u0E31\u0E1A\u0E1E\u0E37\u0E49\u0E19\u0E2B\u0E25\u0E31\u0E07\u0E01\u0E31\u0E19 \u0E25\u0E2D\u0E07\u0E1D\u0E36\u0E01\u0E41\u0E25\u0E49\u0E27\u0E14\u0E39\u0E27\u0E48\u0E32\u0E42\u0E21\u0E40\u0E14\u0E25\u0E17\u0E32\u0E22\u0E2D\u0E22\u0E48\u0E32\u0E07\u0E44\u0E23"), !biased && React.createElement("div", {
-    className: "q-card"
-  }, React.createElement("div", {
-    className: "act-head"
-  }, React.createElement("strong", null, "1) \u0E15\u0E34\u0E14\u0E1B\u0E49\u0E32\u0E22\u0E01\u0E33\u0E01\u0E31\u0E1A (Labeling)"), React.createElement("span", {
-    className: "mono hint"
-  }, "\u0E40\u0E2B\u0E25\u0E37\u0E2D ", unlabeled.length, "/9 \u0E20\u0E32\u0E1E")), React.createElement("div", {
-    className: "img-grid"
-  }, set.filter(s => UNL.has(s.id)).map(s => React.createElement("div", {
-    key: s.id,
-    className: "img-card " + (labels[s.id] ? "done" : "")
-  }, React.createElement("img", {
-    src: s.url,
-    alt: `ภาพที่ยังไม่มีป้ายกำกับ ${s.id}`,
-    width: "64",
-    height: "64"
-  }), React.createElement("div", {
-    className: "mini-opts"
-  }, IMG_CLASSES.map(c => React.createElement("button", {
-    key: c.id,
-    type: "button",
-    "aria-pressed": labels[s.id] === c.id,
-    onClick: () => setLabel(s.id, c.id),
-    style: {
-      "--c": c.color
-    }
-  }, c.name)))))), React.createElement("span", {
-    className: "hint"
-  }, "\u0E20\u0E32\u0E1E\u0E2D\u0E35\u0E01 21 \u0E20\u0E32\u0E1E\u0E21\u0E35\u0E1B\u0E49\u0E32\u0E22\u0E01\u0E33\u0E01\u0E31\u0E1A\u0E41\u0E25\u0E49\u0E27 \u0E16\u0E49\u0E32\u0E15\u0E34\u0E14\u0E1B\u0E49\u0E32\u0E22\u0E1C\u0E34\u0E14 \u0E42\u0E21\u0E40\u0E14\u0E25\u0E08\u0E30\u0E40\u0E23\u0E35\u0E22\u0E19\u0E23\u0E39\u0E49\u0E2A\u0E34\u0E48\u0E07\u0E17\u0E35\u0E48\u0E1C\u0E34\u0E14\u0E44\u0E1B\u0E14\u0E49\u0E27\u0E22")), React.createElement("div", {
-    className: "q-card"
-  }, React.createElement("strong", null, biased ? "1" : "2", ") \u0E41\u0E1A\u0E48\u0E07\u0E02\u0E49\u0E2D\u0E21\u0E39\u0E25\u0E41\u0E25\u0E30\u0E1D\u0E36\u0E01\u0E42\u0E21\u0E40\u0E14\u0E25"), !biased && React.createElement("div", {
-    className: "ctl wide"
-  }, React.createElement("label", {
-    htmlFor: "ic-ratio"
-  }, "\u0E02\u0E49\u0E2D\u0E21\u0E39\u0E25\u0E1D\u0E36\u0E01"), React.createElement("input", {
-    id: "ic-ratio",
-    type: "range",
-    min: "0.5",
-    max: "0.9",
-    step: "0.1",
-    value: ratio,
-    onChange: e => {
-      setRatio(+e.target.value);
-      setRes(null);
-    }
-  }), React.createElement("output", {
-    className: "mono"
-  }, Math.round(ratio * 100), "%")), React.createElement("div", {
-    className: "ctl wide"
-  }, React.createElement("label", null, "\u0E04\u0E48\u0E32 k"), React.createElement("div", {
-    className: "opts"
-  }, [1, 3, 5].map(v => React.createElement("button", {
-    key: v,
-    type: "button",
-    className: "opt chip",
-    "aria-pressed": k === v,
-    onClick: () => {
-      setK(v);
-      setRes(null);
-    }
-  }, v)))), React.createElement("div", {
-    className: "mini-thumbs",
-    role: "group",
-    "aria-label": "\u0E20\u0E32\u0E1E\u0E17\u0E31\u0E49\u0E07\u0E2B\u0E21\u0E14\u0E43\u0E19\u0E0A\u0E38\u0E14\u0E02\u0E49\u0E2D\u0E21\u0E39\u0E25"
-  }, set.map(s => React.createElement("img", {
-    key: s.id,
-    src: s.url,
-    alt: "",
-    width: "32",
-    height: "32",
-    title: `${s.id}: ${effLabel(s) ? clsName(IMG_CLASSES, effLabel(s)) : "ยังไม่มีป้าย"}`,
-    className: effLabel(s) ? "" : "unl"
-  }))), React.createElement(Button, {
-    className: "btn-glow",
-    icon: "cpu",
-    disabled: busy || unlabeled.length > 0,
-    onClick: train
-  }, busy ? "กำลังฝึก…" : "ฝึกตัวจำแนกภาพ"), unlabeled.length > 0 && React.createElement("span", {
-    className: "hint"
-  }, "\u0E15\u0E34\u0E14\u0E1B\u0E49\u0E32\u0E22\u0E43\u0E2B\u0E49\u0E04\u0E23\u0E1A\u0E01\u0E48\u0E2D\u0E19\u0E08\u0E36\u0E07\u0E1D\u0E36\u0E01\u0E44\u0E14\u0E49"), busy && React.createElement("div", {
-    className: "train-anim",
-    role: "status"
-  }, React.createElement("span", {
-    className: "scanline",
-    "aria-hidden": "true"
-  }), React.createElement(ProcessingBadge, {
-    text: "\u0E14\u0E36\u0E07\u0E04\u0E38\u0E13\u0E25\u0E31\u0E01\u0E29\u0E13\u0E30\u0E08\u0E32\u0E01\u0E20\u0E32\u0E1E\u0E41\u0E25\u0E30\u0E08\u0E14\u0E08\u0E33\u0E15\u0E31\u0E27\u0E2D\u0E22\u0E48\u0E32\u0E07"
-  }))), res && React.createElement("div", {
-    className: "q-card"
-  }, React.createElement("div", {
-    className: "act-head"
-  }, React.createElement("strong", null, biased ? "2" : "3", ") \u0E1C\u0E25\u0E01\u0E32\u0E23\u0E17\u0E33\u0E19\u0E32\u0E22\u0E01\u0E31\u0E1A\u0E02\u0E49\u0E2D\u0E21\u0E39\u0E25\u0E17\u0E14\u0E2A\u0E2D\u0E1A"), React.createElement("span", {
-    className: "mono",
-    style: {
-      fontWeight: 700
-    }
-  }, "Accuracy ", pct(res.ev.acc), " (", res.ev.correct, "/", res.ev.total, ")")), React.createElement("div", {
-    className: "img-grid"
-  }, res.ev.preds.map(p => React.createElement("button", {
-    key: p.item.id,
-    type: "button",
-    className: "img-card pred " + (p.ok ? "ok" : "no") + (sel === p.item.id ? " sel" : ""),
-    onClick: () => setSel(p.item.id)
-  }, React.createElement("img", {
-    src: p.item.url,
-    alt: `ภาพทดสอบ จริงคือ ${clsName(IMG_CLASSES, p.item.label)}`,
-    width: "64",
-    height: "64"
-  }), React.createElement("span", {
-    className: "mono"
-  }, p.ok ? "✓" : "✗", " ", clsName(IMG_CLASSES, p.pred.label), " ", Math.round(p.pred.confidence * 100), "%")))), React.createElement("span", {
-    className: "hint"
-  }, "\u0E01\u0E14\u0E20\u0E32\u0E1E\u0E40\u0E1E\u0E37\u0E48\u0E2D\u0E14\u0E39\u0E27\u0E48\u0E32\u0E42\u0E21\u0E40\u0E14\u0E25\u0E40\u0E17\u0E35\u0E22\u0E1A\u0E01\u0E31\u0E1A\u0E15\u0E31\u0E27\u0E2D\u0E22\u0E48\u0E32\u0E07\u0E1D\u0E36\u0E01\u0E20\u0E32\u0E1E\u0E44\u0E2B\u0E19"), selP && React.createElement("div", {
-    className: "explain"
-  }, React.createElement("b", null, "\u0E17\u0E33\u0E44\u0E21\u0E42\u0E21\u0E40\u0E14\u0E25\u0E17\u0E32\u0E22\u0E27\u0E48\u0E32 \"", clsName(IMG_CLASSES, selP.pred.label), "\""), React.createElement("div", {
-    className: "nb-row"
-  }, React.createElement("img", {
-    src: selP.item.url,
-    alt: "\u0E20\u0E32\u0E1E\u0E17\u0E35\u0E48\u0E40\u0E25\u0E37\u0E2D\u0E01",
-    width: "56",
-    height: "56",
-    className: "sel-img"
-  }), React.createElement(Icon, {
-    name: "chevR",
-    size: 18
-  }), selP.pred.neighbors.map((n, i) => {
-    const e = res.m.ex[n.i];
-    return React.createElement("span", {
-      key: i,
-      className: "nb"
-    }, React.createElement("img", {
-      src: e.url,
-      alt: "",
-      width: "48",
-      height: "48"
-    }), React.createElement("span", {
-      className: "mono hint"
-    }, clsName(IMG_CLASSES, e.label)));
-  })), React.createElement("span", {
-    className: "hint"
-  }, "\u0E20\u0E32\u0E1E\u0E1D\u0E36\u0E01\u0E17\u0E35\u0E48 \"\u0E43\u0E01\u0E25\u0E49\" \u0E17\u0E35\u0E48\u0E2A\u0E38\u0E14 ", selP.pred.neighbors.length, " \u0E20\u0E32\u0E1E \u0E42\u0E21\u0E40\u0E14\u0E25\u0E14\u0E39\u0E08\u0E32\u0E01\u0E2A\u0E35\u0E41\u0E25\u0E30\u0E04\u0E27\u0E32\u0E21\u0E2A\u0E27\u0E48\u0E32\u0E07\u0E42\u0E14\u0E22\u0E23\u0E27\u0E21 ", !selP.ok && (res.biased ? "ภาพนี้ถูกเทียบกับภาพที่มีพื้นหลังสีเดียวกัน แสดงว่าโมเดลเรียนรู้สีพื้นหลังแทนผลไม้" : "ภาพนี้มีสีหรือพื้นหลังคล้ายคลาสอื่น หรืออาจมีป้ายกำกับผิดในข้อมูลฝึก"))), wrong.length > 0 && !selP && React.createElement(Feedback, {
-    tone: "mid",
-    title: `ทายผิด ${wrong.length} ภาพ`
-  }, res.biased ? "โมเดลทายกล้วยไม่ได้เมื่อไม่มีพื้นหลังสีฟ้า และทายแอปเปิล/ส้มบนพื้นฟ้าว่าเป็นกล้วย เพราะในข้อมูลฝึก 'สีฟ้า' สัมพันธ์กับคำว่ากล้วยเสมอ นี่คือ Data Bias ที่ทำให้โมเดลเรียนรู้ทางลัดที่ผิด" : "กดภาพที่ทายผิดเพื่อดูสาเหตุ")));
-}
 function poseKeypoints(p) {
   const arm = (sx, s, a, b) => {
     const t = a * Math.PI / 180,
@@ -2276,180 +1871,103 @@ function Lab31() {
   }, React.createElement("b", null, pct(r.acc))))))))));
 }
 
-function Lab32() {
-  const [data, setData] = useState(() => makeFruits(20).map(d => PREP_ERRORS[d.id] ? {
-    ...d,
-    label: PREP_ERRORS[d.id]
-  } : d).map(d => d.label === "lemon" && d.trueLabel === "lemon" && +d.id.split("-")[1] > 8 ? {
-    ...d,
-    removed: true
-  } : d));
-  const [first, setFirst] = useState(null);
-  const [last, setLast] = useState(null);
-  const [pick, setPick] = useState(null);
-  const fixed = data.filter(d => PREP_ERRORS[d.id] && d.label === d.trueLabel).length;
-  const broken = data.filter(d => !PREP_ERRORS[d.id] && d.label !== d.trueLabel && !d.removed).length;
-  const lemons = data.filter(d => d.trueLabel === "lemon" && !d.removed).length;
-  const onTrained = r => {
-    if (!first) setFirst(r);
-    setLast({
-      ...r,
-      fixed,
-      lemons
-    });
-  };
-  const addLemons = () => setData(ds => ds.map(d => d.trueLabel === "lemon" ? {
-    ...d,
-    removed: false
-  } : d));
-  return React.createElement(LabShell, {
-    unitId: "unit3",
-    labId: "u3-a2",
-    objective: "\u0E15\u0E23\u0E27\u0E08\u0E2B\u0E32\u0E41\u0E25\u0E30\u0E41\u0E01\u0E49\u0E1B\u0E31\u0E0D\u0E2B\u0E32\u0E43\u0E19\u0E0A\u0E38\u0E14\u0E02\u0E49\u0E2D\u0E21\u0E39\u0E25 \u0E44\u0E14\u0E49\u0E41\u0E01\u0E48 Label \u0E1C\u0E34\u0E14\u0E41\u0E25\u0E30\u0E02\u0E49\u0E2D\u0E21\u0E39\u0E25\u0E44\u0E21\u0E48\u0E2A\u0E21\u0E14\u0E38\u0E25 \u0E41\u0E25\u0E49\u0E27\u0E40\u0E1B\u0E23\u0E35\u0E22\u0E1A\u0E40\u0E17\u0E35\u0E22\u0E1A\u0E1C\u0E25\u0E01\u0E48\u0E2D\u0E19\u0E41\u0E25\u0E30\u0E2B\u0E25\u0E31\u0E07\u0E40\u0E15\u0E23\u0E35\u0E22\u0E21\u0E02\u0E49\u0E2D\u0E21\u0E39\u0E25",
-    steps: [{
-      id: "base",
-      text: "ฝึกโมเดลกับข้อมูลดิบหนึ่งครั้ง เพื่อเก็บผลก่อนเตรียมข้อมูล",
-      done: !!first,
-      status: first ? `ก่อนเตรียมข้อมูล: Accuracy ${pct(first.acc)}` : ""
-    }, {
-      id: "fix",
-      text: "หาตัวอย่างที่ติด Label ผิด 6 ตัวอย่าง แล้วแก้ให้ถูก (กดจุดในกราฟเพื่อดูว่าเป็นตัวอย่างไหน)",
-      done: fixed === 6 && broken === 0,
-      status: `แก้แล้ว ${fixed}/6${broken ? ` · มี ${broken} ตัวอย่างที่ถูกเปลี่ยนเป็น Label ผิด` : ""}`
-    }, {
-      id: "bal",
-      text: "แก้ปัญหาข้อมูลไม่สมดุล: เลมอนมีแค่ 8 ตัวอย่าง ให้เพิ่มข้อมูลเลมอน",
-      done: lemons >= 20,
-      status: `เลมอน ${lemons} ตัวอย่าง`
-    }, {
-      id: "after",
-      text: "ฝึกโมเดลใหม่ด้วยข้อมูลที่เตรียมแล้ว ให้ได้ Accuracy อย่างน้อย 90%",
-      done: !!last && last.fixed === 6 && last.lemons >= 20 && last.acc >= 0.9,
-      status: last ? `ล่าสุด: Accuracy ${pct(last.acc)}` : ""
-    }],
-    reflection: "\u0E16\u0E49\u0E32\u0E44\u0E21\u0E48\u0E40\u0E15\u0E23\u0E35\u0E22\u0E21\u0E02\u0E49\u0E2D\u0E21\u0E39\u0E25\u0E01\u0E48\u0E2D\u0E19\u0E1D\u0E36\u0E01 \u0E08\u0E30\u0E40\u0E01\u0E34\u0E14\u0E1C\u0E25\u0E40\u0E2A\u0E35\u0E22\u0E2D\u0E22\u0E48\u0E32\u0E07\u0E44\u0E23\u0E01\u0E31\u0E1A\u0E42\u0E21\u0E40\u0E14\u0E25\u0E43\u0E19\u0E0A\u0E35\u0E27\u0E34\u0E15\u0E08\u0E23\u0E34\u0E07 \u0E22\u0E01\u0E15\u0E31\u0E27\u0E2D\u0E22\u0E48\u0E32\u0E07 1 \u0E2A\u0E16\u0E32\u0E19\u0E01\u0E32\u0E23\u0E13\u0E4C",
-    question: {
-      q: "ทำไมจึงต้องแยกข้อมูลทดสอบไว้ และไม่นำมาใช้ฝึกโมเดล",
-      options: [{
-        id: "a",
-        text: "เพื่อให้ฝึกเร็วขึ้นเท่านั้น"
-      }, {
-        id: "b",
-        text: "เพราะข้อมูลทดสอบมักติด Label ผิด"
-      }, {
-        id: "c",
-        text: "เพื่อวัดว่าโมเดลทำงานกับข้อมูลที่ไม่เคยเห็นได้ดีแค่ไหน ถ้าทดสอบกับข้อมูลฝึก คะแนนจะสูงเกินจริง"
-      }, {
-        id: "d",
-        text: "เพราะกฎหมายกำหนดให้แบ่งข้อมูลเสมอ"
-      }],
-      answer: "c",
-      explain: "ข้อมูลทดสอบทำหน้าที่เหมือนข้อสอบที่ไม่เคยเห็น จึงบอกความสามารถจริงของโมเดลในการใช้งานกับข้อมูลใหม่",
-      hint: "นึกถึงการสอบด้วยข้อสอบที่เคยเห็นเฉลยแล้ว"
-    }
-  }, pick && React.createElement(Feedback, {
-    tone: "mid",
-    title: `ตัวอย่าง ${pick.id}`
-  }, "\u0E19\u0E49\u0E33\u0E2B\u0E19\u0E31\u0E01 ", pick.v.mass, " g \xB7 \u0E01\u0E27\u0E49\u0E32\u0E07 ", pick.v.width, " \xB7 \u0E2A\u0E39\u0E07 ", pick.v.height, " \xB7 \u0E04\u0E48\u0E32\u0E2A\u0E35 ", pick.v.color, " \xB7 Label \u0E15\u0E2D\u0E19\u0E19\u0E35\u0E49: ", React.createElement("b", null, clsName(FRUIT_CLASSES, data.find(d => d.id === pick.id).label)), React.createElement("div", {
-    className: "mini-opts",
-    style: {
-      marginTop: 6
-    }
-  }, FRUIT_CLASSES.map(c => React.createElement("button", {
-    key: c.id,
-    type: "button",
-    style: {
-      "--c": c.color
-    },
-    "aria-pressed": data.find(d => d.id === pick.id).label === c.id,
-    onClick: () => setData(ds => ds.map(d => d.id === pick.id ? {
-      ...d,
-      label: c.id
-    } : d))
-  }, c.name)))), React.createElement(MLStudio, {
-    data: data,
-    setData: setData,
-    onTrained: onTrained,
-    defaultFeats: ["mass", "color"],
-    onPoint: it => setPick(it),
-    highlight: pick ? [pick.id] : [],
-    extraDataset: React.createElement("div", {
-      className: "btn-inline"
-    }, React.createElement(Button, {
-      size: "sm",
-      variant: "ghost",
-      icon: "grid",
-      disabled: lemons >= 20,
-      onClick: addLemons
-    }, "\u0E40\u0E01\u0E47\u0E1A\u0E02\u0E49\u0E2D\u0E21\u0E39\u0E25\u0E40\u0E25\u0E21\u0E2D\u0E19\u0E40\u0E1E\u0E34\u0E48\u0E21 12 \u0E15\u0E31\u0E27\u0E2D\u0E22\u0E48\u0E32\u0E07"))
-  }));
-}
+// LAB 3.2: นักเรียนฝึกโมเดลบน Teachable Machine จริง แล้วกลับมากรอกผล (เก็บในเบราว์เซอร์นี้)
+const TM_LAB_KEY = 'krunok_u3_tm_lab_v1';
+const TM_LAB_URL = 'https://teachablemachine.withgoogle.com/train/image';
+const TM_BS = ['16', '32', '64', '128', '256', '512'];
+const TM_LR = ['0.0001', '0.001', '0.01', '0.1'];
+const TM_MODEL_RE = /^https:\/\/teachablemachine\.withgoogle\.com\/models\/[\w-]+\/?$/;
 function Lab33() {
-  const [lab, setLab] = useState({
-    labeled: 0,
-    correct: 0
+  const [f, setF] = useState(() => {
+    const blank = { c1: '', c2: '', c3: '', imgs: '', ep: '', bs: '16', lr: '0.001', acc: '', ok: '', link: '' };
+    try {
+      return { ...blank, ...(JSON.parse(localStorage.getItem(TM_LAB_KEY) || '{}') || {}) };
+    } catch {
+      return blank;
+    }
   });
-  const [normal, setNormal] = useState(null);
-  const [biased, setBiased] = useState(null);
-  const [viewed, setViewed] = useState(false);
-  const onEvent = e => {
-    if (e.type === "label") setLab({
-      labeled: e.done,
-      correct: e.correct
-    });
-    if (e.type === "train") (e.biased ? setBiased : setNormal)(e);
+  useEffect(() => {
+    try {
+      localStorage.setItem(TM_LAB_KEY, JSON.stringify(f));
+    } catch {
+      // ignore storage errors
+    }
+  }, [f]);
+  const set = k => e => setF(s => ({ ...s, [k]: e.target.value }));
+  const setNum = (k, max) => e => {
+    const v = e.target.value.replace(/\D/g, '').slice(0, 4);
+    setF(s => ({ ...s, [k]: v === '' ? '' : String(Math.min(+v, max)) }));
   };
-  return React.createElement(LabShell, {
-    unitId: "unit3",
-    labId: "u3-a3",
-    objective: "\u0E15\u0E34\u0E14\u0E1B\u0E49\u0E32\u0E22\u0E01\u0E33\u0E01\u0E31\u0E1A \u0E41\u0E1A\u0E48\u0E07\u0E02\u0E49\u0E2D\u0E21\u0E39\u0E25 \u0E1D\u0E36\u0E01\u0E15\u0E31\u0E27\u0E08\u0E33\u0E41\u0E19\u0E01\u0E20\u0E32\u0E1E \u0E41\u0E25\u0E30\u0E2D\u0E18\u0E34\u0E1A\u0E32\u0E22\u0E2A\u0E32\u0E40\u0E2B\u0E15\u0E38\u0E17\u0E35\u0E48\u0E42\u0E21\u0E40\u0E14\u0E25\u0E17\u0E33\u0E19\u0E32\u0E22\u0E1C\u0E34\u0E14 \u0E23\u0E27\u0E21\u0E16\u0E36\u0E07\u0E1C\u0E25\u0E02\u0E2D\u0E07 Data Bias",
-    steps: [{
-      id: "lab",
-      text: "ติดป้ายกำกับภาพ 9 ภาพที่ยังไม่มีป้ายให้ถูกต้อง",
-      done: lab.labeled === 9 && lab.correct === 9,
-      status: `ติดแล้ว ${lab.labeled}/9${lab.labeled === 9 && lab.correct < 9 ? ` · ผิด ${9 - lab.correct} ภาพ ลองดูภาพอีกครั้ง` : ""}`
-    }, {
-      id: "train",
-      text: "ฝึกโมเดลกับชุดข้อมูลปกติ และอ่านค่า Accuracy",
-      done: !!normal && normal.mislabeled === 0,
-      status: normal ? `ชุดปกติ Accuracy ${pct(normal.acc)}` : ""
-    }, {
-      id: "why",
-      text: "กดภาพทดสอบอย่างน้อย 1 ภาพ เพื่อดูภาพฝึกที่โมเดลใช้เทียบ",
-      done: viewed
-    }, {
-      id: "bias",
-      text: "สลับเป็นชุดข้อมูลลำเอียง ฝึกใหม่ แล้วเปรียบเทียบ Accuracy",
-      done: !!biased,
-      status: biased ? `ชุดลำเอียง Accuracy ${pct(biased.acc)}` : ""
-    }],
-    reflection: "\u0E08\u0E32\u0E01\u0E01\u0E32\u0E23\u0E17\u0E14\u0E25\u0E2D\u0E07\u0E0A\u0E38\u0E14\u0E02\u0E49\u0E2D\u0E21\u0E39\u0E25\u0E25\u0E33\u0E40\u0E2D\u0E35\u0E22\u0E07 \u0E16\u0E49\u0E32\u0E42\u0E23\u0E07\u0E40\u0E23\u0E35\u0E22\u0E19\u0E08\u0E30\u0E2A\u0E23\u0E49\u0E32\u0E07\u0E16\u0E31\u0E07\u0E02\u0E22\u0E30\u0E04\u0E31\u0E14\u0E41\u0E22\u0E01\u0E2D\u0E31\u0E15\u0E42\u0E19\u0E21\u0E31\u0E15\u0E34 \u0E04\u0E27\u0E23\u0E40\u0E01\u0E47\u0E1A\u0E20\u0E32\u0E1E\u0E1D\u0E36\u0E01\u0E2D\u0E22\u0E48\u0E32\u0E07\u0E44\u0E23\u0E40\u0E1E\u0E37\u0E48\u0E2D\u0E44\u0E21\u0E48\u0E43\u0E2B\u0E49\u0E40\u0E01\u0E34\u0E14\u0E1B\u0E31\u0E0D\u0E2B\u0E32\u0E41\u0E1A\u0E1A\u0E40\u0E14\u0E35\u0E22\u0E27\u0E01\u0E31\u0E19",
-    question: {
-      q: "ในชุดข้อมูลลำเอียง ภาพกล้วยทุกภาพในข้อมูลฝึกอยู่บนพื้นหลังสีฟ้า เมื่อทดสอบกับแอปเปิลบนพื้นฟ้า โมเดลมักทายว่าเป็นกล้วย เพราะอะไร",
-      options: [{
-        id: "a",
-        text: "แอปเปิลกับกล้วยมีรูปร่างเหมือนกัน"
-      }, {
-        id: "b",
-        text: "โมเดลเรียนรู้ว่า 'พื้นสีฟ้า' สัมพันธ์กับกล้วย แทนที่จะเรียนรู้ลักษณะของผลไม้"
-      }, {
-        id: "c",
-        text: "ค่า k น้อยเกินไปเสมอ"
-      }, {
-        id: "d",
-        text: "ภาพทดสอบมีความละเอียดสูงเกินไป"
-      }],
-      answer: "b",
-      explain: "นี่คือ Data Bias ที่ทำให้โมเดลใช้ทางลัด (Shortcut Learning) แก้ได้ด้วยการเก็บภาพหลากหลายพื้นหลังให้ทุกคลาส",
-      hint: "ดูภาพฝึกที่โมเดลนำมาเทียบเมื่อทายผิด มันมีอะไรเหมือนกัน"
-    }
-  }, React.createElement("div", {
-    onClickCapture: e => {
-      if (e.target.closest && e.target.closest(".img-card.pred")) setViewed(true);
-    }
-  }, React.createElement(ImageClassifierLab, {
-    onEvent: onEvent
-  })));
+  const names = [f.c1, f.c2, f.c3].map(s => s.trim()).filter(Boolean);
+  const classesOk = names.length >= 2 && new Set(names.map(s => s.toLowerCase())).size === names.length;
+  const imgsOk = +f.imgs >= 30;
+  const epOk = +f.ep >= 1;
+  const accOk = f.acc !== '';
+  const okOk = f.ok !== '';
+  const link = f.link.trim();
+  const linkOk = TM_MODEL_RE.test(link);
+  const field = (id, label, input, hint) => (
+    <div className="field" key={id}>
+      <label htmlFor={id}>{label}</label>
+      {input}
+      {hint && <span className="hint">{hint}</span>}
+    </div>
+  );
+  return (
+    <LabShell
+      unitId="unit3"
+      labId="u3-a3"
+      objective="ฝึกโมเดลจำแนกภาพของตัวเองด้วย Teachable Machine ตั้งค่าพารามิเตอร์ อ่านผล Accuracy ทดสอบกับภาพใหม่ และส่งออกโมเดลเป็นลิงก์"
+      steps={[
+        { id: 'cls', text: 'เปิด Teachable Machine สร้าง Image Project แล้วตั้งชื่อ Class อย่างน้อย 2 Class (ชื่อไม่ซ้ำกัน) กรอกชื่อ Class ด้านล่าง', done: classesOk, status: names.length ? `Class: ${names.join(', ')}` : '' },
+        { id: 'img', text: 'เพิ่มภาพด้วย Webcam หรือ Upload ให้แต่ละ Class มีอย่างน้อย 30 ภาพ หลายมุม หลายพื้นหลัง', done: imgsOk, status: f.imgs ? `Class ละ ${f.imgs} ภาพ` : '' },
+        { id: 'train', text: 'เปิด Advanced ตั้งค่า Epochs, Batch Size, Learning Rate แล้วกด Train Model กรอกค่าที่ใช้', done: epOk, status: epOk ? `Epochs ${f.ep} · Batch Size ${f.bs} · Learning Rate ${f.lr}` : '' },
+        { id: 'acc', text: 'กด Under the hood อ่านค่า Accuracy ของชุดทดสอบ (test) แล้วกรอกเป็นเปอร์เซ็นต์', done: accOk, status: accOk ? `Accuracy ${f.acc}%` : '' },
+        { id: 'try', text: 'ทดสอบใน Preview ด้วยภาพใหม่ที่ไม่ได้ใช้ฝึก 10 ภาพ นับว่าโมเดลทายถูกกี่ภาพ', done: okOk, status: okOk ? `ทายถูก ${f.ok}/10 ภาพ` : '' },
+        { id: 'exp', text: 'กด Export Model เลือก Upload my model แล้ววางลิงก์โมเดล (Shareable link)', done: linkOk, status: link && !linkOk ? 'ลิงก์ต้องขึ้นต้นด้วย https://teachablemachine.withgoogle.com/models/' : '' }
+      ]}
+      reflection="เปรียบเทียบ Accuracy ใน Under the hood กับผลทดสอบภาพใหม่ 10 ภาพ ต่างกันหรือไม่ เพราะอะไร และถ้าจะทำให้โมเดลดีขึ้น จะเพิ่มหรือเปลี่ยนภาพฝึกอย่างไร"
+      question={{
+        q: 'โมเดลได้ Accuracy 100% ใน Under the hood แต่เมื่อทดสอบที่บ้านด้วยกล้องคนละตัว พื้นหลังต่างจากตอนฝึก กลับทายผิดบ่อย สาเหตุที่เป็นไปได้มากที่สุดคืออะไร',
+        options: [
+          { id: 'a', text: 'Epochs น้อยเกินไป ต้องเพิ่มเป็น 1,000 รอบ' },
+          { id: 'b', text: 'ภาพฝึกไม่หลากหลาย โมเดลจำพื้นหลังและแสงตอนฝึก แทนที่จะเรียนรู้ลักษณะของวัตถุ' },
+          { id: 'c', text: 'Teachable Machine ใช้ได้กับกล้องตัวที่ฝึกเท่านั้น' },
+          { id: 'd', text: 'ต้องเปลี่ยนชื่อ Class เป็นภาษาอังกฤษ' }
+        ],
+        answer: 'b',
+        explain: 'ชุดทดสอบใน Under the hood แบ่งมาจากภาพชุดเดียวกับที่ฝึก จึงมีพื้นหลังและแสงแบบเดียวกัน แก้ได้ด้วยการเก็บภาพหลายพื้นหลัง หลายแสง หลายมุม ให้ทุก Class',
+        hint: 'ภาพทดสอบใน Under the hood มาจากไหน และต่างจากภาพที่บ้านอย่างไร'
+      }}
+    >
+      <div className="q-card">
+        <div className="act-head">
+          <strong>บันทึกผลการฝึกโมเดล</strong>
+          <a className="btn btn-sm" href={TM_LAB_URL} target="_blank" rel="noopener noreferrer">
+            <Icon name="external" size={14} /> เปิด Teachable Machine
+          </a>
+        </div>
+        <p className="hint">ทำตามใบความรู้ 3.2 หัวข้อ 3.2.3 ในแท็บใหม่ แล้วกลับมากรอกผลที่นี่ ข้อมูลบันทึกไว้ในเบราว์เซอร์นี้</p>
+        <div className="feat-pick">
+          {field('tm-c1', 'ชื่อ Class 1', <input id="tm-c1" className="input" maxLength={40} value={f.c1} onChange={set('c1')} />)}
+          {field('tm-c2', 'ชื่อ Class 2', <input id="tm-c2" className="input" maxLength={40} value={f.c2} onChange={set('c2')} />)}
+          {field('tm-c3', 'ชื่อ Class 3 (ถ้ามี)', <input id="tm-c3" className="input" maxLength={40} value={f.c3} onChange={set('c3')} />)}
+          {field('tm-imgs', 'จำนวนภาพต่อ Class (นับ Class ที่น้อยที่สุด)', <input id="tm-imgs" className="input mono num" inputMode="numeric" value={f.imgs} onChange={setNum('imgs', 9999)} />)}
+          {field('tm-ep', 'Epochs', <input id="tm-ep" className="input mono num" inputMode="numeric" value={f.ep} onChange={setNum('ep', 9999)} />)}
+          {field('tm-bs', 'Batch Size', <select id="tm-bs" className="input" value={f.bs} onChange={set('bs')}>{TM_BS.map(v => <option key={v} value={v}>{v}</option>)}</select>)}
+          {field('tm-lr', 'Learning Rate', <select id="tm-lr" className="input" value={f.lr} onChange={set('lr')}>{TM_LR.map(v => <option key={v} value={v}>{v}</option>)}</select>)}
+          {field('tm-acc', 'Accuracy ชุดทดสอบ (%)', <input id="tm-acc" className="input mono num" inputMode="numeric" value={f.acc} onChange={setNum('acc', 100)} />)}
+          {field('tm-ok', 'ภาพใหม่ที่ทายถูก (จาก 10)', <input id="tm-ok" className="input mono num" inputMode="numeric" value={f.ok} onChange={setNum('ok', 10)} />)}
+        </div>
+        {field('tm-link', 'ลิงก์โมเดล (Shareable link)', <input id="tm-link" className="input mono" type="url" maxLength={200} placeholder="https://teachablemachine.withgoogle.com/models/..." value={f.link} onChange={set('link')} />)}
+        {linkOk && (
+          <a className="hint" href={link} target="_blank" rel="noopener noreferrer">
+            <Icon name="external" size={12} /> เปิดโมเดลของฉัน
+          </a>
+        )}
+      </div>
+    </LabShell>
+  );
 }
 function Lab34() {
   const [seen, setSeen] = useState({});
@@ -2719,7 +2237,6 @@ function Lab36() {
 
 const U3_LABS = {
   "u3-a1": Lab31,
-  "u3-a2": Lab32,
   "u3-a3": Lab33,
   "u3-a4": Lab34,
   "u3-a5": Lab35,
@@ -2734,9 +2251,9 @@ const U3_LESSON_OF = { 'u3-item-l1': 'u3-l1', 'u3-item-l2': 'u3-l2', 'u3-item-l3
 const U3_OPEN_STEPS = new Set(['u3-step-t31', 'u3-step-w31', 'u3-step-quiz']);
 // ใบงานกิจกรรม: นับเป็นกิจกรรมของหน่วยเมื่อเปิดใบงานหรือติ๊ก
 const U3_WORK_OF = { 'u3-item-w1': 'u3-w1' };
-const U3_LAB_OF = { 'u3-item-a1': 'u3-a1', 'u3-item-a2': 'u3-a2', 'u3-item-a3': 'u3-a3', 'u3-item-a4': 'u3-a4', 'u3-item-a5': 'u3-a5', 'u3-item-a6': 'u3-a6' };
+const U3_LAB_OF = { 'u3-item-a1': 'u3-a1', 'u3-item-a3': 'u3-a3', 'u3-item-a4': 'u3-a4', 'u3-item-a5': 'u3-a5', 'u3-item-a6': 'u3-a6' };
 const U3_SHEETS = [
-  { no: 1, sec: 't31', title: 'แนวคิดการเรียนรู้ของเครื่อง', desc: 'ความหมายและประเภทของ ML คุณลักษณะและป้ายกำกับ การแบ่งข้อมูล 3 ชุด กระบวนการฝึกและประเมินโมเดล Underfitting และ Overfitting', pills: ['Supervised Learning', 'Training / Validation / Testing', 'Accuracy'], labs: ['u3-a1', 'u3-a2'], work: { itemId: 'u3-item-w1', href: 'unit3/activity-3-1.html', title: 'กิจกรรมที่ 3.1 นักออกแบบ AI', desc: 'แยกงานที่ควรใช้ Machine Learning ออกแบบชุดข้อมูลของตนเอง และอ่านผลการฝึกเพื่อเลือกโมเดล ใช้ความรู้จากใบความรู้ 3.1' } },
+  { no: 1, sec: 't31', title: 'แนวคิดการเรียนรู้ของเครื่อง', desc: 'ความหมายและประเภทของ ML คุณลักษณะและป้ายกำกับ การแบ่งข้อมูล 3 ชุด กระบวนการฝึกและประเมินโมเดล Underfitting และ Overfitting', pills: ['Supervised Learning', 'Training / Validation / Testing', 'Accuracy'], labs: ['u3-a1'], work: { itemId: 'u3-item-w1', href: 'unit3/activity-3-1.html', title: 'กิจกรรมที่ 3.1 นักออกแบบ AI', desc: 'แยกงานที่ควรใช้ Machine Learning ออกแบบชุดข้อมูลของตนเอง และอ่านผลการฝึกเพื่อเลือกโมเดล ใช้ความรู้จากใบความรู้ 3.1' } },
   { no: 2, sec: 't32', title: 'การจำแนกประเภทภาพ (Image Classification)', desc: 'แนวคิดและประเภทของการจำแนกภาพ เตรียมชุดข้อมูลภาพ ฝึกโมเดลด้วย Teachable Machine และ Python กับ YOLO', pills: ['Teachable Machine', 'YOLO', 'Confusion Matrix'], labs: ['u3-a3'] },
   { no: 3, sec: 't33', title: 'การตรวจจับวัตถุ (Object Detection)', desc: 'ตรวจจับวัตถุด้วย YOLO ปรับเกณฑ์ความมั่นใจ นับวัตถุและเลือกประเภท แล้วตรวจจับจากกล้องแบบเรียลไทม์', pills: ['YOLO("yolo11n.pt")', 'conf='], labs: ['u3-a4'] },
   { no: 4, sec: 't34', title: 'การจำแนกท่าทาง (Pose Classifier)', desc: 'หาจุดสำคัญของร่างกายด้วย YOLO pose แปลงจุดเป็นลักษณะ เก็บข้อมูลและฝึกตัวจำแนก แล้วจำแนกท่าทางแบบเรียลไทม์', pills: ['YOLO("yolo11n-pose.pt")', 'KNeighborsClassifier'], labs: ['u3-a5'] },
@@ -2989,7 +2506,7 @@ function Unit3Page() {
       ]
     }
   );
-  // ใบความรู้ 3.2 ต่อจากกิจกรรมที่ 3.1 ก่อน LAB 3.1 และ 3.2
+  // ใบความรู้ 3.2 ต่อจากกิจกรรมที่ 3.1 ก่อน LAB 3.1
   const t32Step = timelineSteps.splice(timelineSteps.findIndex(s => s.id === 'u3-step-t32'), 1)[0];
   timelineSteps.splice(timelineSteps.findIndex(s => s.id === 'u3-step-w31') + 1, 0, t32Step);
   timelineSteps.forEach((s, i) => { s.stepNum = i + 1; });
