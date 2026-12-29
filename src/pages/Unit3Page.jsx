@@ -2989,6 +2989,9 @@ function Unit3Page() {
       ]
     }
   );
+  // ใบความรู้ 3.2 ต่อจากกิจกรรมที่ 3.1 ก่อน LAB 3.1 และ 3.2
+  const t32Step = timelineSteps.splice(timelineSteps.findIndex(s => s.id === 'u3-step-t32'), 1)[0];
+  timelineSteps.splice(timelineSteps.findIndex(s => s.id === 'u3-step-w31') + 1, 0, t32Step);
   timelineSteps.forEach((s, i) => { s.stepNum = i + 1; });
 
   const allValidItemIds = new Set(timelineSteps.flatMap(s => s.items.filter(it => !it.noCheck).map(it => it.id)));
